@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import {
   crearEvaluacion,
   crearOrganizacion,
+  obtenerEvidencias,
   listarEvaluaciones,
   listarOrganizaciones,
   obtenerEvaluacion,
@@ -52,11 +53,13 @@ export async function evaluacionRoutes(app: FastifyInstance): Promise<void> {
     const id = Number(request.params.id)
     const evaluacion = obtenerEvaluacion(id)
     if (!evaluacion) throw new HttpError(404, 'Evaluación no encontrada')
+    const respuestas = obtenerRespuestas(id)
     return {
       evaluacion,
       norma: obtenerNorma(evaluacion.normaId),
       resumen: recalcular(id),
-      respuestas: obtenerRespuestas(id),
+      respuestas,
+      evidencias: obtenerEvidencias(respuestas.map((respuesta) => respuesta.id)),
       historial: obtenerHistorial(id),
       brechas: brechasDeEvaluacion(id),
     }

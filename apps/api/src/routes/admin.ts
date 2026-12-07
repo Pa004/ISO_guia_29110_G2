@@ -1,6 +1,13 @@
 import type { FastifyInstance } from 'fastify'
-import { apartadoAdminSchema, itemAdminSchema, normaAdminSchema, usuarioSchema } from '@iso/shared'
 import {
+  apartadoAdminSchema,
+  familiaAdminSchema,
+  itemAdminSchema,
+  normaAdminSchema,
+  usuarioSchema,
+} from '@iso/shared'
+import {
+  crearFamilia,
   crearUsuario,
   eliminarApartado,
   eliminarItem,
@@ -37,9 +44,13 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     return { ok: true }
   })
 
+  app.post('/api/admin/familias', soloAdmin, async (request, reply) => {
+    return reply.code(201).send(crearFamilia(familiaAdminSchema.parse(request.body)))
+  })
+
   app.post('/api/admin/normas', soloAdmin, async (request, reply) => {
     const input = normaAdminSchema.parse(request.body)
-    const id = guardarNorma(input.codigo, 1, [
+    const id = guardarNorma(input.codigo, input.familiaId, [
       input.titulo,
       input.tituloResumido,
       input.edicion,

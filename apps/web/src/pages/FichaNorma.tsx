@@ -71,7 +71,7 @@ export function FichaNorma() {
           <p className="mt-2 text-xs leading-relaxed text-ink-soft">
             Enlace a la ficha oficial. El sistema no almacena copias de documentos protegidos.
           </p>
-          <Link className="button-primary mt-4 w-full" to="/evaluaciones">
+          <Link className="button-primary mt-4 w-full" to={`/evaluaciones/nueva/${norma.id}`}>
             Evaluar esta norma <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </aside>

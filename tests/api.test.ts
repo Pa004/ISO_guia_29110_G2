@@ -174,4 +174,91 @@ describe('API del sistema ISO-Guía 29110', () => {
     expect(permitido.statusCode).toBe(200)
     expect(permitido.json<unknown[]>()).toHaveLength(3)
   })
+
+  it('permite registrar una familia nueva y una norma sin cambiar el código', async () => {
+    const admin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { correo: 'admin@isoguia.local', contrasena: 'Admin1234' },
+    })
+    const cookie = cookieOf(admin)
+
+    const familia = await app.inject({
+      method: 'POST',
+      url: '/api/admin/familias',
+      headers: { cookie },
+      payload: {
+        codigo: 'ISO 9001',
+        nombre: 'ISO 9001',
+        descripcion: 'Sistemas de gestión de la calidad registrados desde administración.',
+      },
+    })
+    expect(familia.statusCode).toBe(201)
+    const familiaId = familia.json<{ id: number }>().id
+
+    const norma = await app.inject({
+      method: 'POST',
+      url: '/api/admin/normas',
+      headers: { cookie },
+      payload: {
+        familiaId,
+        codigo: '9001-1',
+        titulo: 'Sistemas de gestión de la calidad',
+        tituloResumido: 'Calidad',
+        edicion: '2015',
+        anio: 2015,
+        tipo: 'Norma',
+        grupo: 'perfiles',
+        audiencia: 'Organizaciones',
+        proposito: 'Registro de prueba de extensibilidad.',
+        introduccion:
+          'Norma registrada desde la interfaz de administración para probar extensibilidad.',
+        fuentes: ['ISO/IEC (Registro interno).'],
+        contenidoPrincipal: ['Contenido por registrar.'],
+        perfilesRelacionados: [],
+        normasVinculadas: [],
+        enlaceOficial: 'https://www.iso.org/',
+        acceso: 'pago',
+        orden: 99,
+      },
+    })
+    expect(norma.statusCode).toBe(201)
+
+    const catalogo = (await app.inject({ method: 'GET', url: '/api/catalogo' })).json<{
+      normas: Array<{ codigo: string; familiaId: number }>
+    }>()
+    expect(catalogo.normas.find((item) => item.codigo === '9001-1')?.familiaId).toBe(familiaId)
+  })
+
+  it('acepta archivos de evidencia y rechaza extensiones no permitidas', async () => {
+    const admin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { correo: 'admin@isoguia.local', contrasena: 'Admin1234' },
+    })
+    const boundary = '----iso29110test'
+
+    const valida = await app.inject({
+      method: 'POST',
+      url: '/api/evidencias',
+      headers: {
+        cookie: cookieOf(admin),
+        'content-type': `multipart/form-data; boundary=${boundary}`,
+      },
+      payload: `--${boundary}\r\nContent-Disposition: form-data; name="archivo"; filename="evidencia.pdf"\r\nContent-Type: application/pdf\r\n\r\n%PDF-1.4 prueba\r\n--${boundary}--\r\n`,
+    })
+    expect(valida.statusCode).toBe(201)
+    expect(valida.json<{ ruta: string }>().ruta).toMatch(/^data\/evidencias\/.+\.pdf$/)
+
+    const invalida = await app.inject({
+      method: 'POST',
+      url: '/api/evidencias',
+      headers: {
+        cookie: cookieOf(admin),
+        'content-type': `multipart/form-data; boundary=${boundary}`,
+      },
+      payload: `--${boundary}\r\nContent-Disposition: form-data; name="archivo"; filename="malware.exe"\r\nContent-Type: application/octet-stream\r\n\r\nMZ\r\n--${boundary}--\r\n`,
+    })
+    expect(invalida.statusCode).toBe(400)
+  })
 })

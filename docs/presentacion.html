@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Presentación ISO-Guía 29110</title>
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 1.6cm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'Geist', 'Segoe UI', sans-serif;
+        color: #1c2533;
+        margin: 0;
+      }
+      h1,
+      h2,
+      .numero {
+        font-family: 'Times New Roman', Georgia, serif;
+      }
+      section {
+        page-break-after: always;
+        min-height: 17cm;
+        padding: 1.4cm 1.6cm;
+        border-left: 6px solid #b4461f;
+      }
+      section:last-child {
+        page-break-after: auto;
+      }
+      .numero {
+        color: #b4461f;
+        font-size: 22pt;
+        letter-spacing: 0.12em;
+      }
+      h1 {
+        font-size: 30pt;
+        margin: 0.3em 0;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: 22pt;
+        margin-top: 0;
+      }
+      p,
+      li {
+        font-size: 13pt;
+        line-height: 1.5;
+      }
+      ul {
+        padding-left: 1.2cm;
+      }
+      .kicker {
+        font-size: 10pt;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: #5b6472;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2cm;
+      }
+      .caja {
+        border-top: 1px solid #c9c6bd;
+        padding-top: 0.5cm;
+      }
+      .formula {
+        font-family: 'Times New Roman', serif;
+        font-size: 20pt;
+        background: #f3efe7;
+        padding: 0.5cm 1cm;
+        display: inline-block;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 11pt;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #c9c6bd;
+        padding: 0.3cm 0.4cm;
+        text-align: left;
+      }
+      th {
+        color: #5b6472;
+        text-transform: uppercase;
+        font-size: 9pt;
+        letter-spacing: 0.1em;
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <p class="kicker">Aseguramiento de la Calidad del Software · ESPE</p>
+      <p class="numero">01</p>
+      <h1>ISO‑Guía 29110</h1>
+      <p style="font-size: 16pt">
+        Biblioteca digital, lista de verificación y tablero de estado de aplicación
+      </p>
+      <p>Alisson Ayo · Xavier Altamirano · Steven Egas · Pablo Domínguez</p>
+      <p class="kicker">Docente: Ing. Diego Gamboa, Mgtr. · Sangolquí, noviembre de 2026</p>
+    </section>
+
+    <section>
+      <p class="kicker">Problema</p>
+      <p class="numero">02</p>
+      <h1>Consultar no basta: hay que verificar</h1>
+      <div class="grid">
+        <div class="caja">
+          <h2>Situación</h2>
+          <ul>
+            <li>La familia ISO/IEC 29110 se reparte entre normas, informes técnicos y guías.</li>
+            <li>El profesional debe ubicar cada parte y saber si es gratuita o de pago.</li>
+            <li>No existe un lugar único para registrar el cumplimiento apartado por apartado.</li>
+          </ul>
+        </div>
+        <div class="caja">
+          <h2>Objetivo general</h2>
+          <p>
+            Presentar automatizada la información de cada parte, acceder al documento oficial y
+            gestionar listas de verificación que determinen el estado de aplicación.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="kicker">Contenido</p>
+      <p class="numero">03</p>
+      <h1>14 documentos, cuatro grupos</h1>
+      <table>
+        <tr>
+          <th>Grupo</th>
+          <th>Partes</th>
+          <th>Audiencia principal</th>
+        </tr>
+        <tr>
+          <td>Visión general</td>
+          <td>1‑1, 1‑2</td>
+          <td>Todos los interesados</td>
+        </tr>
+        <tr>
+          <td>Perfiles</td>
+          <td>2‑1, 4‑1</td>
+          <td>Productores de normas</td>
+        </tr>
+        <tr>
+          <td>Evaluación y certificación</td>
+          <td>3‑1, 3‑2</td>
+          <td>Evaluadores y auditores</td>
+        </tr>
+        <tr>
+          <td>Guías</td>
+          <td>5‑1‑1 a 5‑6‑2</td>
+          <td>VSE y equipos de proyecto</td>
+        </tr>
+      </table>
+      <p>
+        Ediciones vigentes verificadas en iso.org el 6 de diciembre de 2026: 5‑1‑1 y 5‑1‑2 pasaron a
+        2025; 1‑2, 5‑4 y 5‑6‑1/5‑6‑2 son gratuitas desde ficha oficial.
+      </p>
+    </section>
+
+    <section>
+      <p class="kicker">Arquitectura</p>
+      <p class="numero">04</p>
+      <h1>Un lenguaje, tres capas, cero servicios externos</h1>
+      <div class="grid">
+        <div class="caja">
+          <h2>Presentación</h2>
+          <p>React 19 · TypeScript · Vite · Tailwind v4 · dirección Editorial/Magazine.</p>
+          <h2>Lógica de negocio</h2>
+          <p>Fastify · Zod · servicios de cálculo, evaluación, reportes y autenticación.</p>
+        </div>
+        <div class="caja">
+          <h2>Datos</h2>
+          <p>
+            SQLite nativo de Node 24 (<code>node:sqlite</code>) · contenido JSON cargado con
+            <code>npm run seed</code>.
+          </p>
+          <h2>Por qué este stack</h2>
+          <p>
+            Una sola toolchain para instalar en otro equipo, tipos compartidos entre API e interfaz
+            y sin módulos nativos compilados.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="kicker">M1 · M2 · M3</p>
+      <p class="numero">05</p>
+      <h1>Biblioteca, fichas y acceso</h1>
+      <ul>
+        <li>Índice por grupos, buscador por palabra clave y mapa SVG navegable.</li>
+        <li>
+          Ficha con código, edición, propósito, audiencia, introducción parafraseada y fuentes APA
+          7.
+        </li>
+        <li>
+          Botón «Descargar o consultar norma» hacia la ficha oficial, con etiqueta de acceso
+          gratuito, pago o institucional.
+        </li>
+        <li>El sistema no guarda copias de documentos protegidos.</li>
+      </ul>
+    </section>
+
+    <section>
+      <p class="kicker">M4</p>
+      <p class="numero">06</p>
+      <h1>Lista de verificación trazable</h1>
+      <ul>
+        <li>14 normas con al menos 6 ítems; la guía del Perfil Básico tiene 28 ítems GP e IS.</li>
+        <li>Cuatro valores: Cumple, Cumple parcialmente, No cumple y No aplica.</li>
+        <li>
+          Cada respuesta registra responsable, fecha, observación y evidencia (enlace o archivo).
+        </li>
+        <li>El botón de la ficha lleva al checklist en un solo clic.</li>
+      </ul>
+    </section>
+
+    <section>
+      <p class="kicker">M5</p>
+      <p class="numero">07</p>
+      <h1>El indicador se calcula, no se estima</h1>
+      <p class="formula">Cumplimiento (%) = ((C + 0,5·P) / (T − NA)) × 100</p>
+      <ul>
+        <li>Los ítems «No aplica» se excluyen del denominador; los parciales valen media.</li>
+        <li>Estados: No iniciado, En inicio, En progreso, Casi conforme y Conforme.</li>
+        <li>Caso adicional documentado: No aplicable cuando ningún ítem aplica.</li>
+        <li>Tablero con gráficos por norma, distribución de estados y tabla de brechas.</li>
+      </ul>
+    </section>
+
+    <section>
+      <p class="kicker">M6 · M7</p>
+      <p class="numero">08</p>
+      <h1>Reportes y administración</h1>
+      <div class="grid">
+        <div class="caja">
+          <h2>Reportes</h2>
+          <p>
+            Exportación a PDF y XLSX con organización, fecha, evaluador, porcentaje, detalle de
+            ítems, evidencias y brechas.
+          </p>
+          <p>Historial de evaluaciones para comparar el avance en el tiempo.</p>
+        </div>
+        <div class="caja">
+          <h2>Administración</h2>
+          <p>
+            Alta de familias y normas, apartados, ítems y usuarios con roles administrador,
+            evaluador y consultor.
+          </p>
+          <p>Nuevas familias como ISO 9001 se registran desde la interfaz, sin cambiar código.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="kicker">Calidad</p>
+      <p class="numero">09</p>
+      <h1>Evidencias del Perfil Básico y pruebas</h1>
+      <ul>
+        <li>
+          Productos GP e IS: enunciado, plan, actas, reportes de avance, solicitudes de cambio,
+          informe de pruebas y acta de aceptación.
+        </li>
+        <li>
+          Pruebas automáticas de la fórmula, los estados, el control de acceso por rol y la
+          generación de PDF/XLSX.
+        </li>
+        <li>
+          Interfaz revisada con axe y con teclado; foco visible, saltos de navegación y textos
+          alternativos.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <p class="kicker">Cierre</p>
+      <p class="numero">10</p>
+      <h1>Resultado y demostración</h1>
+      <ul>
+        <li>Sistema funcionando en local con tres usuarios de prueba y organización MicroTec.</li>
+        <li>Evaluación de ejemplo: 83,3 %, estado «Casi conforme».</li>
+        <li>
+          Recorrido en vivo: biblioteca → ficha → checklist → tablero → reporte → administración.
+        </li>
+      </ul>
+      <p style="margin-top: 1.5cm">Preguntas</p>
+    </section>
+  </body>
+</html>

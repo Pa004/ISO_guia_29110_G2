@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
+import multipart from '@fastify/multipart'
 import session from '@fastify/session'
 import fastifyStatic from '@fastify/static'
 import swagger from '@fastify/swagger'
@@ -12,6 +13,7 @@ import { catalogoRoutes } from './routes/catalogo.js'
 import { evaluacionRoutes } from './routes/evaluaciones.js'
 import { reporteRoutes } from './routes/reportes.js'
 import { adminRoutes } from './routes/admin.js'
+import { evidenciaRoutes } from './routes/evidencias.js'
 
 export async function buildServer() {
   const app = Fastify({ logger: true })
@@ -38,6 +40,9 @@ export async function buildServer() {
       maxAge: 8 * 60 * 60 * 1000,
     },
   })
+  await app.register(multipart, {
+    limits: { fileSize: 5 * 1024 * 1024, files: 1, parts: 4 },
+  })
   await app.register(swagger, {
     openapi: {
       info: {
@@ -53,6 +58,13 @@ export async function buildServer() {
   await app.register(evaluacionRoutes)
   await app.register(reporteRoutes)
   await app.register(adminRoutes)
+  await app.register(evidenciaRoutes)
+
+  await app.register(fastifyStatic, {
+    root: config.uploadsDir,
+    prefix: '/api/evidencias/',
+    decorateReply: false,
+  })
 
   app.get('/api/health', async () => ({ status: 'ok' }))
 

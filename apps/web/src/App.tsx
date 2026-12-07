@@ -6,6 +6,7 @@ import { Login } from './pages/Login'
 import { Biblioteca } from './pages/Biblioteca'
 import { FichaNorma } from './pages/FichaNorma'
 import { Evaluaciones } from './pages/Evaluaciones'
+import { NuevaEvaluacion } from './pages/NuevaEvaluacion'
 import { EvaluacionDetalle } from './pages/EvaluacionDetalle'
 import { Tablero } from './pages/Tablero'
 import { Reportes } from './pages/Reportes'
@@ -57,6 +58,14 @@ export function App() {
         element={
           <Protected>
             <Evaluaciones />
+          </Protected>
+        }
+      />
+      <Route
+        path="/evaluaciones/nueva/:normaId"
+        element={
+          <Protected>
+            <NuevaEvaluacion />
           </Protected>
         }
       />

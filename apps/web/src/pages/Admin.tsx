@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { ACCESS_TYPES, DOCUMENT_GROUPS, ROLES, type Norma, type Usuario } from '@iso/shared'
+import {
+  ACCESS_TYPES,
+  DOCUMENT_GROUPS,
+  ROLES,
+  type Familia,
+  type Norma,
+  type Usuario,
+} from '@iso/shared'
 import { api } from '../lib/api'
 import { ErrorMessage, PageHeader } from '../components/ui'
 
 export function Admin() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [normas, setNormas] = useState<Norma[]>([])
+  const [familias, setFamilias] = useState<Familia[]>([])
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
 
@@ -16,7 +24,9 @@ export function Admin() {
     contrasena: '',
     rol: 'consultor',
   })
+  const [familia, setFamilia] = useState({ codigo: '', nombre: '', descripcion: '' })
   const [norma, setNorma] = useState({
+    familiaId: '1',
     codigo: '',
     titulo: '',
     tituloResumido: '',
@@ -43,10 +53,14 @@ export function Admin() {
   })
 
   const cargar = () => {
-    Promise.all([api<Usuario[]>('/api/admin/usuarios'), api<{ normas: Norma[] }>('/api/catalogo')])
+    Promise.all([
+      api<Usuario[]>('/api/admin/usuarios'),
+      api<{ familias: Familia[]; normas: Norma[] }>('/api/catalogo'),
+    ])
       .then(([usuariosData, catalogo]) => {
         setUsuarios(usuariosData)
         setNormas(catalogo.normas)
+        setFamilias(catalogo.familias)
       })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : 'Error al cargar'),
@@ -169,6 +183,60 @@ export function Admin() {
           </ul>
         </section>
 
+        <section className="card" aria-labelledby="familias-admin">
+          <h2 id="familias-admin" className="mb-4 text-2xl">
+            Nueva familia de normas
+          </h2>
+          <p className="mb-4 text-sm text-ink-soft">
+            Registra otra familia (por ejemplo ISO 9001) y asígnala al crear una norma. No hace
+            falta modificar el código.
+          </p>
+          <form
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault()
+              enviar('/api/admin/familias', familia, 'Familia registrada')
+              setFamilia({ codigo: '', nombre: '', descripcion: '' })
+            }}
+          >
+            <input
+              aria-label="Código de la familia"
+              className="field"
+              placeholder="Código (ISO 9001)"
+              value={familia.codigo}
+              onChange={(event) => setFamilia({ ...familia, codigo: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Nombre de la familia"
+              className="field"
+              placeholder="Nombre"
+              value={familia.nombre}
+              onChange={(event) => setFamilia({ ...familia, nombre: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Descripción de la familia"
+              className="field"
+              placeholder="Descripción"
+              value={familia.descripcion}
+              onChange={(event) => setFamilia({ ...familia, descripcion: event.target.value })}
+              minLength={10}
+              required
+            />
+            <button type="submit" className="button-secondary">
+              Registrar familia
+            </button>
+          </form>
+          <ul className="mt-5 divide-y divide-line text-sm">
+            {familias.map((item) => (
+              <li key={item.id} className="py-2">
+                {item.codigo} · {item.nombre}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="card" aria-labelledby="normas-admin">
           <h2 id="normas-admin" className="mb-4 text-2xl">
             Nueva norma
@@ -181,6 +249,7 @@ export function Admin() {
                 '/api/admin/normas',
                 {
                   ...norma,
+                  familiaId: Number(norma.familiaId),
                   anio: Number(norma.anio),
                   orden: Number(norma.orden),
                   fuentes: ['ISO/IEC (Registro interno).'],
@@ -192,6 +261,19 @@ export function Admin() {
               )
             }}
           >
+            <select
+              aria-label="Familia de la norma"
+              className="field sm:col-span-2"
+              value={norma.familiaId}
+              onChange={(event) => setNorma({ ...norma, familiaId: event.target.value })}
+              required
+            >
+              {familias.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.codigo} · {item.nombre}
+                </option>
+              ))}
+            </select>
             <input
               aria-label="Código de la norma"
               className="field"

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guion de demostración · 10 minutos</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2cm;
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #1c2533;
+      }
+      h1 {
+        font-size: 20pt;
+        text-align: center;
+        margin-bottom: 0.4cm;
+      }
+      h2 {
+        font-size: 14pt;
+        margin: 0.8cm 0 0.2cm;
+        border-bottom: 1px solid #c9c6bd;
+        padding-bottom: 0.15cm;
+      }
+      p {
+        margin: 0.2cm 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11pt;
+      }
+      th,
+      td {
+        border: 1px solid #c9c6bd;
+        padding: 0.25cm 0.3cm;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        background: #f3efe7;
+      }
+      .tiempo {
+        white-space: nowrap;
+        font-weight: bold;
+        color: #b4461f;
+      }
+      .nota {
+        font-size: 10pt;
+        color: #5b6472;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Guion de demostración en vivo</h1>
+    <p style="text-align: center" class="nota">
+      Equipo: Alisson Ayo, Xavier Altamirano, Steven Egas, Pablo Domínguez · Duración: 10 minutos
+    </p>
+
+    <h2>Antes de empezar</h2>
+    <p>
+      Abrir <code>http://127.0.0.1:3000</code>. Tener listo el usuario
+      <code>admin@isoguia.local</code> / <code>Admin1234</code> y la organización MicroTec sembrada.
+      Si la sesión expiró, iniciar sesión al comenzar.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="tiempo">Tiempo</th>
+          <th>Pantalla</th>
+          <th>Acción y mensaje</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="tiempo">0:00 – 0:45</td>
+          <td>Ingreso y biblioteca</td>
+          <td>
+            Ingresar y mostrar el índice de 14 documentos. Señalar el buscador y el mapa de la
+            familia; explicar los cuatro grupos y que los enlaces del mapa llevan a cada ficha.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">0:45 – 1:45</td>
+          <td>Ficha de la norma</td>
+          <td>
+            Abrir 29110‑5‑1‑2. Mostrar número, edición 2025, audiencia, introducción parafraseada y
+            fuentes. Clic en «Descargar o consultar norma» para explicar el tipo de acceso; aclarar
+            que no se redistribuye el PDF.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">1:45 – 3:00</td>
+          <td>Lista de verificación</td>
+          <td>
+            Clic en «Evaluar esta norma»: en un paso se abre el checklist de MicroTec. Mostrar los
+            28 ítems agrupados en GP e IS y los cuatro valores de respuesta.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">3:00 – 4:30</td>
+          <td>Registro de evidencia</td>
+          <td>
+            Cambiar un ítem a «Cumple parcialmente», escribir responsable y observación, adjuntar un
+            archivo pequeño y guardar. Mostrar que el porcentaje y el estado se recalculan solos.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">4:30 – 5:30</td>
+          <td>Cierre y trazabilidad</td>
+          <td>
+            Clic en «Finalizar y registrar». Mostrar el historial como línea de tiempo y el enlace
+            al archivo adjunto.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">5:30 – 6:45</td>
+          <td>Tablero</td>
+          <td>
+            Abrir el tablero de MicroTec. Explicar la barra por norma, la distribución de estados y
+            la tabla de brechas con acciones de mejora.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">6:45 – 7:45</td>
+          <td>Reportes</td>
+          <td>
+            Descargar el PDF y el XLSX de la misma evaluación. Mostrar que ambos incluyen fecha,
+            responsable, porcentaje, ítems, evidencias y brechas.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">7:45 – 8:45</td>
+          <td>Administración</td>
+          <td>
+            Registrar una familia nueva (ISO 9001) y una norma asociada desde la interfaz; recalcar
+            que no se tocó código. Mostrar el alta de un usuario con rol consultor.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">8:45 – 9:30</td>
+          <td>Calidad y evidencias</td>
+          <td>
+            Mostrar en el repositorio los resultados de <code>npm test</code>, el README, DESIGN.md
+            y la carpeta de evidencias GP/IS.
+          </td>
+        </tr>
+        <tr>
+          <td class="tiempo">9:30 – 10:00</td>
+          <td>Cierre</td>
+          <td>
+            Resumir los siete entregables y abrir preguntas. Si sobra tiempo, repetir la búsqueda de
+            la biblioteca con «ágil».
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Contingencias</h2>
+    <p class="nota">
+      Si el servidor no responde: <code>npm run build</code> y <code>npm start</code> desde la raíz.
+      Si la sesión se pierde, volver a ingresar; las evaluaciones persisten en SQLite. Si un archivo
+      no adjunta, verificar que sea PDF, imagen, DOCX, XLSX o TXT y que no supere 5 MB.
+    </p>
+  </body>
+</html>

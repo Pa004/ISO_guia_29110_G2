@@ -134,6 +134,19 @@ export function listarFamilias(): Familia[] {
   return all<Familia>('SELECT id, codigo, nombre, descripcion FROM familia ORDER BY id')
 }
 
+export function crearFamilia(input: {
+  codigo: string
+  nombre: string
+  descripcion: string
+}): Familia {
+  getDb()
+    .prepare('INSERT INTO familia (codigo, nombre, descripcion) VALUES (?, ?, ?)')
+    .run(input.codigo, input.nombre, input.descripcion)
+  const familia = listarFamilias().find((item) => item.codigo === input.codigo)
+  if (!familia) throw new Error('No se pudo registrar la familia')
+  return familia
+}
+
 export function listarNormas(): Norma[] {
   return all<NormaRow>('SELECT * FROM norma ORDER BY orden, id').map((row) =>
     toNorma(row, loadApartados(row.id)),

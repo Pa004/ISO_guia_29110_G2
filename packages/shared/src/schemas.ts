@@ -48,7 +48,14 @@ export const usuarioSchema = z.object({
   rol: z.enum(ROLES),
 })
 
+export const familiaAdminSchema = z.object({
+  codigo: z.string().min(2).max(60),
+  nombre: z.string().min(2).max(120),
+  descripcion: z.string().min(10),
+})
+
 export const normaAdminSchema = z.object({
+  familiaId: z.number().int().positive(),
   codigo: z.string().min(3).max(30),
   titulo: z.string().min(3).max(300),
   tituloResumido: z.string().min(2).max(120),
@@ -89,6 +96,7 @@ export type OrganizacionInput = z.infer<typeof organizacionSchema>
 export type EvaluacionInput = z.infer<typeof evaluacionSchema>
 export type RespuestaInput = z.infer<typeof respuestaSchema>
 export type UsuarioInput = z.infer<typeof usuarioSchema>
+export type FamiliaAdminInput = z.infer<typeof familiaAdminSchema>
 export type NormaAdminInput = z.infer<typeof normaAdminSchema>
 export type ItemAdminInput = z.infer<typeof itemAdminSchema>
 export type ApartadoAdminInput = z.infer<typeof apartadoAdminSchema>

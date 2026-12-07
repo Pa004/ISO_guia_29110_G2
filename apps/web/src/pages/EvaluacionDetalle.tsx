@@ -29,6 +29,13 @@ interface Detalle {
   norma: Norma
   resumen: ResumenCalculo
   respuestas: Respuesta[]
+  evidencias: Array<{
+    id: number
+    respuestaId: number
+    tipo: 'archivo' | 'enlace'
+    ruta: string
+    descripcion: string
+  }>
   historial: Historial[]
   brechas: Brecha[]
 }
@@ -60,13 +67,16 @@ export function EvaluacionDetalle() {
         const inicial: Record<number, Fila> = {}
         for (const item of data.norma.apartados.flatMap((apartado) => apartado.items)) {
           const respuesta = data.respuestas.find((respuesta) => respuesta.itemId === item.id)
+          const evidencia = respuesta
+            ? data.evidencias.find((entrada) => entrada.respuestaId === respuesta.id)
+            : undefined
           inicial[item.id] = {
             valor: respuesta?.valor ?? 'NC',
             observacion: respuesta?.observacion ?? '',
             responsable: respuesta?.responsable ?? item.rolResponsable,
             fecha: respuesta?.fecha ?? hoy(),
-            evidencia: '',
-            tipo: 'enlace',
+            evidencia: evidencia?.ruta ?? '',
+            tipo: evidencia?.tipo ?? 'enlace',
           }
         }
         setFilas(inicial)
@@ -86,6 +96,21 @@ export function EvaluacionDetalle() {
       ...actual,
       [itemId]: { ...(actual[itemId] as Fila), ...patch },
     }))
+  }
+
+  const subirArchivo = async (itemId: number, archivo: File) => {
+    setError('')
+    const cuerpo = new FormData()
+    cuerpo.append('archivo', archivo)
+    try {
+      const evidencia = await api<{ tipo: 'archivo'; ruta: string; descripcion: string }>(
+        '/api/evidencias',
+        { method: 'POST', body: cuerpo },
+      )
+      changed(itemId, { evidencia: evidencia.ruta, tipo: 'archivo' })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo adjuntar el archivo')
+    }
   }
 
   const guardar = async (finalizar = false) => {
@@ -307,6 +332,32 @@ export function EvaluacionDetalle() {
                           <option value="enlace">Enlace</option>
                           <option value="archivo">Archivo</option>
                         </select>
+                      </div>
+                      <div className="col-span-2">
+                        <label className="label-caps mb-1 block" htmlFor={`archivo-${item.id}`}>
+                          Adjuntar archivo (PDF, imagen o documento, máx. 5 MB)
+                        </label>
+                        <input
+                          id={`archivo-${item.id}`}
+                          type="file"
+                          accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.txt"
+                          className="field min-h-11 text-xs"
+                          disabled={!canWrite}
+                          onChange={(event) => {
+                            const archivo = event.target.files?.[0]
+                            if (archivo) void subirArchivo(item.id, archivo)
+                          }}
+                        />
+                        {fila.tipo === 'archivo' && fila.evidencia && (
+                          <a
+                            className="mt-1 inline-block text-xs text-ink underline"
+                            href={`/api/evidencias/${fila.evidencia.split('/').pop()}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Ver archivo adjunto
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>
