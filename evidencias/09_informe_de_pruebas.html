@@ -451,8 +451,9 @@
       en verde. La medición con la API de rendimiento del navegador dio 249 ms para la ficha de
       norma y 249 ms para el checklist, por debajo del umbral de dos segundos del RNF-04. La
       ejecución de axe-core 4 con las reglas WCAG 2.0, 2.1 y 2.2 A y AA no reportó violaciones en
-      biblioteca, ficha, checklist ni tablero. La prueba de instalación en un tercer equipo quedó
-      pendiente por falta de acceso físico; el procedimiento está en el manual técnico.
+      biblioteca, ficha, checklist ni tablero. La instalación se repitió en un clon fresco del
+      repositorio con <code>npm ci</code>, <code>npm run seed</code> y <code>npm run build</code>;
+      las 15 pruebas quedaron en verde y el servidor respondió en el puerto 3100.
     </p>
   </body>
 </html>

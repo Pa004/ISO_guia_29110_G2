@@ -79,7 +79,7 @@ npm run lint
 
 Las 15 pruebas cubren la fórmula `(C + 0,5·P)/(T − NA)·100`, los cinco estados, el caso «No aplicable», el control de acceso por rol, el guardado de respuestas, la carga de evidencias, el registro de familias y la generación de PDF/XLSX.
 
-Verificado el 2026-12-06: carga de ficha y checklist en 249 ms cada una, y cero violaciones de axe-core con reglas WCAG 2.0/2.1/2.2 A y AA en biblioteca, ficha, checklist y tablero. `docs/presentacion.pdf` y `docs/guion_demo.pdf` contienen la exposición y el guion de 10 minutos.
+Verificado el 2026-12-06: carga de ficha y checklist en 249 ms cada una, cero violaciones de axe-core con reglas WCAG 2.0/2.1/2.2 A y AA en biblioteca, ficha, checklist y tablero, e instalación reproducible en un clon fresco (`npm ci`, `npm run seed`, `npm run build`, servidor activo en el puerto 3100). `docs/presentacion.pdf` y `docs/guion_demo.pdf` contienen la exposición y el guion de 10 minutos.
 
 ## Notas
 

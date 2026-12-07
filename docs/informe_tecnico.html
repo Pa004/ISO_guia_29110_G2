@@ -988,8 +988,9 @@ usuario (independiente; rol controla el acceso a las rutas)
       ficha y del checklist se midió con la API de rendimiento del navegador: 249 ms en cada caso,
       por debajo del límite de dos segundos del RNF-04. El análisis con axe-core 4, con las reglas
       WCAG 2.0, 2.1 y 2.2 A y AA, no encontró violaciones en biblioteca, ficha, checklist ni
-      tablero. La instalación en otro equipo no se pudo ejecutar desde el entorno de desarrollo; el
-      procedimiento quedó descrito en el manual técnico.
+      tablero. La instalación se verificó en un clon fresco del repositorio: <code>npm ci</code>,
+      <code>npm run seed</code> y <code>npm run build</code> terminaron sin errores, las 15 pruebas
+      quedaron en verde y el servidor respondió en el puerto 3100.
     </p>
 
     <h2>Declaración de uso de inteligencia artificial</h2>
