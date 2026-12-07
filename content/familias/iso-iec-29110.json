@@ -1,0 +1,1345 @@
+{
+  "codigo": "ISO/IEC 29110",
+  "nombre": "Familia ISO/IEC 29110",
+  "descripcion": "Conjunto de normas e informes técnicos destinados a entidades muy pequeñas (VSE, por sus siglas en inglés) que desarrollan software o sistemas. La serie organiza sus documentos en cuatro bloques: visión general, perfiles, evaluación y certificación, y guías de gestión e ingeniería.\n\nLos contenidos de este archivo permiten verificar la implantación de cada documento mediante listas de comprobación con evidencias y roles. Las guías de los Perfiles de Entrada y Básico se tratan con detalle porque son las más utilizadas por equipos de uno a varios proyectos.",
+  "normas": [
+    {
+      "codigo": "29110-1-1",
+      "titulo": "Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-1: Overview",
+      "tituloResumido": "Visión general",
+      "edicion": "2024",
+      "anio": 2024,
+      "tipo": "Norma",
+      "grupo": "vision-general",
+      "audiencia": "Miembros de VSE, directivos, clientes, evaluadores y redactores de perfiles que necesitan una introducción común a toda la serie.",
+      "proposito": "Presentar los conceptos fundamentales, las características de una VSE y el catálogo de perfiles que sirve de entrada al resto de documentos.",
+      "introduccion": "Esta parte funciona como puerta de entrada a la serie. Define qué se entiende por entidad muy pequeña y explica por qué los perfiles responden a necesidades distintas de las de una organización grande, sin impedir que sus prácticas se adopten en otros contextos.\n\nTambién presenta el catálogo de perfiles y la estructura de documentos: las especificaciones normativas, las guías de implantación y los materiales de evaluación. El lector puede así ubicar cada documento según el objetivo que persigue: conocer los conceptos, aplicar un perfil o demostrar conformidad.\n\nSu empleo es transversal; no sustituye a los documentos específicos de cada perfil, sino que facilita interpretarlos de manera coherente dentro de una misma terminología.",
+      "fuentes": [
+        "ISO/IEC. (2024). ISO/IEC 29110-1-1:2024. Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-1: Overview. https://www.iso.org/standard/85337.html"
+      ],
+      "contenidoPrincipal": [
+        "Características que identifican a una entidad muy pequeña y criterios para delimitar su tamaño.",
+        "Razones que justifican perfiles adaptados a equipos reducidos y ciclos de vida breves.",
+        "Catálogo de los perfiles de la serie y relación entre normas, informes técnicos y guías.",
+        "Reglas de uso para organizaciones de mayor tamaño que adopten voluntariamente estos perfiles."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico", "Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-1-2", "29110-2-1", "29110-4-1", "29110-5-1-1", "29110-5-1-2"],
+      "enlaceOficial": "https://www.iso.org/standard/85337.html",
+      "acceso": "gratuito",
+      "orden": 1,
+      "apartados": [
+        {
+          "codigo": "VSE.1",
+          "nombre": "Conceptos fundamentales de la serie",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "VSE.1.1",
+              "enunciado": "La entidad documenta su número de personas y el tipo de proyectos que ejecuta para justificar su tratamiento como VSE.",
+              "productoEsperado": "Ficha de la entidad y relación de proyectos activos.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "VSE.1.2",
+              "enunciado": "El equipo identifica los procesos del ciclo de vida que aplica y los relaciona con los perfiles disponibles.",
+              "productoEsperado": "Mapa de procesos y matriz de correspondencia con perfiles.",
+              "rolResponsable": "LT",
+              "orden": 2
+            },
+            {
+              "codigo": "VSE.1.3",
+              "enunciado": "Se designa al responsable de adaptar los lineamientos de la serie al contexto de la entidad y se registran las decisiones tomadas.",
+              "productoEsperado": "Acta de designación y registro de decisiones.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "VSE.2",
+          "nombre": "Taxonomía y aplicación de los perfiles",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "VSE.2.1",
+              "enunciado": "Se conserva un catálogo actualizado de los perfiles Entrada, Básico, Intermedio y Avanzado con su alcance respectivo.",
+              "productoEsperado": "Catálogo de perfiles revisado.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "VSE.2.2",
+              "enunciado": "Cada proyecto se clasifica en un perfil atendiendo a su tamaño, criticidad y número de equipos participantes.",
+              "productoEsperado": "Registro de clasificación de proyectos.",
+              "rolResponsable": "LT",
+              "orden": 2
+            },
+            {
+              "codigo": "VSE.2.3",
+              "enunciado": "Se documentan las razones para emplear estos documentos en una entidad de mayor tamaño, cuando sea el caso.",
+              "productoEsperado": "Nota justificativa de alcance.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-1-2",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 1-2: Vocabulary",
+      "tituloResumido": "Vocabulario",
+      "edicion": "2024",
+      "anio": 2024,
+      "tipo": "Norma",
+      "grupo": "vision-general",
+      "audiencia": "VSE, clientes, evaluadores, productores de normas y proveedores de herramientas o metodologías que intervienen en la serie.",
+      "proposito": "Unificar el significado de los términos empleados en todos los documentos de la serie para evitar interpretaciones divergentes.",
+      "introduccion": "La coherencia terminológica es un requisito práctico cuando intervienen varias partes: la entidad que desarrolla, quien contrata y quien evalúa. Esta parte reúne las definiciones comunes y determina cómo deben entenderse en el contexto de los perfiles.\n\nSu consulta resulta especialmente útil al redactar contratos, actas y registros de evaluación, donde una palabra interpretada de dos formas distintas puede dar lugar a evidencias no comparables. El acceso a esta norma es gratuito desde su ficha oficial en el sitio de ISO.\n\nEl glosario no prescribe prácticas ni establece requisitos adicionales; proporciona el marco léxico que hace posible aplicar el resto de documentos con un significado compartido.",
+      "fuentes": [
+        "ISO/IEC. (2024). ISO/IEC 29110-1-2:2024. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 1-2: Vocabulary. https://www.iso.org/standard/85338.html"
+      ],
+      "contenidoPrincipal": [
+        "Definiciones de los términos comunes a normas, informes técnicos y guías de la serie.",
+        "Aplicación del vocabulario a contratos, especificaciones y registros de evaluación.",
+        "Clarificación de concepts relativos a VSE, perfil, proceso, tarea y producto esperado.",
+        "Uso por parte de proveedores de herramientas y metodologías que documentan su alineación con los perfiles."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico", "Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-1-1", "29110-2-1", "29110-3-1"],
+      "enlaceOficial": "https://www.iso.org/standard/85338.html",
+      "acceso": "gratuito",
+      "orden": 2,
+      "apartados": [
+        {
+          "codigo": "VOC.1",
+          "nombre": "Gestión interna del vocabulario",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "VOC.1.1",
+              "enunciado": "La entidad mantiene un glosario interno con los términos de la serie que emplea en su documentación.",
+              "productoEsperado": "Glosario interno actualizado.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "VOC.1.2",
+              "enunciado": "Los términos VSE, perfil, proceso y producto esperado se utilizan con un único significado en contratos y actas.",
+              "productoEsperado": "Contratos y actas revisados.",
+              "rolResponsable": "CL",
+              "orden": 2
+            },
+            {
+              "codigo": "VOC.1.3",
+              "enunciado": "Se registra la equivalencia entre la terminología local y la terminología de la serie cuando ambas difieren.",
+              "productoEsperado": "Tabla de equivalencias terminológicas.",
+              "rolResponsable": "LT",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "VOC.2",
+          "nombre": "Uso del vocabulario con terceras partes",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "VOC.2.1",
+              "enunciado": "El evaluador recibe el glosario interno como parte del paquete de evidencia de la evaluación.",
+              "productoEsperado": "Paquete de evidencia con glosario.",
+              "rolResponsable": "ET",
+              "orden": 1
+            },
+            {
+              "codigo": "VOC.2.2",
+              "enunciado": "El cliente confirma haber revisado los términos aplicables antes de la aceptación del producto.",
+              "productoEsperado": "Acta de revisión de terminología.",
+              "rolResponsable": "CL",
+              "orden": 2
+            },
+            {
+              "codigo": "VOC.2.3",
+              "enunciado": "Las definiciones internas se actualizan cuando cambia la edición del documento de vocabulario.",
+              "productoEsperado": "Registro de cambios del glosario.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-2-1",
+      "titulo": "Software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 2-1: Framework and taxonomy",
+      "tituloResumido": "Marco y taxonomía de perfiles",
+      "edicion": "2015",
+      "anio": 2015,
+      "tipo": "Norma",
+      "grupo": "perfiles",
+      "audiencia": "Autores y revisores de perfiles normalizados, redactores de otras partes de la serie y responsables de la taxonomía de perfiles.",
+      "proposito": "Fijar las reglas comunes de estructura, conformidad y evaluación que deben respetar todos los perfiles de la serie.",
+      "introduccion": "Esta parte describe la lógica con la que se construyen los perfiles y las relaciones entre sus elementos. No detalla tareas de desarrollo, sino las condiciones que debe cumplir un perfil para ser comparable con los demás.\n\nEntre esos elementos figuran la estructura de procesos y tareas, la declaración de productos esperados, los criterios de conformidad y los enfoques de evaluación. La taxonomía permite además situar cada perfil dentro de una familia coherente.\n\nAunque está pensada para quienes producen o revisan perfiles, resulta útil para una VSE que decide adoptar uno: conocer el marco ayuda a interpretar por qué ciertos requisitos son normativos y otros solo informativos.",
+      "fuentes": [
+        "ISO/IEC. (2015). ISO/IEC 29110-2-1:2015. Software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 2-1: Framework and taxonomy. https://www.iso.org/standard/62712.html"
+      ],
+      "contenidoPrincipal": [
+        "Estructura común de los perfiles: procesos, tareas, productos esperados y roles.",
+        "Reglas para declarar la conformidad de una entidad con un perfil determinado.",
+        "Criterios de evaluación aplicables a cualquier perfil de la familia.",
+        "Taxonomía que relaciona los perfiles genéricos con los específicos de un dominio."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico", "Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-1-1", "29110-3-1", "29110-4-1"],
+      "enlaceOficial": "https://www.iso.org/standard/62712.html",
+      "acceso": "pago",
+      "orden": 3,
+      "apartados": [
+        {
+          "codigo": "MAR.1",
+          "nombre": "Estructura de los perfiles",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "MAR.1.1",
+              "enunciado": "El perfil adoptado declara sus procesos, tareas, productos esperados y roles con identificadores únicos.",
+              "productoEsperado": "Especificación del perfil con identificadores.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "MAR.1.2",
+              "enunciado": "La entidad distingue en su documentación los requisitos normativos de las recomendaciones informativas.",
+              "productoEsperado": "Matriz de requisitos normativos e informativos.",
+              "rolResponsable": "LT",
+              "orden": 2
+            },
+            {
+              "codigo": "MAR.1.3",
+              "enunciado": "Cada tarea del perfil se vincula con al menos un producto esperado verificable.",
+              "productoEsperado": "Matriz tarea-producto.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "MAR.2",
+          "nombre": "Conformidad y taxonomía",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "MAR.2.1",
+              "enunciado": "Se documenta qué criterios de conformidad se aplican y qué evidencia se considera suficiente.",
+              "productoEsperado": "Registro de criterios de conformidad.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "MAR.2.2",
+              "enunciado": "La entidad registra la posición del perfil elegido dentro de la taxonomía de la serie.",
+              "productoEsperado": "Ficha de ubicación del perfil.",
+              "rolResponsable": "LT",
+              "orden": 2
+            },
+            {
+              "codigo": "MAR.2.3",
+              "enunciado": "Se revisa periódicamente que los documentos internos sigan correspondiendo al perfil declarado.",
+              "productoEsperado": "Acta de revisión de alineación.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-3-1",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 3-1: Process assessment guidelines",
+      "tituloResumido": "Guía de evaluación",
+      "edicion": "2020",
+      "anio": 2020,
+      "tipo": "Informe técnico",
+      "grupo": "evaluacion-certificacion",
+      "audiencia": "Evaluadores internos y externos, además de VSE que desean comprobar el estado de implantación de un perfil.",
+      "proposito": "Proporcionar directrices para evaluar procesos y determinar si una entidad satisface un perfil determinado.",
+      "introduccion": "La evaluación de procesos permite obtener una imagen del estado real de implantación, distinta de la declaración formal de conformidad. Esta guía describe cómo preparar, ejecutar y documentar esa evaluación para que los resultados sean reproducibles.\n\nSu enfoque es compatible con el modelo de evaluación de procesos de la serie 33000, lo que facilita expresar los resultados en términos de capacidad. Puede emplearse tanto para una autoevaluación como para una evaluación encargada a un tercero.\n\nEl informe resultante debe distinguir claramente entre fortalezas, brechas y recomendaciones, de modo que la entidad pueda convertirlo en un plan de mejora concreto.",
+      "fuentes": [
+        "ISO/IEC. (2020). ISO/IEC TR 29110-3-1:2020. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 3-1: Process assessment guidelines. https://www.iso.org/standard/71951.html"
+      ],
+      "contenidoPrincipal": [
+        "Preparación de la evaluación: alcance, equipo evaluador, criterios y evidencias previstas.",
+        "Conducción de entrevistas y revisión documental con registro de hallazgos.",
+        "Calificación de la capacidad de los procesos evaluados y presentación de resultados.",
+        "Elaboración del informe de evaluación y de las recomendaciones de mejora."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico", "Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-2-1", "29110-3-2", "29110-4-1"],
+      "enlaceOficial": "https://www.iso.org/standard/71951.html",
+      "acceso": "pago",
+      "orden": 4,
+      "apartados": [
+        {
+          "codigo": "EVA.1",
+          "nombre": "Preparación de la evaluación",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "EVA.1.1",
+              "enunciado": "Se define por escrito el alcance de la evaluación, incluidos el perfil, los procesos y las unidades organizativas implicadas.",
+              "productoEsperado": "Plan de evaluación aprobado.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "EVA.1.2",
+              "enunciado": "El equipo evaluador declara su independencia y registra los criterios que aplicará a la evidencia.",
+              "productoEsperado": "Declaración del evaluador y criterios de evidencia.",
+              "rolResponsable": "ET",
+              "orden": 2
+            },
+            {
+              "codigo": "EVA.1.3",
+              "enunciado": "La VSE prepara el conjunto de documentos y registros que se pondrán a disposición del evaluador.",
+              "productoEsperado": "Índice de evidencias preparado.",
+              "rolResponsable": "LT",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "EVA.2",
+          "nombre": "Ejecución e informe",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "EVA.2.1",
+              "enunciado": "Se documentan las entrevistas y la revisión de evidencias con identificación de hallazgos por proceso.",
+              "productoEsperado": "Registro de hallazgos de evaluación.",
+              "rolResponsable": "ET",
+              "orden": 1
+            },
+            {
+              "codigo": "EVA.2.2",
+              "enunciado": "Cada hallazgo se clasifica como fortaleza, brecha u observación, con referencia al requisito correspondiente.",
+              "productoEsperado": "Matriz de hallazgos y requisitos.",
+              "rolResponsable": "ET",
+              "orden": 2
+            },
+            {
+              "codigo": "EVA.2.3",
+              "enunciado": "Se emite un informe final con la valoración de los procesos y recomendaciones priorizadas.",
+              "productoEsperado": "Informe de evaluación.",
+              "rolResponsable": "ET",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-3-2",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 3-2: Conformity certification scheme",
+      "tituloResumido": "Esquema de certificación de conformidad",
+      "edicion": "2018 (Amd 1:2025)",
+      "anio": 2018,
+      "tipo": "Norma",
+      "grupo": "evaluacion-certificacion",
+      "audiencia": "VSE que desean certificar sus procesos, organismos de certificación y clientes que interpretan un certificado de conformidad.",
+      "proposito": "Establecer las reglas de la certificación de tercera parte y la información que debe acompañar al certificado.",
+      "introduccion": "Esta norma regula la certificación de conformidad de los procesos de ingeniería de sistemas, software y prestación de servicios con los requisitos de los perfiles. Se trata de una actividad de evaluación de la conformidad realizada por una tercera parte, no de una autodeclaración.\n\nEl esquema describe las funciones de los participantes, las condiciones para conceder, mantener y suspender el certificado, y la documentación que debe ponerse a disposición de los clientes para que comprendan su alcance.\n\nLa Enmienda 1:2025 actualiza el esquema y elimina la exigencia de recertificación trienal, por lo que conviene contrastar cualquier procedimiento interno con la versión consolidada vigente antes de iniciar el proceso.",
+      "fuentes": [
+        "ISO/IEC. (2018). ISO/IEC 29110-3-2:2018. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 3-2: Conformity certification scheme (Amd 1:2025). https://www.iso.org/standard/62732.html"
+      ],
+      "contenidoPrincipal": [
+        "Funciones del solicitante, del evaluador y del organismo certificador dentro del esquema.",
+        "Condiciones para conceder, mantener, suspender o retirar un certificado.",
+        "Información que acompaña al certificado para dar confianza al cliente sobre su alcance.",
+        "Cambios introducidos por la Enmienda 1:2025, entre ellos la supresión de la recertificación trienal."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico", "Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-3-1", "29110-4-1"],
+      "enlaceOficial": "https://www.iso.org/standard/62732.html",
+      "acceso": "pago",
+      "orden": 5,
+      "apartados": [
+        {
+          "codigo": "CER.1",
+          "nombre": "Solicitud y alcance de la certificación",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "CER.1.1",
+              "enunciado": "La solicitud de certificación identifica el perfil, los procesos y los límites organizativos que se someten a evaluación.",
+              "productoEsperado": "Solicitud de certificación completada.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "CER.1.2",
+              "enunciado": "Se conserva la evidencia de que el organismo certifications actúa como tercera parte independiente.",
+              "productoEsperado": "Acreditación del organismo certificador.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "CER.1.3",
+              "enunciado": "Los procedimientos internos se han revisado conforme a la Amd 1:2025, que suprime la recertificación trienal.",
+              "productoEsperado": "Acta de revisión del procedimiento de certificación.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "CER.2",
+          "nombre": "Mantenimiento del certificado",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "CER.2.1",
+              "enunciado": "El certificado conservado indica claramente el perfil, la fecha de emisión y las actividades cubiertas.",
+              "productoEsperado": "Certificado vigente y ficha de alcance.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "CER.2.2",
+              "enunciado": "La entidad registra las acciones correctivas derivadas de las evaluaciones de seguimiento.",
+              "productoEsperado": "Registro de acciones correctivas.",
+              "rolResponsable": "LT",
+              "orden": 2
+            },
+            {
+              "codigo": "CER.2.3",
+              "enunciado": "Se informa al cliente sobre las condiciones de uso del certificado y sobre cualquier suspensión o retirada.",
+              "productoEsperado": "Comunicación al cliente sobre el estado del certificado.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-4-1",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 4-1: Software engineering - Profile specifications: Generic profile group",
+      "tituloResumido": "Especificaciones de perfiles de software",
+      "edicion": "2018",
+      "anio": 2018,
+      "tipo": "Norma",
+      "grupo": "perfiles",
+      "audiencia": "VSE que desarrollan software, clientes que contratan ese desarrollo y evaluadores que verifican la conformidad con el Perfil Básico.",
+      "proposito": "Fijar los requisitos normativos del Perfil Básico de ingeniería de software desde la perspectiva de un único proyecto.",
+      "introduccion": "Esta norma contiene la especificación normativa del Perfil Básico. Selecciona elementos de gestión de proyectos e implementación de software de la serie 12207 y los adapta a la realidad de un equipo que trabaja en un solo producto.\n\nSu carácter normativo la distingue de las guías: mientras aquellas proponen una forma de proceder, aquí se establece lo que debe estar presente para poder declarar conformidad. Las tareas se organizan en procesos con sus productos esperados y responsables asociados.\n\nLa especificación no impone un ciclo de vida concreto; admite enfoques secuenciales, iterativos o ágiles siempre que las tareas y evidencias requeridas queden debidamente documentadas.",
+      "fuentes": [
+        "ISO/IEC. (2018). ISO/IEC 29110-4-1:2018. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 4-1: Software engineering - Profile specifications: Generic profile group. https://www.iso.org/standard/67223.html"
+      ],
+      "contenidoPrincipal": [
+        "Requisitos del proceso de gestión de proyectos: planificación, ejecución, control y cierre.",
+        "Requisitos del proceso de implementación de software: inicio, requisitos, diseño, construcción, pruebas y entrega.",
+        "Productos esperados y responsables asociados a cada tarea normativa.",
+        "Vínculos normativos e informativos con la familia ISO/IEC/IEEE 12207."
+      ],
+      "perfilesRelacionados": ["Básico"],
+      "normasVinculadas": ["29110-2-1", "29110-3-2", "29110-5-1-2", "29110-5-4"],
+      "enlaceOficial": "https://www.iso.org/standard/67223.html",
+      "acceso": "pago",
+      "orden": 6,
+      "apartados": [
+        {
+          "codigo": "PER.1",
+          "nombre": "Requisitos del proceso de gestión",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "PER.1.1",
+              "enunciado": "Se dispone de un plan de proyecto aprobado que cubre alcance, estimaciones, calendario y recursos.",
+              "productoEsperado": "Plan del proyecto aprobado.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "PER.1.2",
+              "enunciado": "El plan se ejecuta y se registran los avances frente a lo planificado.",
+              "productoEsperado": "Reportes de avance.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "PER.1.3",
+              "enunciado": "Las desviaciones del plan originan acciones correctivas registradas.",
+              "productoEsperado": "Acciones correctivas.",
+              "rolResponsable": "GP",
+              "orden": 3
+            },
+            {
+              "codigo": "PER.1.4",
+              "enunciado": "El cierre del proyecto cuenta con la aceptación formal del cliente.",
+              "productoEsperado": "Acta de aceptación.",
+              "rolResponsable": "GP",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "codigo": "PER.2",
+          "nombre": "Requisitos del proceso de implementación",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "PER.2.1",
+              "enunciado": "Los requisitos del software se especifican, verifican y validan con el cliente antes del diseño.",
+              "productoEsperado": "Especificación de requisitos validada.",
+              "rolResponsable": "AN",
+              "orden": 1
+            },
+            {
+              "codigo": "PER.2.2",
+              "enunciado": "El diseño de arquitectura y el diseño detallado se documentan con trazabilidad a los requisitos.",
+              "productoEsperado": "Diseño de software y matriz de trazabilidad.",
+              "rolResponsable": "DIS",
+              "orden": 2
+            },
+            {
+              "codigo": "PER.2.3",
+              "enunciado": "Los componentes se construyen y se prueban antes de su integración.",
+              "productoEsperado": "Componentes y resultados de pruebas unitarias.",
+              "rolResponsable": "PR",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-1-1",
+      "titulo": "Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-1: Software engineering guidelines for the generic Entry profile",
+      "tituloResumido": "Guía del Perfil de Entrada",
+      "edicion": "2025",
+      "anio": 2025,
+      "tipo": "Guía",
+      "grupo": "guias",
+      "audiencia": "Equipos de VSE recién creadas o que acometen proyectos pequeños, con o sin acuerdo externo.",
+      "proposito": "Orientar la aplicación del Perfil de Entrada mediante prácticas de gestión y de implementación adaptadas a proyectos reducidos.",
+      "introduccion": "La edición de 2025 de esta guía sustituye al informe técnico de 2012. Recoge la experiencia acumulada en la aplicación del Perfil de Entrada y actualiza las recomendaciones para equipos con poca trayectoria o proyectos de reducida envergadura.\n\nLa guía organiza el trabajo en dos procesos: gestión del proyecto e implementación del software. Para cada tarea describe la finalidad, los productos esperados y una forma sencilla de generarlos, de modo que un equipo pequeño pueda adoptar las prácticas sin una estructura administrativa pesada.\n\nSu acceso es gratuito desde la ficha oficial, igual que el de la guía del Perfil Básico. No está destinada a software crítico para la seguridad, para el que se requieren enfoques específicos adicionales.",
+      "fuentes": [
+        "ISO/IEC. (2025). ISO/IEC 29110-5-1-1:2025. Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-1: Software engineering guidelines for the generic Entry profile. https://www.iso.org/standard/85420.html"
+      ],
+      "contenidoPrincipal": [
+        "Criterios para reconocer una entidad de reciente creación o un proyecto de dimensiones reducidas.",
+        "Prácticas de planificación, seguimiento y cierre proporcionadas al tamaño del equipo.",
+        "Elaboración de la especificación de requisitos, el diseño y los componentes del producto.",
+        "Ejecución de pruebas y preparación del paquete de entrega con documentación de uso."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico"],
+      "normasVinculadas": ["29110-1-1", "29110-4-1", "29110-5-1-2"],
+      "enlaceOficial": "https://www.iso.org/standard/85420.html",
+      "acceso": "gratuito",
+      "orden": 7,
+      "apartados": [
+        {
+          "codigo": "ENT.1",
+          "nombre": "Gestión de proyectos pequeños",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "ENT.1.1",
+              "enunciado": "El equipo registra el acuerdo con el cliente y delimita el trabajo antes de comenzar el proyecto.",
+              "productoEsperado": "Enunciado del trabajo acordado.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "ENT.1.2",
+              "enunciado": "Se elabora un plan sencillo con tareas, responsables, estimaciones y fechas de entrega.",
+              "productoEsperado": "Plan del proyecto.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "ENT.1.3",
+              "enunciado": "Los avances y los problemas se registran en reuniones breves de seguimiento.",
+              "productoEsperado": "Actas de seguimiento.",
+              "rolResponsable": "LT",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "ENT.2",
+          "nombre": "Implementación del software en el Perfil de Entrada",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "ENT.2.1",
+              "enunciado": "Los requisitos se recogen en una especificación revisada con el cliente.",
+              "productoEsperado": "Especificación de requisitos.",
+              "rolResponsable": "AN",
+              "orden": 1
+            },
+            {
+              "codigo": "ENT.2.2",
+              "enunciado": "Se describe la solución y se construyen los componentes con sus correspondientes pruebas.",
+              "productoEsperado": "Diseño y resultados de pruebas.",
+              "rolResponsable": "PR",
+              "orden": 2
+            },
+            {
+              "codigo": "ENT.2.3",
+              "enunciado": "La entrega incluye el producto, instrucciones de uso y la aceptación del cliente.",
+              "productoEsperado": "Paquete entregado y acta de aceptación.",
+              "rolResponsable": "LT",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-1-2",
+      "titulo": "Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-2: Software engineering guidelines for the generic Basic profile",
+      "tituloResumido": "Guía del Perfil Básico",
+      "edicion": "2025",
+      "anio": 2025,
+      "tipo": "Guía",
+      "grupo": "guias",
+      "audiencia": "VSE que desarrollan un único producto con un solo equipo de trabajo, sea para un cliente externo o para necesidades internas, sin software crítico para la seguridad.",
+      "proposito": "Desarrollar los procesos de gestión de proyectos e implementación de software exigidos por el Perfil Básico en un proyecto único.",
+      "introduccion": "La edición de 2025 sustituye al informe técnico de 2011 y constituye la guía de referencia para el Perfil Básico. Conserva la estructura de dos procesos —gestión del proyecto e implementación del software— y actualiza las orientaciones para que un equipo pequeño pueda generar las evidencias exigidas por la especificación normativa.\n\nEl proceso de gestión comprende la planificación, la ejecución, la evaluación y el cierre. El proceso de implementación abarca desde el inicio del trabajo y la definición de requisitos hasta el diseño, la construcción, las pruebas y la entrega, con responsabilidades repartidas entre el líder, el analista, el diseñador, el programador y el equipo.\n\nSu acceso es gratuito desde la ficha oficial. Esta guía no cubre software crítico para la seguridad ni proyectos con varios equipos simultáneos; para esos casos se emplean las guías de los Perfiles Intermedio y Avanzado.",
+      "fuentes": [
+        "ISO/IEC. (2025). ISO/IEC 29110-5-1-2:2025. Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-1-2: Software engineering guidelines for the generic Basic profile. https://www.iso.org/standard/82669.html"
+      ],
+      "contenidoPrincipal": [
+        "Planificación del proyecto a partir del enunciado del trabajo y de las instrucciones de entrega acordadas con el cliente.",
+        "Seguimiento del avance, control de cambios, gestión de riesgos y respaldo del repositorio.",
+        "Verificación y validación de requisitos, y trazabilidad desde el diseño hasta los componentes.",
+        "Pruebas unitarias y de integración, entrega controlada y documentación de mantenimiento.",
+        "Cierre formal con aceptación del cliente y archivo de la configuración final."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico", "Intermedio"],
+      "normasVinculadas": ["29110-1-1", "29110-4-1", "29110-5-1-1", "29110-5-4", "29110-5-6-2"],
+      "enlaceOficial": "https://www.iso.org/standard/82669.html",
+      "acceso": "gratuito",
+      "orden": 8,
+      "apartados": [
+        {
+          "codigo": "GP",
+          "nombre": "Proceso de gestión del proyecto (GP)",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "GP.1.1",
+              "enunciado": "El equipo revisó el enunciado del trabajo con el cliente y definió las instrucciones de entrega antes de planificar.",
+              "productoEsperado": "Enunciado del trabajo revisado; Plan del proyecto.",
+              "rolResponsable": "GP, LT, CL",
+              "orden": 1
+            },
+            {
+              "codigo": "GP.1.2",
+              "enunciado": "Existe un Plan del proyecto aprobado con tareas, estimaciones, calendario, recursos, riesgos y control de versiones.",
+              "productoEsperado": "Plan del proyecto aprobado.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "GP.1.3",
+              "enunciado": "Se identifica el alcance del producto y se documentan los supuestos y las restricciones del proyecto.",
+              "productoEsperado": "Enunciado del trabajo; registro de supuestos.",
+              "rolResponsable": "GP",
+              "orden": 3
+            },
+            {
+              "codigo": "GP.1.4",
+              "enunciado": "Se estima el esfuerzo y se asignan los recursos necesarios para ejecutar las tareas planificadas.",
+              "productoEsperado": "Estimaciones; plan de recursos.",
+              "rolResponsable": "GP, LT",
+              "orden": 4
+            },
+            {
+              "codigo": "GP.2.1",
+              "enunciado": "Se elaboran reportes de avance y actas de reunión durante la ejecución del proyecto.",
+              "productoEsperado": "Reportes de avance; actas de reunión.",
+              "rolResponsable": "GP, ET",
+              "orden": 5
+            },
+            {
+              "codigo": "GP.2.2",
+              "enunciado": "Se realiza un respaldo periódico del repositorio y se verifica su integridad.",
+              "productoEsperado": "Respaldo del repositorio; registro de verificación.",
+              "rolResponsable": "GP, LT",
+              "orden": 6
+            },
+            {
+              "codigo": "GP.2.3",
+              "enunciado": "Se mantienen actas de las reuniones de seguimiento con el cliente y se distribuyen los acuerdos resultantes.",
+              "productoEsperado": "Actas de reunión; acuerdos distribuidos.",
+              "rolResponsable": "GP, CL",
+              "orden": 7
+            },
+            {
+              "codigo": "GP.3.1",
+              "enunciado": "Se compara el avance real con el plan y se registran acciones correctivas ante las desviaciones detectadas.",
+              "productoEsperado": "Acciones correctivas; informe de seguimiento.",
+              "rolResponsable": "GP",
+              "orden": 8
+            },
+            {
+              "codigo": "GP.3.2",
+              "enunciado": "Las solicitudes de cambio se evalúan, se aprueban o se rechazan, y quedan registradas.",
+              "productoEsperado": "Solicitudes de cambio; registro de decisiones.",
+              "rolResponsable": "GP, CL",
+              "orden": 9
+            },
+            {
+              "codigo": "GP.3.3",
+              "enunciado": "Se registran los riesgos del proyecto y se revisa su estado en cada punto de control.",
+              "productoEsperado": "Registro de riesgos; acta de revisión.",
+              "rolResponsable": "GP, LT",
+              "orden": 10
+            },
+            {
+              "codigo": "GP.4.1",
+              "enunciado": "Al cierre del proyecto se obtiene un acta de aceptación firmada por el cliente.",
+              "productoEsperado": "Acta de aceptación firmada.",
+              "rolResponsable": "GP, CL",
+              "orden": 11
+            },
+            {
+              "codigo": "GP.4.2",
+              "enunciado": "Se archiva la configuración final del producto y se cierra formalmente el proyecto.",
+              "productoEsperado": "Acta de cierre; configuración archivada.",
+              "rolResponsable": "GP",
+              "orden": 12
+            }
+          ]
+        },
+        {
+          "codigo": "IS",
+          "nombre": "Proceso de implementación del software (IS)",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "IS.1.1",
+              "enunciado": "El equipo revisó el Plan del proyecto al iniciar la implementación y confirmó su comprensión.",
+              "productoEsperado": "Acta de reunión de inicio.",
+              "rolResponsable": "LT, ET",
+              "orden": 1
+            },
+            {
+              "codigo": "IS.1.2",
+              "enunciado": "Se asignan las responsabilidades de implementación y se prepara el entorno de trabajo.",
+              "productoEsperado": "Acta de reunión; entorno de trabajo configurado.",
+              "rolResponsable": "LT, ET",
+              "orden": 2
+            },
+            {
+              "codigo": "IS.2.1",
+              "enunciado": "La Especificación de requisitos fue verificada y validada por el cliente.",
+              "productoEsperado": "Especificación de requisitos validada; resultado de validación.",
+              "rolResponsable": "AN, CL",
+              "orden": 3
+            },
+            {
+              "codigo": "IS.2.2",
+              "enunciado": "Cada requisito se identifica de forma única y se clasifica por prioridad y por tipo.",
+              "productoEsperado": "Lista de requisitos; criterios de prioridad.",
+              "rolResponsable": "AN",
+              "orden": 4
+            },
+            {
+              "codigo": "IS.2.3",
+              "enunciado": "Se registra la aprobación de la especificación por parte del cliente antes de iniciar el diseño.",
+              "productoEsperado": "Especificación aprobada; registro de aprobación.",
+              "rolResponsable": "AN, CL",
+              "orden": 5
+            },
+            {
+              "codigo": "IS.3.1",
+              "enunciado": "Se documentaron el diseño de arquitectura y el diseño detallado, con trazabilidad hacia los requisitos.",
+              "productoEsperado": "Diseño de software; matriz de trazabilidad.",
+              "rolResponsable": "DIS, LT",
+              "orden": 6
+            },
+            {
+              "codigo": "IS.3.2",
+              "enunciado": "La interfaz entre componentes se describe con detalle suficiente para su implementación.",
+              "productoEsperado": "Especificación de interfaces.",
+              "rolResponsable": "DIS",
+              "orden": 7
+            },
+            {
+              "codigo": "IS.3.3",
+              "enunciado": "Se revisa la matriz de trazabilidad para comprobar que cubre todos los requisitos aprobados.",
+              "productoEsperado": "Matriz de trazabilidad revisada.",
+              "rolResponsable": "DIS, AN",
+              "orden": 8
+            },
+            {
+              "codigo": "IS.4.1",
+              "enunciado": "Los componentes se construyeron y se sometieron a pruebas unitarias registradas.",
+              "productoEsperado": "Componentes; resultados de pruebas unitarias.",
+              "rolResponsable": "PR",
+              "orden": 9
+            },
+            {
+              "codigo": "IS.4.2",
+              "enunciado": "Se aplica control de configuración a los componentes y se registran sus versiones.",
+              "productoEsperado": "Repositorio versionado; registro de versiones.",
+              "rolResponsable": "PR",
+              "orden": 10
+            },
+            {
+              "codigo": "IS.5.1",
+              "enunciado": "Se ejecutaron las pruebas de integración y se documentaron sus resultados.",
+              "productoEsperado": "Casos y procedimientos de prueba; informe de pruebas.",
+              "rolResponsable": "PR, ET",
+              "orden": 11
+            },
+            {
+              "codigo": "IS.5.2",
+              "enunciado": "Los defectos detectados se registran, se corrigen y se verifican en una nueva ejecución.",
+              "productoEsperado": "Registro de defectos; informe de verificación.",
+              "rolResponsable": "PR, ET",
+              "orden": 12
+            },
+            {
+              "codigo": "IS.5.3",
+              "enunciado": "El cliente participa en la validación del producto integrado antes de la entrega.",
+              "productoEsperado": "Acta de validación del cliente.",
+              "rolResponsable": "CL, ET",
+              "orden": 13
+            },
+            {
+              "codigo": "IS.6.1",
+              "enunciado": "La configuración entregada incluye la guía de usuario y el documento de mantenimiento.",
+              "productoEsperado": "Configuración entregada; guía de usuario; documento de mantenimiento.",
+              "rolResponsable": "LT, GP",
+              "orden": 14
+            },
+            {
+              "codigo": "IS.6.2",
+              "enunciado": "Se prepara el paquete de entrega con el producto, la documentación y las instrucciones de instalación.",
+              "productoEsperado": "Paquete de entrega; instrucciones de instalación.",
+              "rolResponsable": "LT, GP",
+              "orden": 15
+            },
+            {
+              "codigo": "IS.6.3",
+              "enunciado": "Se documentan las incidencias posteriores a la entrega y las acciones de mantenimiento aplicadas.",
+              "productoEsperado": "Registro de incidencias; informe de mantenimiento.",
+              "rolResponsable": "LT, GP",
+              "orden": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-1-3",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-3: Software engineering — Management and engineering guide: Generic profile group — Intermediate profile",
+      "tituloResumido": "Guía del Perfil Intermedio",
+      "edicion": "2017",
+      "anio": 2017,
+      "tipo": "Informe técnico",
+      "grupo": "guias",
+      "audiencia": "VSE que gestionan varios proyectos o varios equipos y necesitan ampliar las prácticas del Perfil Básico.",
+      "proposito": "Guiar la aplicación del Perfil Intermedio en procesos de gestión empresarial, gestión de proyectos, implementación y adquisición de software.",
+      "introduccion": "El Perfil Intermedio aparece cuando la entidad supera la escala de un único proyecto. Esta guía incorpora la gestión empresarial y la adquisición como procesos adicionales, junto con una gestión de proyectos más estructurada.\n\nLa orientación se centra en coordinar varios equipos, compartir recursos y mantener una visión agregada del estado de las iniciativas. Las prácticas del Perfil Básico siguen siendo la base, pero se complementan con mecanismos de supervisión y de reutilización.\n\nSe presenta como informe técnico de carácter orientativo: ayuda a interpretar los requisitos del perfil y a diseñar una implantación proporcionada al tamaño de la organización.",
+      "fuentes": [
+        "ISO/IEC. (2017). ISO/IEC TR 29110-5-1-3:2017. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-3: Software engineering — Management and engineering guide: Generic profile group — Intermediate profile. https://www.iso.org/standard/69603.html"
+      ],
+      "contenidoPrincipal": [
+        "Procesos de gestión empresarial vinculados a los objetivos y recursos de la VSE.",
+        "Coordinación de varios proyectos y equipos con indicadores agregados.",
+        "Ampliación de la implementación de software con reutilización y control de calidad.",
+        "Proceso de adquisición de software y seguimiento de proveedores."
+      ],
+      "perfilesRelacionados": ["Básico", "Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-2-1", "29110-4-1", "29110-5-1-2", "29110-5-1-4"],
+      "enlaceOficial": "https://www.iso.org/standard/69603.html",
+      "acceso": "pago",
+      "orden": 9,
+      "apartados": [
+        {
+          "codigo": "INT.1",
+          "nombre": "Gestión empresarial y de varios proyectos",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "INT.1.1",
+              "enunciado": "La entidad documenta sus objetivos de negocio y los relaciona con los proyectos de software en curso.",
+              "productoEsperado": "Mapa de objetivos y proyectos.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "INT.1.2",
+              "enunciado": "Se mantiene una visión consolidada del avance, los recursos y los riesgos de todos los proyectos.",
+              "productoEsperado": "Panel de seguimiento de cartera.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "INT.1.3",
+              "enunciado": "Los responsables de cada equipo participan en reuniones periódicas de coordinación.",
+              "productoEsperado": "Actas de coordinación interequipos.",
+              "rolResponsable": "LT",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "INT.2",
+          "nombre": "Implementación y adquisición",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "INT.2.1",
+              "enunciado": "Se identifican los componentes susceptibles de reutilización entre proyectos y se registran sus versiones.",
+              "productoEsperado": "Catálogo de componentes reutilizables.",
+              "rolResponsable": "DIS",
+              "orden": 1
+            },
+            {
+              "codigo": "INT.2.2",
+              "enunciado": "Las adquisiciones de software se planifican y se evalúan frente a criterios definidos.",
+              "productoEsperado": "Plan de adquisición y matriz de evaluación.",
+              "rolResponsable": "AN",
+              "orden": 2
+            },
+            {
+              "codigo": "INT.2.3",
+              "enunciado": "Se verifica que los productos adquiridos cumplen los requisitos y se registran las incidencias de proveedor.",
+              "productoEsperado": "Acta de verificación y registro de incidencias.",
+              "rolResponsable": "AN",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-1-4",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-4: Software engineering: Management and engineering guidelines: Generic profile group: Advanced profile",
+      "tituloResumido": "Guía del Perfil Avanzado",
+      "edicion": "2018",
+      "anio": 2018,
+      "tipo": "Informe técnico",
+      "grupo": "guias",
+      "audiencia": "VSE que desean sostener y ampliar su actividad como negocio de desarrollo de software competitivo.",
+      "proposito": "Describir prácticas para gestionar varios proyectos en paralelo, medirlos de forma continua e impulsar la mejora y el crecimiento.",
+      "introduccion": "El Perfil Avanzado cierra la secuencia de madurez de la serie. Esta guía se dirige a entidades que ya han consolidado los perfiles anteriores y necesitan sostener su actividad, ampliarla y atender la retirada o sustitución de productos.\n\nLas prácticas descritas abarcan la gestión simultánea de proyectos con varios equipos, la reutilización sistemática de componentes, la medición continuada y la evaluación periódica de los procesos. La mejora se trata como una actividad planificada, no como una reacción puntual a incidentes.\n\nLa guía se ofrece como informe técnico y se apoya en los requisitos de la parte 4-1. No cubre productos críticos y remite a la guía de prestación de servicios para las actividades posteriores a la entrega.",
+      "fuentes": [
+        "ISO/IEC. (2018). ISO/IEC TR 29110-5-1-4:2018. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-4: Software engineering: Management and engineering guidelines: Generic profile group: Advanced profile. https://www.iso.org/standard/72898.html"
+      ],
+      "contenidoPrincipal": [
+        "Gestión y supervisión de varios proyectos en paralelo con equipos distintos.",
+        "Reutilización planificada de componentes y gestiones de configuración a escala de entidad.",
+        "Medición continua de proyectos y evaluación sistemática de procesos.",
+        "Sostenibilidad, crecimiento y apoyo al cliente en la retirada de software."
+      ],
+      "perfilesRelacionados": ["Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-2-1", "29110-4-1", "29110-5-1-3", "29110-5-3"],
+      "enlaceOficial": "https://www.iso.org/standard/72898.html",
+      "acceso": "pago",
+      "orden": 10,
+      "apartados": [
+        {
+          "codigo": "AVZ.1",
+          "nombre": "Gestión y crecimiento de la entidad",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "AVZ.1.1",
+              "enunciado": "Se planifican y supervisan varios proyectos simultáneos con responsables y recursos asignados.",
+              "productoEsperado": "Plan de cartera y actas de seguimiento.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "AVZ.1.2",
+              "enunciado": "La entidad define objetivos de crecimiento y los vincula con su capacidad actual de desarrollo.",
+              "productoEsperado": "Plan de crecimiento.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "AVZ.1.3",
+              "enunciado": "Se acuerda con el cliente el procedimiento de retirada de software y de instalación de la versión sustituta.",
+              "productoEsperado": "Plan de retirada y migración.",
+              "rolResponsable": "CL",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "AVZ.2",
+          "nombre": "Medición, mejora y reutilización",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "AVZ.2.1",
+              "enunciado": "Se recopilan medidas de proyectos con periodicidad definida y se interpreta su evolución.",
+              "productoEsperado": "Informe de mediciones.",
+              "rolResponsable": "LT",
+              "orden": 1
+            },
+            {
+              "codigo": "AVZ.2.2",
+              "enunciado": "Los resultados de las evaluaciones de procesos alimentan un plan de mejora con acciones priorizadas.",
+              "productoEsperado": "Plan de mejora de procesos.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "AVZ.2.3",
+              "enunciado": "El catálogo de componentes reutilizables se mantiene actualizado y se usa en los nuevos proyectos.",
+              "productoEsperado": "Catálogo de componentes y registro de reutilización.",
+              "rolResponsable": "DIS",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-3",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-3: Service delivery guidelines",
+      "tituloResumido": "Guía de prestación de servicios",
+      "edicion": "2018",
+      "anio": 2018,
+      "tipo": "Informe técnico",
+      "grupo": "guias",
+      "audiencia": "VSE que prestan servicios internos o externos de tecnología de la información con independencia de que desarrollen o no software propio.",
+      "proposito": "Orientar la gestión de la prestación de servicios mediante procesos de gobierno, control, relación e incidentes.",
+      "introduccion": "La entrega de servicios requiere prácticas diferentes de las del desarrollo de software. Esta guía describe cómo planificar, controlar y sostener servicios que una VSE ofrece a clientes internos o externos, manteniendo la trazabilidad de los acuerdos y de las incidencias.\n\nLos procesos propuestos cubren el gobierno del servicio, su control, la relación con el cliente y la gestión de incidentes. Su aplicación es flexible: cada entidad puede ordenar las tareas según su operación, siempre que se conserven las dependencias entre ellas.\n\nEl documento puede utilizarse de forma autónoma o combinarse con las guías de gestión e ingeniería de la serie cuando la entidad desarrolla y opera productos propios.",
+      "fuentes": [
+        "ISO/IEC. (2018). ISO/IEC TR 29110-5-3:2018. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-3: Service delivery guidelines. https://www.iso.org/standard/69049.html"
+      ],
+      "contenidoPrincipal": [
+        "Gobierno del servicio: políticas, responsabilidades y alineación con los objetivos de la VSE.",
+        "Control del servicio: planificación, seguimiento de niveles y registro de rendimiento.",
+        "Gestión de la relación con el cliente y de los acuerdos de servicio.",
+        "Registro, priorización y resolución de incidentes y peticiones de cambio."
+      ],
+      "perfilesRelacionados": ["Básico", "Intermedio", "Avanzado"],
+      "normasVinculadas": ["29110-1-1", "29110-5-1-4"],
+      "enlaceOficial": "https://www.iso.org/standard/69049.html",
+      "acceso": "pago",
+      "orden": 11,
+      "apartados": [
+        {
+          "codigo": "SER.1",
+          "nombre": "Gobierno y control del servicio",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "SER.1.1",
+              "enunciado": "Se documentan los servicios ofrecidos, sus responsables y las políticas que los rigen.",
+              "productoEsperado": "Catálogo de servicios y políticas.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "SER.1.2",
+              "enunciado": "Se definen y registran los niveles de servicio acordados con cada cliente.",
+              "productoEsperado": "Acuerdos de nivel de servicio.",
+              "rolResponsable": "CL",
+              "orden": 2
+            },
+            {
+              "codigo": "SER.1.3",
+              "enunciado": "El rendimiento del servicio se revisa periódicamente frente a los niveles acordados.",
+              "productoEsperado": "Informes de rendimiento del servicio.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "SER.2",
+          "nombre": "Relación con el cliente e incidentes",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "SER.2.1",
+              "enunciado": "Se registran las reuniones de relación con el cliente y los compromisos derivados de ellas.",
+              "productoEsperado": "Actas de relación con el cliente.",
+              "rolResponsable": "CL",
+              "orden": 1
+            },
+            {
+              "codigo": "SER.2.2",
+              "enunciado": "Cada incidente se registra, se prioriza y se asigna a un responsable de resolución.",
+              "productoEsperado": "Registro de incidentes.",
+              "rolResponsable": "ET",
+              "orden": 2
+            },
+            {
+              "codigo": "SER.2.3",
+              "enunciado": "La resolución de incidentes se verifica y se comunica al cliente antes del cierre.",
+              "productoEsperado": "Registro de resolución y comunicación.",
+              "rolResponsable": "ET",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-4",
+      "titulo": "Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-4: Agile software development guidelines",
+      "tituloResumido": "Guía de desarrollo ágil",
+      "edicion": "2025",
+      "anio": 2025,
+      "tipo": "Guía",
+      "grupo": "guias",
+      "audiencia": "VSE que trabajan con enfoques ágiles y desean integrarlos con las prácticas del Perfil Básico de la serie.",
+      "proposito": "Adaptar las prácticas de la serie a equipos que desarrollan software de forma iterativa e incremental.",
+      "introduccion": "Esta guía responde a una necesidad frecuente en entidades pequeñas: conservar la disciplina de los perfiles sin renunciar a iteraciones cortas ni a la colaboración estrecha con el cliente. Describe cómo se ubican las tareas del Perfil Básico dentro de un flujo de trabajo ágil.\n\nEl documento no prescribe un marco concreto, sino que identifica las prácticas que deben quedar visibles: planificación de iteraciones, requisitos priorizados, entregas incrementales, pruebas continuas y retrospectivas. La documentación se mantiene ligera pero suficiente como evidencia.\n\nSu acceso es gratuito desde la ficha oficial. La guía se aplica a productos no críticos y se apoya en los requisitos normativos de la parte 4-1 para garantizar que la agilidad no debilite la trazabilidad.",
+      "fuentes": [
+        "ISO/IEC. (2025). ISO/IEC 29110-5-4:2025. Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-4: Agile software development guidelines. https://www.iso.org/standard/82668.html"
+      ],
+      "contenidoPrincipal": [
+        "Correspondencia entre las ceremonias ágiles y las tareas del Perfil Básico.",
+        "Gestión de requisitos priorizados en un backlog trazable y revisado con el cliente.",
+        "Planificación de iteraciones, seguimiento visual y control de cambios.",
+        "Pruebas continuas, integración frecuente y entrega incremental con documentación ligera."
+      ],
+      "perfilesRelacionados": ["Entrada", "Básico"],
+      "normasVinculadas": ["29110-4-1", "29110-5-1-1", "29110-5-1-2"],
+      "enlaceOficial": "https://www.iso.org/standard/82668.html",
+      "acceso": "gratuito",
+      "orden": 12,
+      "apartados": [
+        {
+          "codigo": "AGL.1",
+          "nombre": "Planificación y seguimiento ágil",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "AGL.1.1",
+              "enunciado": "El equipo planifica iteraciones con objetivos, alcance y criterios de aceptación definidos.",
+              "productoEsperado": "Plan de iteración y criterios de aceptación.",
+              "rolResponsable": "LT",
+              "orden": 1
+            },
+            {
+              "codigo": "AGL.1.2",
+              "enunciado": "El cliente participa en la priorización de los requisitos pendientes.",
+              "productoEsperado": "Backlog priorizado y acta de revisión.",
+              "rolResponsable": "CL",
+              "orden": 2
+            },
+            {
+              "codigo": "AGL.1.3",
+              "enunciado": "El avance de la iteración se registra de forma visible y se revisa con periodicidad diaria.",
+              "productoEsperado": "Panel de seguimiento y actas breves.",
+              "rolResponsable": "ET",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "AGL.2",
+          "nombre": "Entrega incremental y calidad",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "AGL.2.1",
+              "enunciado": "Cada incremento entregable supera las pruebas definidas antes de mostrarse al cliente.",
+              "productoEsperado": "Resultados de pruebas del incremento.",
+              "rolResponsable": "PR",
+              "orden": 1
+            },
+            {
+              "codigo": "AGL.2.2",
+              "enunciado": "La trazabilidad entre requisitos, tareas y componentes se mantiene actualizada en cada iteración.",
+              "productoEsperado": "Matriz de trazabilidad ágil.",
+              "rolResponsable": "AN",
+              "orden": 2
+            },
+            {
+              "codigo": "AGL.2.3",
+              "enunciado": "Se realizan retrospectivas con acciones de mejora registradas y asignadas.",
+              "productoEsperado": "Acta de retrospectiva y acciones de mejora.",
+              "rolResponsable": "LT",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-6-1",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-6-1: Systems engineering — Management and engineering guide: Generic profile group: Entry profile",
+      "tituloResumido": "Guía de ingeniería de sistemas (Entrada)",
+      "edicion": "2015",
+      "anio": 2015,
+      "tipo": "Informe técnico",
+      "grupo": "guias",
+      "audiencia": "VSE que desarrollan sistemas que combinan hardware y software, incluidos equipos que trabajan en productos software integrados en un sistema mayor.",
+      "proposito": "Guiar la gestión y la definición y realización de sistemas en proyectos de entrada no críticos.",
+      "introduccion": "Cuando el producto incluye componentes físicos y software, la guía de ingeniería de software resulta insuficiente por sí sola. Esta parte ofrece orientaciones para acordar los requisitos del sistema y ejecutar su definición y realización con procedimientos adaptados a una VSE.\n\nLa guía es autónoma: no exige implantar un perfil normalizado como condición previa. Se centra en tres resultados prácticos: requisitos acordados con el adquirente, gestión disciplinada con visibilidad y acciones correctivas, y una realización sistemática orientada a la calidad.\n\nSu acceso es gratuito desde la ficha oficial. Se aplica a sistemas no críticos; para software independiente se recomienda acudir a la guía equivalente del Perfil de Entrada de la parte 5-1-1.",
+      "fuentes": [
+        "ISO/IEC. (2015). ISO/IEC TR 29110-5-6-1:2015. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-6-1: Systems engineering — Management and engineering guide: Generic profile group: Entry profile. https://www.iso.org/standard/66342.html"
+      ],
+      "contenidoPrincipal": [
+        "Acuerdo de requisitos del sistema y de los productos esperados con el adquirente.",
+        "Gestión del proyecto con visibilidad del avance y acciones correctivas.",
+        "Definición del sistema: análisis de requisitos, arquitectura y diseño.",
+        "Realización del sistema: integración de hardware y software, verificación y entrega."
+      ],
+      "perfilesRelacionados": ["Entrada"],
+      "normasVinculadas": ["29110-1-1", "29110-5-1-1", "29110-5-6-2"],
+      "enlaceOficial": "https://www.iso.org/standard/66342.html",
+      "acceso": "gratuito",
+      "orden": 13,
+      "apartados": [
+        {
+          "codigo": "SIS.1",
+          "nombre": "Acuerdo de requisitos y gestión",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "SIS.1.1",
+              "enunciado": "Los requisitos del sistema y los productos esperados se acuerdan con el adquirente antes de iniciar el diseño.",
+              "productoEsperado": "Especificación de requisitos acordada.",
+              "rolResponsable": "AN",
+              "orden": 1
+            },
+            {
+              "codigo": "SIS.1.2",
+              "enunciado": "Se planifican las tareas, los recursos y las fechas del proyecto de sistemas.",
+              "productoEsperado": "Plan del proyecto.",
+              "rolResponsable": "GP",
+              "orden": 2
+            },
+            {
+              "codigo": "SIS.1.3",
+              "enunciado": "Las desviaciones del plan se registran y generan acciones correctivas.",
+              "productoEsperado": "Acciones correctivas.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "SIS.2",
+          "nombre": "Definición y realización del sistema",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "SIS.2.1",
+              "enunciado": "La arquitectura del sistema describe la interacción entre componentes de hardware y de software.",
+              "productoEsperado": "Diseño de arquitectura del sistema.",
+              "rolResponsable": "DIS",
+              "orden": 1
+            },
+            {
+              "codigo": "SIS.2.2",
+              "enunciado": "Los componentes se integran y se verifica su funcionamiento conjunto frente a los requisitos.",
+              "productoEsperado": "Registro de integración y resultados de verificación.",
+              "rolResponsable": "PR",
+              "orden": 2
+            },
+            {
+              "codigo": "SIS.2.3",
+              "enunciado": "La entrega incluye el sistema, la documentación de uso y la aceptación del adquirente.",
+              "productoEsperado": "Paquete entregado y acta de aceptación.",
+              "rolResponsable": "LT",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "29110-5-6-2",
+      "titulo": "Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-6-2: Systems engineering — Management and engineering guide: Generic profile group: Basic profile",
+      "tituloResumido": "Guía de ingeniería de sistemas (Básico)",
+      "edicion": "2014",
+      "anio": 2014,
+      "tipo": "Informe técnico",
+      "grupo": "guias",
+      "audiencia": "VSE con un único equipo que desarrollan sistemas no críticos formados por hardware y software, o software que forma parte de un sistema mayor.",
+      "proposito": "Ampliar al Perfil Básico la gestión y la definición y realización de sistemas con un enfoque de proyecto único.",
+      "introduccion": "Esta guía traslada las prácticas del Perfil Básico al ámbito de la ingeniería de sistemas. Está pensada para un equipo único que entrega un producto no crítico formado por elementos físicos y software, con requisitos acordados previamente con el adquirente.\n\nAl igual que la guía de entrada correspondiente, es autónoma y no exige la adopción formal de un perfil normalizado. Estructura el trabajo en gestión del proyecto y en definición y realización del sistema, con productos esperados verificables en cada tarea.\n\nSu acceso es gratuito desde la ficha oficial. Las entidades que desarrollan software independiente pueden emplear la guía del Perfil Básico de la parte 5-1-2, que atiende específicamente esa situación.",
+      "fuentes": [
+        "ISO/IEC. (2014). ISO/IEC TR 29110-5-6-2:2014. Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-6-2: Systems engineering — Management and engineering guide: Generic profile group: Basic profile. https://www.iso.org/standard/63371.html"
+      ],
+      "contenidoPrincipal": [
+        "Gestión del proyecto de sistemas con planificación, seguimiento y cierre.",
+        "Definición del sistema a partir de requisitos aprobados y arquitectura trazable.",
+        "Realización del sistema con integración, verificación y control de configuración.",
+        "Entrega y aceptación del producto por parte del adquirente."
+      ],
+      "perfilesRelacionados": ["Básico"],
+      "normasVinculadas": ["29110-1-1", "29110-5-1-2", "29110-5-6-1"],
+      "enlaceOficial": "https://www.iso.org/standard/63371.html",
+      "acceso": "gratuito",
+      "orden": 14,
+      "apartados": [
+        {
+          "codigo": "SISB.1",
+          "nombre": "Gestión del proyecto de sistemas",
+          "orden": 1,
+          "items": [
+            {
+              "codigo": "SISB.1.1",
+              "enunciado": "El proyecto dispone de un plan aprobado con alcance, tareas, estimaciones y responsables.",
+              "productoEsperado": "Plan del proyecto aprobado.",
+              "rolResponsable": "GP",
+              "orden": 1
+            },
+            {
+              "codigo": "SISB.1.2",
+              "enunciado": "Se registran los avances y se comparan con lo planificado en reuniones periódicas.",
+              "productoEsperado": "Reportes de avance y actas.",
+              "rolResponsable": "LT",
+              "orden": 2
+            },
+            {
+              "codigo": "SISB.1.3",
+              "enunciado": "Los cambios en los requisitos del sistema se evalúan y registran antes de su aplicación.",
+              "productoEsperado": "Solicitudes de cambio registradas.",
+              "rolResponsable": "GP",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "codigo": "SISB.2",
+          "nombre": "Definición, realización y entrega",
+          "orden": 2,
+          "items": [
+            {
+              "codigo": "SISB.2.1",
+              "enunciado": "La especificación de requisitos del sistema se verifica y valida con el adquirente.",
+              "productoEsperado": "Especificación validada y resultado de validación.",
+              "rolResponsable": "AN",
+              "orden": 1
+            },
+            {
+              "codigo": "SISB.2.2",
+              "enunciado": "El diseño se vincula a los requisitos y la integración de hardware y software queda documentada.",
+              "productoEsperado": "Diseño del sistema y matriz de trazabilidad.",
+              "rolResponsable": "DIS",
+              "orden": 2
+            },
+            {
+              "codigo": "SISB.2.3",
+              "enunciado": "Se verifica el sistema integrado y se entrega con documentación de uso y mantenimiento.",
+              "productoEsperado": "Informe de verificación y paquete entregado.",
+              "rolResponsable": "PR",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

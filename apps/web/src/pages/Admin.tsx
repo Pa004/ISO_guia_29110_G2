@@ -1,0 +1,421 @@
+import { useEffect, useState } from 'react'
+import { Trash2 } from 'lucide-react'
+import { ACCESS_TYPES, DOCUMENT_GROUPS, ROLES, type Norma, type Usuario } from '@iso/shared'
+import { api } from '../lib/api'
+import { ErrorMessage, PageHeader } from '../components/ui'
+
+export function Admin() {
+  const [usuarios, setUsuarios] = useState<Usuario[]>([])
+  const [normas, setNormas] = useState<Norma[]>([])
+  const [error, setError] = useState('')
+  const [ok, setOk] = useState('')
+
+  const [usuario, setUsuario] = useState({
+    nombre: '',
+    correo: '',
+    contrasena: '',
+    rol: 'consultor',
+  })
+  const [norma, setNorma] = useState({
+    codigo: '',
+    titulo: '',
+    tituloResumido: '',
+    edicion: '2026',
+    anio: '2026',
+    tipo: 'Guía',
+    grupo: 'guias',
+    audiencia: 'VSE',
+    proposito: 'Registrado desde administración',
+    introduccion:
+      'Contenido registrado desde el módulo de administración. Editable sin recompilar.',
+    enlaceOficial: 'https://www.iso.org/',
+    acceso: 'institucional',
+    orden: '99',
+  })
+  const [apartado, setApartado] = useState({ normaId: '', codigo: '', nombre: '', orden: '1' })
+  const [item, setItem] = useState({
+    apartadoId: '',
+    codigo: '',
+    enunciado: '',
+    productoEsperado: '',
+    rolResponsable: 'GP',
+    orden: '1',
+  })
+
+  const cargar = () => {
+    Promise.all([api<Usuario[]>('/api/admin/usuarios'), api<{ normas: Norma[] }>('/api/catalogo')])
+      .then(([usuariosData, catalogo]) => {
+        setUsuarios(usuariosData)
+        setNormas(catalogo.normas)
+      })
+      .catch((cause: unknown) =>
+        setError(cause instanceof Error ? cause.message : 'Error al cargar'),
+      )
+  }
+
+  useEffect(cargar, [])
+
+  const enviar = async (url: string, body: unknown, mensaje: string) => {
+    setError('')
+    setOk('')
+    try {
+      await api(url, { method: 'POST', body: JSON.stringify(body) })
+      setOk(mensaje)
+      cargar()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo completar la acción')
+    }
+  }
+
+  const borrar = async (url: string) => {
+    setError('')
+    try {
+      await api(url, { method: 'DELETE' })
+      cargar()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo eliminar')
+    }
+  }
+
+  const apartados = normas.flatMap((normaItem) =>
+    normaItem.apartados.map((apartadoItem) => ({
+      id: apartadoItem.id,
+      etiqueta: `${normaItem.codigo} · ${apartadoItem.codigo} ${apartadoItem.nombre}`,
+    })),
+  )
+
+  return (
+    <>
+      <PageHeader eyebrow="M7 · Administración" title="Gestión del contenido y los usuarios" />
+      {error && <ErrorMessage message={error} />}
+      {ok && (
+        <p className="mb-4 text-sm text-ink" role="status">
+          {ok}
+        </p>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="card" aria-labelledby="usuarios-admin">
+          <h2 id="usuarios-admin" className="mb-4 text-2xl">
+            Usuarios
+          </h2>
+          <form
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault()
+              enviar('/api/admin/usuarios', usuario, 'Usuario creado')
+              setUsuario({ nombre: '', correo: '', contrasena: '', rol: 'consultor' })
+            }}
+          >
+            <input
+              aria-label="Nombre del usuario"
+              className="field"
+              placeholder="Nombre"
+              value={usuario.nombre}
+              onChange={(event) => setUsuario({ ...usuario, nombre: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Correo del usuario"
+              type="email"
+              className="field"
+              placeholder="Correo"
+              value={usuario.correo}
+              onChange={(event) => setUsuario({ ...usuario, correo: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Contraseña del usuario"
+              type="password"
+              className="field"
+              placeholder="Contraseña (mínimo 8 caracteres)"
+              value={usuario.contrasena}
+              onChange={(event) => setUsuario({ ...usuario, contrasena: event.target.value })}
+              required
+              minLength={8}
+            />
+            <select
+              aria-label="Rol del usuario"
+              className="field"
+              value={usuario.rol}
+              onChange={(event) => setUsuario({ ...usuario, rol: event.target.value })}
+            >
+              {ROLES.map((rol) => (
+                <option key={rol} value={rol}>
+                  {rol}
+                </option>
+              ))}
+            </select>
+            <button type="submit" className="button-primary">
+              Crear usuario
+            </button>
+          </form>
+          <ul className="mt-5 divide-y divide-line text-sm">
+            {usuarios.map((item) => (
+              <li key={item.id} className="flex items-center justify-between py-2">
+                <span>
+                  {item.nombre} <span className="text-xs text-ink-soft">· {item.rol}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Eliminar usuario ${item.nombre}`}
+                  className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
+                  onClick={() => borrar(`/api/admin/usuarios/${item.id}`)}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="card" aria-labelledby="normas-admin">
+          <h2 id="normas-admin" className="mb-4 text-2xl">
+            Nueva norma
+          </h2>
+          <form
+            className="grid gap-3 sm:grid-cols-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              enviar(
+                '/api/admin/normas',
+                {
+                  ...norma,
+                  anio: Number(norma.anio),
+                  orden: Number(norma.orden),
+                  fuentes: ['ISO/IEC (Registro interno).'],
+                  contenidoPrincipal: ['Contenido por registrar.'],
+                  perfilesRelacionados: [],
+                  normasVinculadas: [],
+                },
+                'Norma registrada',
+              )
+            }}
+          >
+            <input
+              aria-label="Código de la norma"
+              className="field"
+              placeholder="Código"
+              value={norma.codigo}
+              onChange={(event) => setNorma({ ...norma, codigo: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Título de la norma"
+              className="field"
+              placeholder="Título"
+              value={norma.titulo}
+              onChange={(event) => setNorma({ ...norma, titulo: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Título resumido"
+              className="field"
+              placeholder="Título resumido"
+              value={norma.tituloResumido}
+              onChange={(event) => setNorma({ ...norma, tituloResumido: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Edición"
+              className="field"
+              placeholder="Edición"
+              value={norma.edicion}
+              onChange={(event) => setNorma({ ...norma, edicion: event.target.value })}
+              required
+            />
+            <select
+              aria-label="Grupo"
+              className="field"
+              value={norma.grupo}
+              onChange={(event) => setNorma({ ...norma, grupo: event.target.value })}
+            >
+              {DOCUMENT_GROUPS.map((grupo) => (
+                <option key={grupo} value={grupo}>
+                  {grupo}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Acceso"
+              className="field"
+              value={norma.acceso}
+              onChange={(event) => setNorma({ ...norma, acceso: event.target.value })}
+            >
+              {ACCESS_TYPES.map((acceso) => (
+                <option key={acceso} value={acceso}>
+                  {acceso}
+                </option>
+              ))}
+            </select>
+            <input
+              aria-label="Enlace oficial"
+              type="url"
+              className="field sm:col-span-2"
+              placeholder="https://www.iso.org/..."
+              value={norma.enlaceOficial}
+              onChange={(event) => setNorma({ ...norma, enlaceOficial: event.target.value })}
+              required
+            />
+            <button type="submit" className="button-primary sm:col-span-2">
+              Registrar norma
+            </button>
+          </form>
+          <ul className="mt-5 max-h-52 divide-y divide-line overflow-auto text-sm">
+            {normas.map((item) => (
+              <li key={item.id} className="flex items-center justify-between py-2">
+                <span>
+                  {item.codigo} · {item.tituloResumido}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Eliminar norma ${item.codigo}`}
+                  className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
+                  onClick={() => borrar(`/api/admin/normas/${item.id}`)}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="card" aria-labelledby="apartados-admin">
+          <h2 id="apartados-admin" className="mb-4 text-2xl">
+            Nuevo apartado
+          </h2>
+          <form
+            className="grid gap-3 sm:grid-cols-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              enviar(
+                '/api/admin/apartados',
+                { ...apartado, normaId: Number(apartado.normaId), orden: Number(apartado.orden) },
+                'Apartado registrado',
+              )
+            }}
+          >
+            <select
+              aria-label="Norma del apartado"
+              className="field sm:col-span-2"
+              value={apartado.normaId}
+              onChange={(event) => setApartado({ ...apartado, normaId: event.target.value })}
+              required
+            >
+              <option value="">Selecciona una norma</option>
+              {normas.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.codigo}
+                </option>
+              ))}
+            </select>
+            <input
+              aria-label="Código del apartado"
+              className="field"
+              placeholder="Código (GP.1)"
+              value={apartado.codigo}
+              onChange={(event) => setApartado({ ...apartado, codigo: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Nombre del apartado"
+              className="field"
+              placeholder="Nombre"
+              value={apartado.nombre}
+              onChange={(event) => setApartado({ ...apartado, nombre: event.target.value })}
+              required
+            />
+            <button type="submit" className="button-primary sm:col-span-2">
+              Registrar apartado
+            </button>
+          </form>
+        </section>
+
+        <section className="card" aria-labelledby="items-admin">
+          <h2 id="items-admin" className="mb-4 text-2xl">
+            Nuevo ítem
+          </h2>
+          <form
+            className="grid gap-3 sm:grid-cols-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              enviar(
+                '/api/admin/items',
+                { ...item, apartadoId: Number(item.apartadoId), orden: Number(item.orden) },
+                'Ítem registrado',
+              )
+            }}
+          >
+            <select
+              aria-label="Apartado del ítem"
+              className="field sm:col-span-2"
+              value={item.apartadoId}
+              onChange={(event) => setItem({ ...item, apartadoId: event.target.value })}
+              required
+            >
+              <option value="">Selecciona un apartado</option>
+              {apartados.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.etiqueta}
+                </option>
+              ))}
+            </select>
+            <input
+              aria-label="Código del ítem"
+              className="field"
+              placeholder="Código (GP.1.1)"
+              value={item.codigo}
+              onChange={(event) => setItem({ ...item, codigo: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Enunciado del ítem"
+              className="field"
+              placeholder="Enunciado"
+              value={item.enunciado}
+              onChange={(event) => setItem({ ...item, enunciado: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Producto esperado"
+              className="field"
+              placeholder="Producto esperado"
+              value={item.productoEsperado}
+              onChange={(event) => setItem({ ...item, productoEsperado: event.target.value })}
+              required
+            />
+            <input
+              aria-label="Rol responsable"
+              className="field"
+              placeholder="Rol"
+              value={item.rolResponsable}
+              onChange={(event) => setItem({ ...item, rolResponsable: event.target.value })}
+              required
+            />
+            <button type="submit" className="button-primary sm:col-span-2">
+              Registrar ítem
+            </button>
+          </form>
+          <ul className="mt-5 max-h-52 divide-y divide-line overflow-auto text-sm">
+            {apartados.map((entry) => (
+              <li
+                key={`lista-${entry.id}`}
+                className="flex items-center justify-between py-2 text-xs text-ink-soft"
+              >
+                <span>{entry.etiqueta}</span>
+                <button
+                  type="button"
+                  aria-label={`Eliminar apartado ${entry.etiqueta}`}
+                  className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
+                  onClick={() => borrar(`/api/admin/apartados/${entry.id}`)}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
+  )
+}

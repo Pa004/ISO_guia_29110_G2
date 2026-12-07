@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 03 — Actas de reunión</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Actas de reunión';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 03 — Actas de reunión</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>Acta 1 — Reunión de planificación</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Fecha</th>
+          <td>3 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Lugar</th>
+          <td>Sangolquí, ESPE (reunión del equipo)</td>
+        </tr>
+        <tr>
+          <th>Hora de inicio y fin</th>
+          <td>15h00 a 16h30</td>
+        </tr>
+        <tr>
+          <th>Asistentes</th>
+          <td>Alisson Ayo (GP), Xavier Altamirano (LT), Steven Egas (AN), Pablo Domínguez (PR)</td>
+        </tr>
+        <tr>
+          <th>Tema</th>
+          <td>Planificación, alcance y criterios de aceptación</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Orden del día</h2>
+    <ol>
+      <li>Revisión del enunciado y de los trece entregables de la guía.</li>
+      <li>Definición del alcance: 14 documentos, 15 RF, 7 RNF, 10 entidades y módulos M1 a M7.</li>
+      <li>Asignación de roles y estimación de dedicación por semana.</li>
+      <li>Criterios de aceptación de la fórmula de cumplimiento y de los estados.</li>
+    </ol>
+    <h2>Desarrollo</h2>
+    <p>
+      Alisson Ayo presentó el cronograma de tres semanas y el listado de entregables. Xavier
+      Altamirano propuso un mono-repo con npm workspaces para concentrar la configuración en una
+      sola toolchain. Steven Egas revisó los 15 requisitos funcionales y propuso agruparlos por
+      módulo. Pablo Domínguez planteó mantener el contenido normativo fuera del código compilado, en
+      un archivo JSON aplicado con <code>npm run seed</code>.
+    </p>
+    <p>
+      El equipo acordó que la fórmula de cumplimiento excluye los ítems NA, pondera los parciales
+      con 0,5 y redondea a un decimal. Se adoptaron los cinco umbrales de estado y el caso adicional
+      para evaluaciones sin ítems evaluados o sin ítems aplicables.
+    </p>
+    <h2>Acuerdos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Acuerdo</th>
+          <th>Responsable</th>
+          <th>Fecha límite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A1.1</td>
+          <td>
+            Redactar la especificación de requisitos con criterios de aceptación por RF y RNF.
+          </td>
+          <td>Steven Egas</td>
+          <td>9 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A1.2</td>
+          <td>Verificar los 14 documentos y sus ediciones en las fichas oficiales.</td>
+          <td>Pablo Domínguez</td>
+          <td>9 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A1.3</td>
+          <td>Definir la arquitectura por capas y el modelo de datos de diez entidades.</td>
+          <td>Xavier Altamirano</td>
+          <td>9 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A1.4</td>
+          <td>Registrar el plan, las estimaciones y los riesgos en la evidencia 02.</td>
+          <td>Alisson Ayo</td>
+          <td>9 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A1.5</td>
+          <td>Convocar la reunión de diseño y construcción para el 17 de noviembre.</td>
+          <td>Alisson Ayo</td>
+          <td>17 de noviembre</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>Acta 2 — Reunión de diseño y construcción</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Fecha</th>
+          <td>17 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Lugar</th>
+          <td>Sangolquí, ESPE (reunión del equipo)</td>
+        </tr>
+        <tr>
+          <th>Hora de inicio y fin</th>
+          <td>14h00 a 15h40</td>
+        </tr>
+        <tr>
+          <th>Asistentes</th>
+          <td>Alisson Ayo (GP), Xavier Altamirano (LT), Steven Egas (AN), Pablo Domínguez (PR)</td>
+        </tr>
+        <tr>
+          <th>Tema</th>
+          <td>Diseño de software, construcción y cambios de contenido</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Orden del día</h2>
+    <ol>
+      <li>Revisión de la arquitectura por capas y del mono-repo.</li>
+      <li>Revisión del esquema SQL y del contenido semilla.</li>
+      <li>Decisión sobre las ediciones de 5-1-1 y 5-1-2 y sobre el estado «No aplicable».</li>
+      <li>Dirección estética de la interfaz y diseño de pantallas.</li>
+    </ol>
+    <h2>Desarrollo</h2>
+    <p>
+      Xavier Altamirano mostró la separación entre presentación, lógica y datos, con
+      <code>packages/shared</code> como único lugar para tipos, esquemas y cálculo. Steven Egas
+      presentó el esquema de diez tablas y las relaciones familia → norma → apartado → ítem, por un
+      lado, y organización → evaluación → respuesta → evidencia, por otro.
+    </p>
+    <p>
+      Pablo Domínguez informó que las guías 29110-5-1-1 y 29110-5-1-2 tienen edición 2025 en la
+      ficha oficial, frente a las ediciones 2012 y 2011 de materiales anteriores. El equipo aprobó
+      registrar el cambio como SC-01. También se aprobó el registro SC-02 para documentar
+      explícitamente el caso «No aplicable» cuando no hay ítems aplicables.
+    </p>
+    <p>
+      Para la interfaz se adoptó una dirección Editorial/Magazine: tipografía Instrument Serif para
+      encabezados y Geist Variable para texto, uso de reglas y espacio en blanco en lugar de
+      sombras, y una cuadrícula con jerarquía clara. El cambio quedó registrado como SC-03.
+    </p>
+    <h2>Acuerdos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Acuerdo</th>
+          <th>Responsable</th>
+          <th>Fecha límite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A2.1</td>
+          <td>Actualizar el JSON semilla con las ediciones 2025 de 5-1-1 y 5-1-2.</td>
+          <td>Pablo Domínguez</td>
+          <td>18 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A2.2</td>
+          <td>Implementar M1 a M4 y dejar disponible el comando <code>npm run seed</code>.</td>
+          <td>Steven Egas</td>
+          <td>21 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A2.3</td>
+          <td>
+            Aplicar la dirección estética y documentar las decisiones en DESIGN.md y en la evidencia
+            07.
+          </td>
+          <td>Xavier Altamirano</td>
+          <td>22 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A2.4</td>
+          <td>Preparar casos de prueba de la fórmula con NA, parciales y sin evaluados.</td>
+          <td>Pablo Domínguez</td>
+          <td>22 de noviembre</td>
+        </tr>
+        <tr>
+          <td>A2.5</td>
+          <td>Registrar los tres cambios aprobados en la evidencia 05.</td>
+          <td>Alisson Ayo</td>
+          <td>23 de noviembre</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>Acta 3 — Reunión de pruebas y cierre técnico</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Fecha</th>
+          <td>30 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Lugar</th>
+          <td>Sangolquí, ESPE (reunión del equipo)</td>
+        </tr>
+        <tr>
+          <th>Hora de inicio y fin</th>
+          <td>10h00 a 11h30</td>
+        </tr>
+        <tr>
+          <th>Asistentes</th>
+          <td>Alisson Ayo (GP), Xavier Altamirano (LT), Steven Egas (AN), Pablo Domínguez (PR)</td>
+        </tr>
+        <tr>
+          <th>Tema</th>
+          <td>Pruebas, verificación de accesos y cierre técnico</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Orden del día</h2>
+    <ol>
+      <li>Revisión de los casos unitarios de la fórmula y de los estados.</li>
+      <li>Revisión de las pruebas de API con <code>app.inject</code> y de los accesos por rol.</li>
+      <li>Revisión de la verificación en navegador de la biblioteca y las fichas.</li>
+      <li>Cierre de documentación y programación de la verificación final de accesos.</li>
+    </ol>
+    <h2>Desarrollo</h2>
+    <p>
+      Steven Egas presentó los casos de la fórmula, incluidos el ítem NA, los parciales, el 100 % y
+      la evaluación sin ítems evaluados. Pablo Domínguez presentó las pruebas de API y el registro
+      de casos en la evidencia 09; el equipo acordó no declarar cifras de cobertura porque no se
+      midió un porcentaje de cobertura de código.
+    </p>
+    <p>
+      Xavier Altamirano mostró el tablero, la lista de brechas y la exportación en PDF y XLSX. Se
+      revisó el contraste, los textos alternativos y el recorrido por teclado de los controles
+      principales.
+    </p>
+    <p>
+      El equipo acordó verificar los enlaces de acceso en las fichas oficiales antes de la
+      aceptación final, con fecha prevista el 6 de diciembre de 2026, y dejar constancia de la
+      modalidad de cada documento.
+    </p>
+    <h2>Acuerdos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Acuerdo</th>
+          <th>Responsable</th>
+          <th>Fecha límite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A3.1</td>
+          <td>Completar la matriz de trazabilidad RF → módulo → componente → prueba.</td>
+          <td>Pablo Domínguez</td>
+          <td>5 de diciembre</td>
+        </tr>
+        <tr>
+          <td>A3.2</td>
+          <td>
+            Verificar en navegador los siete accesos gratuitos y las ediciones vigentes en la ficha
+            oficial.
+          </td>
+          <td>Pablo Domínguez</td>
+          <td>6 de diciembre</td>
+        </tr>
+        <tr>
+          <td>A3.3</td>
+          <td>Finalizar manuales e informe técnico con estilo APA 7 y impresión A4.</td>
+          <td>Pablo Domínguez</td>
+          <td>6 de diciembre</td>
+        </tr>
+        <tr>
+          <td>A3.4</td>
+          <td>
+            Preparar el acta de aceptación con los trece entregables y las firmas del equipo y de
+            MicroTec.
+          </td>
+          <td>Alisson Ayo</td>
+          <td>6 de diciembre</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="center no-indent small">
+      Las tres actas fueron aprobadas por los cuatro integrantes asistentes.
+    </p>
+  </body>
+</html>

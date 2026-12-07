@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 05 — Solicitudes de cambio</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Solicitudes de cambio';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 05 — Solicitudes de cambio</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+    <p>
+      El registro concentra las solicitudes que afectaron al contenido normativo, al cálculo y al
+      diseño de la interfaz. Cada solicitud conserva origen, evaluación, decisión y estado. Los
+      estados utilizados son propuesta, evaluada y aceptada.
+    </p>
+
+    <h1>1. Resumen de solicitudes</h1>
+    <table>
+      <caption>
+        Tabla 1. Control de solicitudes de cambio
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cambio solicitado</th>
+          <th>Origen</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SC-01</td>
+          <td>Actualizar a 2025 las ediciones de 29110-5-1-1 y 29110-5-1-2.</td>
+          <td>Pablo Domínguez (PR)</td>
+          <td>17 de noviembre de 2026</td>
+          <td>Aceptada</td>
+        </tr>
+        <tr>
+          <td>SC-02</td>
+          <td>Documentar el estado «No aplicable» cuando no hay ítems aplicables.</td>
+          <td>Steven Egas (AN)</td>
+          <td>17 de noviembre de 2026</td>
+          <td>Aceptada</td>
+        </tr>
+        <tr>
+          <td>SC-03</td>
+          <td>Ajustar el diseño a la dirección Editorial/Magazine.</td>
+          <td>Xavier Altamirano (LT)</td>
+          <td>17 de noviembre de 2026</td>
+          <td>Evaluada</td>
+        </tr>
+        <tr>
+          <td>SC-04</td>
+          <td>Automatizar los recorridos críticos de la interfaz con pruebas end-to-end.</td>
+          <td>Pablo Domínguez (PR)</td>
+          <td>30 de noviembre de 2026</td>
+          <td>Propuesta</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>2. SC-01 — Ediciones de las guías 5-1-1 y 5-1-2</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Estado</th>
+          <td>Aceptada</td>
+        </tr>
+        <tr>
+          <th>Fecha de solicitud</th>
+          <td>17 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Solicitante</th>
+          <td>Pablo Domínguez (PR)</td>
+        </tr>
+        <tr>
+          <th>Motivo</th>
+          <td>
+            Las fichas oficiales vigentes corresponden a 2025; los materiales anteriores citaban
+            2012 y 2011.
+          </td>
+        </tr>
+        <tr>
+          <th>Cambio propuesto</th>
+          <td>
+            Modificar <code>edicion</code> y <code>anio</code> de los documentos 29110-5-1-1 y
+            29110-5-1-2 en el JSON semilla.
+          </td>
+        </tr>
+        <tr>
+          <th>Evaluación</th>
+          <td>
+            La corrección afecta a la exactitud de las fichas y no modifica el cálculo ni las rutas.
+            Se verifica contra la ficha oficial antes de aplicarla.
+          </td>
+        </tr>
+        <tr>
+          <th>Decisión</th>
+          <td>Aceptada por el equipo el 17 de noviembre.</td>
+        </tr>
+        <tr>
+          <th>Implementación</th>
+          <td>
+            Contenido semilla actualizado y aplicado con <code>npm run seed</code>; documentado en
+            el informe técnico y en el manual de usuario.
+          </td>
+        </tr>
+        <tr>
+          <th>Impacto</th>
+          <td>Fichas de los perfiles Entrada y Básico; evidencias 01, 06 y 10.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>3. SC-02 — Estado «No aplicable»</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Estado</th>
+          <td>Aceptada</td>
+        </tr>
+        <tr>
+          <th>Fecha de solicitud</th>
+          <td>17 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Solicitante</th>
+          <td>Steven Egas (AN)</td>
+        </tr>
+        <tr>
+          <th>Motivo</th>
+          <td>
+            La fórmula divide por T − NA. Si todos los ítems son NA, el denominador es cero y el
+            resultado no está definido.
+          </td>
+        </tr>
+        <tr>
+          <th>Cambio propuesto</th>
+          <td>
+            Registrar el caso «No aplicable» cuando applicable es cero y conservar «No iniciado»
+            cuando no hay ítems evaluados.
+          </td>
+        </tr>
+        <tr>
+          <th>Evaluación</th>
+          <td>
+            La resolución de estados se concentra en <code>packages/shared/src/calc.ts</code>, por
+            lo que un solo cambio cubre interfaz y servidor.
+          </td>
+        </tr>
+        <tr>
+          <th>Decisión</th>
+          <td>Aceptada por el equipo el 17 de noviembre.</td>
+        </tr>
+        <tr>
+          <th>Implementación</th>
+          <td>
+            Función <code>resolveStatus</code> con precedencia: sin evaluados → no iniciado; sin
+            aplicables → no aplicable; después los umbrales por porcentaje.
+          </td>
+        </tr>
+        <tr>
+          <th>Impacto</th>
+          <td>Tablero, informe de pruebas, manual de usuario y matriz de trazabilidad.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>4. SC-03 — Dirección estética Editorial/Magazine</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Estado</th>
+          <td>Evaluada</td>
+        </tr>
+        <tr>
+          <th>Fecha de solicitud</th>
+          <td>17 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Solicitante</th>
+          <td>Xavier Altamirano (LT)</td>
+        </tr>
+        <tr>
+          <th>Motivo</th>
+          <td>
+            La biblioteca y las fichas requieren una jerarquía visual que distinga títulos
+            normativos, metadatos y texto descriptivo sin recurrir a sombras ni tarjetas saturadas.
+          </td>
+        </tr>
+        <tr>
+          <th>Cambio propuesto</th>
+          <td>
+            Usar Instrument Serif en encabezados, Geist Variable en texto, reglas finas como
+            separadores, amplio espacio en blanco y una cuadrícula con jerarquía asimétrica.
+          </td>
+        </tr>
+        <tr>
+          <th>Evaluación</th>
+          <td>
+            La propuesta mantiene contraste suficiente y no introduce nuevas dependencias de pago.
+            Se documenta en DESIGN.md y en la evidencia 07.
+          </td>
+        </tr>
+        <tr>
+          <th>Decisión</th>
+          <td>
+            Evaluada y aplicada a las vistas de biblioteca, ficha y tablero; queda registrada como
+            decisión de diseño.
+          </td>
+        </tr>
+        <tr>
+          <th>Impacto</th>
+          <td>
+            Evidencia 07, manual de usuario e informe técnico, sección de arquitectura e
+            implementación.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>5. SC-04 — Automatización de pruebas de interfaz</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Estado</th>
+          <td>Propuesta</td>
+        </tr>
+        <tr>
+          <th>Fecha de solicitud</th>
+          <td>30 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Solicitante</th>
+          <td>Pablo Domínguez (PR)</td>
+        </tr>
+        <tr>
+          <th>Motivo</th>
+          <td>
+            La verificación de la interfaz se realizó de forma manual; los recorridos críticos
+            pueden volverse a ejecutar de manera repetible.
+          </td>
+        </tr>
+        <tr>
+          <th>Cambio propuesto</th>
+          <td>
+            Incorporar un conjunto de pruebas end-to-end para inicio de sesión, filtros de
+            biblioteca, marcado de respuestas y exportación.
+          </td>
+        </tr>
+        <tr>
+          <th>Evaluación</th>
+          <td>
+            Requiere definir el marco de pruebas y el arranque controlado de API e interfaz; no
+            afecta a la entrega actual.
+          </td>
+        </tr>
+        <tr>
+          <th>Decisión</th>
+          <td>Pendiente de evaluación para un ciclo posterior.</td>
+        </tr>
+        <tr>
+          <th>Impacto</th>
+          <td>Solo al ciclo posterior; no modifica los trece entregables de esta entrega.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="center no-indent small">
+      Registro cerrado el 30 de noviembre de 2026. SC-04 permanece en estado propuesta.
+    </p>
+  </body>
+</html>

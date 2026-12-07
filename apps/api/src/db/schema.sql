@@ -1,0 +1,111 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS familia (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  codigo TEXT NOT NULL UNIQUE,
+  nombre TEXT NOT NULL,
+  descripcion TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS norma (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  familia_id INTEGER NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+  codigo TEXT NOT NULL UNIQUE,
+  titulo TEXT NOT NULL,
+  titulo_resumido TEXT NOT NULL,
+  edicion TEXT NOT NULL,
+  anio INTEGER NOT NULL,
+  tipo TEXT NOT NULL,
+  grupo TEXT NOT NULL,
+  audiencia TEXT NOT NULL,
+  proposito TEXT NOT NULL,
+  introduccion TEXT NOT NULL,
+  fuentes TEXT NOT NULL,
+  contenido_principal TEXT NOT NULL,
+  perfiles_relacionados TEXT NOT NULL,
+  normas_vinculadas TEXT NOT NULL,
+  enlace_oficial TEXT NOT NULL,
+  acceso TEXT NOT NULL,
+  orden INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS apartado (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  norma_id INTEGER NOT NULL REFERENCES norma(id) ON DELETE CASCADE,
+  codigo TEXT NOT NULL,
+  nombre TEXT NOT NULL,
+  orden INTEGER NOT NULL,
+  UNIQUE (norma_id, codigo)
+);
+
+CREATE TABLE IF NOT EXISTS item (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  apartado_id INTEGER NOT NULL REFERENCES apartado(id) ON DELETE CASCADE,
+  codigo TEXT NOT NULL,
+  enunciado TEXT NOT NULL,
+  producto_esperado TEXT NOT NULL,
+  rol_responsable TEXT NOT NULL,
+  orden INTEGER NOT NULL,
+  UNIQUE (apartado_id, codigo)
+);
+
+CREATE TABLE IF NOT EXISTS organizacion (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL,
+  numero_personas INTEGER NOT NULL,
+  perfil_objetivo TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS evaluacion (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organizacion_id INTEGER NOT NULL REFERENCES organizacion(id) ON DELETE CASCADE,
+  norma_id INTEGER NOT NULL REFERENCES norma(id) ON DELETE CASCADE,
+  fecha TEXT NOT NULL,
+  evaluador TEXT NOT NULL,
+  porcentaje REAL NOT NULL DEFAULT 0,
+  estado TEXT NOT NULL DEFAULT 'no-iniciado',
+  observaciones TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS respuesta (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  evaluacion_id INTEGER NOT NULL REFERENCES evaluacion(id) ON DELETE CASCADE,
+  item_id INTEGER NOT NULL REFERENCES item(id) ON DELETE CASCADE,
+  valor TEXT NOT NULL,
+  observacion TEXT NOT NULL DEFAULT '',
+  responsable TEXT NOT NULL DEFAULT '',
+  fecha TEXT NOT NULL,
+  UNIQUE (evaluacion_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS evidencia (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  respuesta_id INTEGER NOT NULL REFERENCES respuesta(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL,
+  ruta TEXT NOT NULL,
+  descripcion TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS usuario (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL,
+  correo TEXT NOT NULL UNIQUE,
+  rol TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  salt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS historial (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  evaluacion_id INTEGER NOT NULL REFERENCES evaluacion(id) ON DELETE CASCADE,
+  fecha TEXT NOT NULL,
+  porcentaje REAL NOT NULL,
+  estado TEXT NOT NULL,
+  snapshot TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_norma_grupo ON norma(grupo);
+CREATE INDEX IF NOT EXISTS idx_apartado_norma ON apartado(norma_id);
+CREATE INDEX IF NOT EXISTS idx_item_apartado ON item(apartado_id);
+CREATE INDEX IF NOT EXISTS idx_respuesta_evaluacion ON respuesta(evaluacion_id);
+CREATE INDEX IF NOT EXISTS idx_historial_evaluacion ON historial(evaluacion_id);

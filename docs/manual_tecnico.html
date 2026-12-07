@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Manual técnico — ISO-Guía 29110</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Manual técnico';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="center">
+      <p class="center no-indent" style="margin-top: 3cm">
+        UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE
+      </p>
+      <p class="center no-indent">Departamento de Ciencias de la Computación</p>
+      <p class="center no-indent">Carrera de Ingeniería de Software</p>
+      <h1 style="margin-top: 2cm">Manual técnico</h1>
+      <p class="center no-indent">
+        ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación
+        de la familia ISO/IEC 29110
+      </p>
+      <p class="center no-indent" style="margin-top: 1.5cm">
+        Asignatura: Aseguramiento de la Calidad del Software · NRC 36844/5
+      </p>
+      <p class="center no-indent">
+        Alisson Ayo · Xavier Altamirano · Steven Egas · Pablo Domínguez
+      </p>
+      <p class="center no-indent">Docente: Ing. Diego Gamboa, Mgtr.</p>
+      <p class="center no-indent" style="margin-top: 1.5cm">Sangolquí, noviembre de 2026</p>
+    </section>
+
+    <div class="page-break"></div>
+
+    <h1>1. Requisitos previos</h1>
+    <table>
+      <caption>
+        Tabla 1. Requisitos previos verificados
+      </caption>
+      <thead>
+        <tr>
+          <th>Componente</th>
+          <th>Versión / condición</th>
+          <th>Uso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Node.js</td>
+          <td>24.22.1 verificado; el proyecto declara <code>&gt;=24</code>.</td>
+          <td>Ejecución de la API, Vite y el módulo <code>node:sqlite</code>.</td>
+        </tr>
+        <tr>
+          <td>npm</td>
+          <td>Incluido con Node 24.</td>
+          <td>Instalación de workspaces y scripts del mono-repo.</td>
+        </tr>
+        <tr>
+          <td>Git</td>
+          <td>Cualquier versión con soporte de clone.</td>
+          <td>Obtención del repositorio e historial.</td>
+        </tr>
+        <tr>
+          <td>Sistema operativo</td>
+          <td>Windows 11 con PowerShell; comandos válidos también en Unix.</td>
+          <td>Entorno de desarrollo del equipo.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      No se requiere GPU ni software de compilación nativa: la base de datos se abre con el módulo
+      <code>node:sqlite</code> incluido en Node. Tampoco se requiere un servicio de base de datos
+      externo.
+    </p>
+
+    <h1>2. Instalación paso a paso</h1>
+    <p>
+      Ejecute los comandos desde la raíz del repositorio. Sustituya
+      <code>&lt;URL_DEL_REPOSITORIO&gt;</code> por la dirección real del proyecto.
+    </p>
+    <pre>
+git clone &lt;URL_DEL_REPOSITORIO&gt;
+cd iso-guia-29110
+npm install
+Copy-Item .env.example .env
+npm run seed
+npm run dev</pre>
+    <p>
+      Después de <code>npm run dev</code>, la interfaz se sirve en la dirección local de Vite sobre
+      <code>127.0.0.1</code> y la API responde en el puerto definido en la configuración.
+      <code>npm run seed</code> lee <code>content/familias/iso-iec-29110.json</code>, crea el
+      esquema en <code>data/iso29110.db</code> e inserta los 14 documentos, los usuarios de prueba,
+      la organización MicroTec y la evaluación de ejemplo.
+    </p>
+    <h2>2.1. Compilación y arranque del proceso compilado</h2>
+    <pre>
+npm run build
+npm start</pre>
+    <p>
+      <code>npm run build</code> ejecuta la comprobación de tipos y Vite para <code>@iso/web</code>,
+      y <code>tsc -p tsconfig.build.json</code> para <code>@iso/api</code>.
+      <code>npm start</code> inicia <code>apps/api/dist/server.js</code>.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>3. Estructura de carpetas</h1>
+    <pre>
+iso-guia-29110/
+  apps/
+    web/                       React 19 + Vite + Tailwind CSS v4
+      package.json
+    api/                       Fastify + TypeScript
+      src/server.ts           arranque del servidor
+      src/config.ts           lectura de variables de entorno
+      src/seed.ts             carga del contenido semilla
+      src/plugins/auth.ts     sesión y control de roles
+      src/db/client.ts        apertura de SQLite
+      src/db/repository.ts    consultas y escrituras
+      src/db/schema.sql       diez tablas e índices
+      src/routes/             auth, catalogo, evaluaciones, reportes, admin
+      src/services/           auth, evaluacion, reportes
+  packages/
+    shared/src/
+      calc.ts                 fórmula, estados y brechas
+      constants.ts            valores C, P, NC, NA y umbrales
+      schemas.ts              esquemas Zod compartidos
+      types.ts                tipos de dominio
+  content/
+    README.md                 convenciones del contenido semilla
+    familias/iso-iec-29110.json
+  data/                       base de datos generada por el seed
+  docs/                       informe técnico y manuales
+  evidencias/                 entregables 01 a 10
+</pre>
+
+    <h1>4. Variables de entorno</h1>
+    <p>
+      Cree el archivo <code>.env</code> a partir de <code>.env.example</code>. No incluya el archivo
+      <code>.env</code> en el repositorio: <code>.gitignore</code> ya lo excluye. La Tabla 2
+      describe los nombres y su función; los valores se definen en el entorno local.
+    </p>
+    <table>
+      <caption>
+        Tabla 2. Variables de entorno declaradas en .env.example
+      </caption>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SESSION_SECRET</td>
+          <td>
+            Clave utilizada para firmar la sesión. Debe definirse localmente y no versionarse.
+          </td>
+        </tr>
+        <tr>
+          <td>PORT</td>
+          <td>Puerto de escucha de la API.</td>
+        </tr>
+        <tr>
+          <td>DB_PATH</td>
+          <td>Ruta del archivo SQLite usado por el repositorio.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      La validación de variables se centraliza en <code>apps/api/src/config.ts</code>. Si una
+      variable requerida falta, el proceso de arranque debe detenerse con un mensaje explícito en
+      lugar de continuar con valores implícitos.
+    </p>
+
+    <h1>5. Edición del contenido normativo</h1>
+    <p>
+      El contenido de la biblioteca vive en <code>content/familias/iso-iec-29110.json</code> y no
+      forma parte del bundle compilado. Para cambiar una ficha, edite el campo correspondiente y
+      vuelva a sembrar:
+    </p>
+    <pre>npm run seed</pre>
+    <ol>
+      <li>
+        Mantenga el archivo JSON válido: sin comentarios, sin comas finales y con claves entre
+        comillas dobles.
+      </li>
+      <li>
+        Conserve códigos únicos dentro de cada nivel y el campo <code>orden</code> correlativo desde
+        1.
+      </li>
+      <li>
+        Para actualizar una edición, modifique <code>edicion</code> y <code>anio</code> de la norma;
+        por ejemplo, las guías 5-1-1 y 5-1-2 deben conservar el año 2025.
+      </li>
+      <li>
+        Para corregir una modalidad de acceso, ajuste <code>acceso</code> entre
+        <code>gratuito</code>, <code>pago</code> e <code>institucional</code>, y verifique
+        <code>enlaceOficial</code> en la ficha de ISO.
+      </li>
+      <li>
+        Ejecute <code>npm run seed</code>. El script actualiza la base de datos sin necesidad de
+        <code>npm run build</code>.
+      </li>
+    </ol>
+    <p>
+      Los campos y valores permitidos están descritos en <code>content/README.md</code>. Los grupos
+      admitidos son <code>vision-general</code>, <code>perfiles</code>,
+      <code>evaluacion-certificacion</code> y <code>guias</code>; los tipos admitidos son Norma,
+      Informe técnico, Guía y Especificación.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>6. Pruebas, lint y formato</h1>
+    <pre>
+npm test          # Vitest, una ejecución
+npm run test:watch
+npm run lint      # ESLint + Prettier --check
+npm run format    # Prettier --write</pre>
+    <p>
+      Las pruebas unitarias cubren la fórmula de cumplimiento y la resolución de estados en
+      <code>packages/shared/src/calc.ts</code>. Las pruebas de API usan
+      <code>app.inject</code> sobre la instancia de Fastify, sin abrir un puerto. Los casos y sus
+      resultados se registran en la evidencia 09.
+    </p>
+
+    <h1>7. Solución de problemas comunes</h1>
+    <table>
+      <caption>
+        Tabla 3. Incidencias frecuentes y acción correctiva
+      </caption>
+      <thead>
+        <tr>
+          <th>Síntoma</th>
+          <th>Causa probable</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>npm install</code> falla por versión de Node.</td>
+          <td>Se usa una versión inferior a 24.</td>
+          <td>Instalar Node 24.22.1 o superior y repetir la instalación.</td>
+        </tr>
+        <tr>
+          <td>La biblioteca aparece vacía.</td>
+          <td>No se ejecutó la siembra o <code>DB_PATH</code> apunta a otro archivo.</td>
+          <td>Ejecutar <code>npm run seed</code> y revisar <code>.env</code>.</td>
+        </tr>
+        <tr>
+          <td>El inicio de sesión devuelve error de sesión.</td>
+          <td><code>SESSION_SECRET</code> no está definido.</td>
+          <td>Definir la variable en <code>.env</code> y reiniciar la API.</td>
+        </tr>
+        <tr>
+          <td>El puerto está ocupado.</td>
+          <td>Otro proceso usa el puerto configurado.</td>
+          <td>Cambiar <code>PORT</code> en <code>.env</code> y reiniciar.</td>
+        </tr>
+        <tr>
+          <td>El cambio en una ficha no se refleja.</td>
+          <td>Se editó la base de datos en vez del JSON, o no se sembró.</td>
+          <td>Editar el JSON y ejecutar <code>npm run seed</code>.</td>
+        </tr>
+        <tr>
+          <td>El navegador muestra error de módulo <code>node:sqlite</code>.</td>
+          <td>La versión de Node no incluye el módulo.</td>
+          <td>Verificar <code>node --version</code> y usar Node 24.</td>
+        </tr>
+        <tr>
+          <td>El porcentaje no coincide con la lista.</td>
+          <td>Se contabilizaron ítems NA en el denominador.</td>
+          <td>Confirmar que los NA estén marcados como NA y no como NC.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>8. Nota sobre node:sqlite</h1>
+    <p>
+      El módulo <code>node:sqlite</code> se encuentra en etapa <em>release candidate</em> en la
+      versión de Node utilizada. Su API puede variar en futuras versiones. El proyecto concentra su
+      uso en <code>apps/api/src/db/client.ts</code> y <code>repository.ts</code>; cualquier
+      actualización de Node debe revisar esos dos archivos y ejecutar <code>npm test</code> antes de
+      continuar. No se requiere compilación nativa ni una instalación adicional.
+    </p>
+
+    <p class="small">
+      Nota de seguridad: las credenciales que aparecen en el manual de usuario pertenecen únicamente
+      al conjunto de datos sembrado para pruebas. En un despliegue real se deben crear cuentas
+      nuevas y definir <code>SESSION_SECRET</code> en el entorno del servidor.
+    </p>
+  </body>
+</html>

@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 07 — Diseño de software</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Diseño de software';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 07 — Diseño de software</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+
+    <h1>1. Arquitectura por capas</h1>
+    <p>
+      La arquitectura separa la presentación, la lógica de negocio y los datos. La interfaz se
+      comunica con la API mediante JSON validado. Los tipos, esquemas y el cálculo se definen una
+      sola vez en <code>packages/shared</code>.
+    </p>
+    <pre>
+  ┌─────────────────────────────────────────┐
+  │ Presentación · apps/web                 │
+  │ React 19 · TypeScript · Vite · Tailwind │
+  └───────────────────┬─────────────────────┘
+                      │ HTTP / JSON
+  ┌───────────────────▼─────────────────────┐
+  │ Lógica · apps/api                       │
+  │ Fastify · Zod · sesiones por rol        │
+  │ servicios: calculo, evaluacion,         │
+  │ reportes, auth, contenido               │
+  └───────────────────┬─────────────────────┘
+                      │ repositorio SQL
+  ┌───────────────────▼─────────────────────┐
+  │ Datos                                   │
+  │ node:sqlite → data/iso29110.db          │
+  │ content/familias/iso-iec-29110.json     │
+  └─────────────────────────────────────────┘
+</pre>
+    <p>
+      El Mono-repo declara los workspaces <code>apps/*</code> y <code>packages/*</code>. Cada
+      workspace conserva su propio <code>package.json</code>; la raíz concentra los scripts comunes:
+      <code>dev</code>, <code>build</code>, <code>start</code>, <code>seed</code>,
+      <code>test</code>, <code>test:watch</code>, <code>lint</code> y <code>format</code>.
+    </p>
+    <table>
+      <caption>
+        Tabla 1. Servicios y responsabilidades
+      </caption>
+      <thead>
+        <tr>
+          <th>Servicio</th>
+          <th>Responsabilidad</th>
+          <th>Ubicación principal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>cálculo</td>
+          <td>Fórmula de cumplimiento, estados y brechas.</td>
+          <td><code>packages/shared/src/calc.ts</code></td>
+        </tr>
+        <tr>
+          <td>evaluación</td>
+          <td>Registro de respuestas y actualización del resumen.</td>
+          <td><code>apps/api/src/services/evaluacion.ts</code></td>
+        </tr>
+        <tr>
+          <td>reportes</td>
+          <td>Generación de PDF con jsPDF y de XLSX con ExcelJS.</td>
+          <td><code>apps/api/src/services/reportes.ts</code></td>
+        </tr>
+        <tr>
+          <td>autenticación</td>
+          <td>Sesión, cifrado con sal y verificación de roles.</td>
+          <td><code>apps/api/src/services/auth.ts</code>, <code>plugins/auth.ts</code></td>
+        </tr>
+        <tr>
+          <td>contenido</td>
+          <td>Lectura del JSON semilla y carga en SQLite.</td>
+          <td><code>apps/api/src/seed.ts</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>2. Modelo de datos</h1>
+    <p>
+      El esquema define diez entidades. La Tabla 2 resume los atributos que determinan las
+      relaciones. Las claves foráneas usan eliminación en cascada; <code>respuesta</code> es única
+      por evaluación e ítem.
+    </p>
+    <table>
+      <caption>
+        Tabla 2. Entidades, atributos clave y relaciones
+      </caption>
+      <thead>
+        <tr>
+          <th>Entidad</th>
+          <th>Atributos clave</th>
+          <th>Relación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>familia</td>
+          <td>id, codigo, nombre</td>
+          <td>1 → * norma</td>
+        </tr>
+        <tr>
+          <td>norma</td>
+          <td>id, familia_id, codigo, edicion, anio, grupo, acceso, enlace_oficial</td>
+          <td>* → 1 familia; 1 → * apartado; 1 → * evaluación</td>
+        </tr>
+        <tr>
+          <td>apartado</td>
+          <td>id, norma_id, codigo, orden</td>
+          <td>* → 1 norma; 1 → * ítem</td>
+        </tr>
+        <tr>
+          <td>item</td>
+          <td>id, apartado_id, enunciado, producto_esperado, rol_responsable</td>
+          <td>* → 1 apartado; 1 → * respuesta</td>
+        </tr>
+        <tr>
+          <td>organizacion</td>
+          <td>id, nombre, numero_personas, perfil_objetivo</td>
+          <td>1 → * evaluación</td>
+        </tr>
+        <tr>
+          <td>evaluacion</td>
+          <td>id, organizacion_id, norma_id, fecha, evaluador, porcentaje, estado</td>
+          <td>* → 1 organización; * → 1 norma; 1 → * respuesta e historial</td>
+        </tr>
+        <tr>
+          <td>respuesta</td>
+          <td>id, evaluacion_id, item_id, valor, observacion, responsable, fecha</td>
+          <td>* → 1 evaluación; * → 1 ítem; 1 → * evidencia</td>
+        </tr>
+        <tr>
+          <td>evidencia</td>
+          <td>id, respuesta_id, tipo, ruta, descripcion</td>
+          <td>* → 1 respuesta</td>
+        </tr>
+        <tr>
+          <td>usuario</td>
+          <td>id, correo, rol, password_hash, salt</td>
+          <td>Una cuenta; correo único</td>
+        </tr>
+        <tr>
+          <td>historial</td>
+          <td>id, evaluacion_id, fecha, porcentaje, estado, snapshot</td>
+          <td>* → 1 evaluación</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      El diagrama entidad-relación en texto se presenta en el informe técnico, sección 7.1. Los
+      índices definidos cubren <code>norma(grupo)</code>, <code>apartado(norma_id)</code>,
+      <code>item(apartado_id)</code>, <code>respuesta(evaluacion_id)</code> e
+      <code>historial(evaluacion_id)</code>.
+    </p>
+
+    <h1>3. Diseño de pantallas</h1>
+    <table>
+      <caption>
+        Tabla 3. Pantallas por módulo
+      </caption>
+      <thead>
+        <tr>
+          <th>Módulo</th>
+          <th>Pantalla</th>
+          <th>Elementos principales</th>
+          <th>Acción principal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>M1</td>
+          <td>Biblioteca</td>
+          <td>
+            Barra de filtros por grupo, tipo y acceso; rejilla de 14 tarjetas con código, título,
+            año y etiqueta.
+          </td>
+          <td>Abrir una ficha.</td>
+        </tr>
+        <tr>
+          <td>M1</td>
+          <td>Mapa de la familia</td>
+          <td>Cuatro columnas por grupo con los códigos de documento.</td>
+          <td>Navegar a una ficha.</td>
+        </tr>
+        <tr>
+          <td>M2</td>
+          <td>Ficha de norma</td>
+          <td>
+            Encabezado con título y edición; bloques de propósito, introducción, fuentes, perfiles y
+            normas vinculadas.
+          </td>
+          <td>Consultar el contenido descriptivo.</td>
+        </tr>
+        <tr>
+          <td>M3</td>
+          <td>Acceso al documento</td>
+          <td>Etiqueta de modalidad y botón hacia la ficha oficial.</td>
+          <td>Abrir la ficha oficial en otra pestaña.</td>
+        </tr>
+        <tr>
+          <td>M4</td>
+          <td>Lista de verificación</td>
+          <td>
+            Apartados desplegables; filas con enunciado, producto esperado, rol, valores C/P/NC/NA,
+            observación y evidencia.
+          </td>
+          <td>Guardar la respuesta.</td>
+        </tr>
+        <tr>
+          <td>M4</td>
+          <td>Organizaciones</td>
+          <td>Listado y formulario con nombre, número de personas y perfil objetivo.</td>
+          <td>Crear una organización.</td>
+        </tr>
+        <tr>
+          <td>M5</td>
+          <td>Tablero</td>
+          <td>
+            Indicador de porcentaje, etiqueta de estado, distribución de valores y tabla de brechas.
+          </td>
+          <td>Revisar brechas y su acción sugerida.</td>
+        </tr>
+        <tr>
+          <td>M6</td>
+          <td>Reportes</td>
+          <td>Selector de formato PDF o XLSX y resumen de la evaluación.</td>
+          <td>Descargar el archivo.</td>
+        </tr>
+        <tr>
+          <td>M7</td>
+          <td>Administración</td>
+          <td>Listado de usuarios y roles; estado del contenido semilla.</td>
+          <td>Gestionar cuentas y aplicar la siembra.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      El recorrido crítico de usabilidad cumple tres clics desde la biblioteca: abrir la ficha,
+      abrir la lista de verificación y guardar una respuesta. El botón de acceso permanece separado
+      de las acciones de edición para evitar confundir la consulta del documento con el registro de
+      la evaluación.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>4. Decisiones de estilo (DESIGN.md)</h1>
+    <p>
+      La dirección estética es Editorial/Magazine. El objetivo es que la interfaz se lea como una
+      publicación de referencia: jerarquía tipográfica marcada, espacio en blanco generoso y
+      separadores de línea, sin sombras ni tarjetas con alto contraste de color.
+    </p>
+    <table>
+      <caption>
+        Tabla 4. Decisiones de diseño registradas
+      </caption>
+      <thead>
+        <tr>
+          <th>Aspecto</th>
+          <th>Decisión</th>
+          <th>Razón</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Tipografía de encabezados</td>
+          <td>Instrument Serif.</td>
+          <td>Distingue títulos normativos del texto de interfaz.</td>
+        </tr>
+        <tr>
+          <td>Tipografía de cuerpo</td>
+          <td>Geist Variable.</td>
+          <td>Legibilidad en listas largas y etiquetas de datos.</td>
+        </tr>
+        <tr>
+          <td>Separadores</td>
+          <td>Reglas finas y espaciado.</td>
+          <td>Evita el aspecto de tarjetas genéricas.</td>
+        </tr>
+        <tr>
+          <td>Color</td>
+          <td>Paleta restringida, con contraste suficiente para texto e iconos.</td>
+          <td>Cumple RNF-07 y mantiene sobriedad académica.</td>
+        </tr>
+        <tr>
+          <td>Cuadrícula</td>
+          <td>Columnas asimétricas con jerarquía clara para ficha y tablero.</td>
+          <td>Ordena metadatos, contenido y acciones sin competencia visual.</td>
+        </tr>
+        <tr>
+          <td>Iconos</td>
+          <td>Lucide React con texto alternativo.</td>
+          <td>Accesibilidad para lectores de pantalla.</td>
+        </tr>
+        <tr>
+          <td>Estados de respuesta</td>
+          <td>Cuatro valores con etiqueta visible, no solo color.</td>
+          <td>La distinción no depende de la percepción cromática.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Estas decisiones quedan registradas en <code>DESIGN.md</code> y se aplican en las vistas de
+      biblioteca, ficha, lista de verificación y tablero. El cambio fue evaluado y aplicado mediante
+      SC-03 (evidencia 05).
+    </p>
+
+    <h1>5. Decisiones técnicas registradas</h1>
+    <ol>
+      <li>
+        Un solo lenguaje y una sola toolchain: TypeScript en frontend y backend con npm workspaces.
+      </li>
+      <li>
+        <code>node:sqlite</code> sin compilación nativa, aislado en <code>db/client.ts</code> y
+        <code>db/repository.ts</code> por su estado release candidate.
+      </li>
+      <li>
+        Tipos, esquemas Zod y cálculo compartidos en <code>packages/shared</code> para evitar
+        divergencias.
+      </li>
+      <li>
+        Contenido normativo editable en JSON y aplicado con <code>npm run seed</code>, sin
+        recompilación.
+      </li>
+      <li>Reportes generados en el servidor con jsPDF, jspdf-autotable y ExcelJS.</li>
+      <li>
+        Acceso a documentos únicamente mediante enlace a la ficha oficial; sin redistribución de
+        copias.
+      </li>
+    </ol>
+  </body>
+</html>

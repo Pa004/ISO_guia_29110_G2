@@ -1,0 +1,22 @@
+{
+  "name": "@iso/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/db/schema.sql','dist/db/schema.sql')\""
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/session": "^11.2.1",
+    "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.9.5",
+    "@iso/shared": "*",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.12.8",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "zod": "^4.6.7"
+  }
+}

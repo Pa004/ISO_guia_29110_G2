@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Informe técnico — ISO-Guía 29110</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Informe técnico';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="center">
+      <p class="center no-indent" style="margin-top: 3cm">
+        UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE
+      </p>
+      <p class="center no-indent">Departamento de Ciencias de la Computación</p>
+      <p class="center no-indent">Carrera de Ingeniería de Software</p>
+      <h1 style="margin-top: 2.5cm">
+        ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación
+        de la familia ISO/IEC 29110
+      </h1>
+      <p class="center no-indent">Informe técnico del proyecto de software</p>
+      <p class="center no-indent" style="margin-top: 2cm">
+        Asignatura: Aseguramiento de la Calidad del Software
+      </p>
+      <p class="center no-indent">NRC 36844/5</p>
+      <p class="center no-indent" style="margin-top: 1.5cm"><strong>Equipo de trabajo</strong></p>
+      <p class="center no-indent">Alisson Ayo — Gestora del proyecto (GP)</p>
+      <p class="center no-indent">Xavier Altamirano — Líder técnico y diseñador (LT)</p>
+      <p class="center no-indent">Steven Egas — Analista y programador (AN)</p>
+      <p class="center no-indent">Pablo Domínguez — Programador y documentación (PR)</p>
+      <p class="center no-indent" style="margin-top: 1.5cm">Docente: Ing. Diego Gamboa, Mgtr.</p>
+      <p class="center no-indent" style="margin-top: 2cm">Sangolquí, noviembre de 2026</p>
+    </section>
+
+    <div class="page-break"></div>
+
+    <h1>Resumen</h1>
+    <p>
+      La familia ISO/IEC 29110 reúne normas, informes técnicos y guías para la ingeniería de
+      software y de sistemas en muy pequeñas entidades. Su consulta suele realizarse en documentos
+      dispersos, sin una herramienta que relacione cada documento con listas de verificación,
+      evidencias y un estado de aplicación. Este informe describe el diseño y la construcción de una
+      aplicación web que reúne una biblioteca de los 14 documentos de la familia, fichas
+      descriptivas, accesos a las páginas oficiales, listas de verificación por apartado, un tablero
+      de estado de aplicación y exportación de reportes.
+    </p>
+    <p>
+      El sistema se implementó con React 19, TypeScript, Vite y Tailwind CSS v4 en el frontend, y
+      Fastify, TypeScript y <code>node:sqlite</code> en el backend, organizados en un mono-repo con
+      npm workspaces. El cálculo de cumplimiento aplica la expresión ((C + 0,5·P)/(T − NA))·100,
+      redondeada a un decimal, con cinco estados y un caso adicional para evaluaciones sin ítems
+      evaluados o sin ítems aplicables. El contenido normativo se mantiene en un archivo JSON y se
+      aplica con un comando de siembra, sin recompilar. Se documentan los requisitos funcionales y
+      no funcionales, la justificación de la tecnología, la arquitectura por capas, el modelo de
+      datos de diez entidades, los siete módulos y la estrategia de pruebas. La verificación de
+      accesos realizada el 6 de diciembre de 2026 confirmó siete fichas oficiales de acceso gratuito
+      mediante carrito con importe CHF 0; la aplicación enlaza esas fichas y no redistribuye copias
+      de los documentos.
+    </p>
+    <p class="no-indent">
+      <strong>Palabras clave:</strong> ISO/IEC 29110, aseguramiento de la calidad del software,
+      lista de verificación, tablero de estado, muy pequeñas entidades, React, Fastify.
+    </p>
+
+    <h1>1. Introducción</h1>
+    <p>
+      La asignatura Aseguramiento de la Calidad del Software plantea la construcción de una guía
+      académica para aplicar la familia ISO/IEC 29110. El producto de este proyecto es una
+      aplicación web que permite consultar la familia normativa, verificar requisitos por documento
+      y registrar el avance de una organización. El trabajo se desarrolló en tres semanas, con un
+      equipo de cuatro estudiantes de la Carrera de Ingeniería de Software de la ESPE.
+    </p>
+    <p>
+      El problema que atiende el sistema es la dispersión de la información normativa. Un evaluador
+      que desea aplicar el Perfil Básico debe localizar la guía correcta, revisar sus apartados,
+      reunir productos esperados y llevar un control manual del porcentaje de cumplimiento. La
+      aplicación reúne esas actividades en un solo flujo: biblioteca, ficha, acceso al documento,
+      lista de verificación, tablero, reportes y administración.
+    </p>
+    <p>
+      El alcance del proyecto comprende los catorce documentos de la familia incluidos en la Tabla 6
+      de la guía académica, quince requisitos funcionales, siete requisitos no funcionales, diez
+      entidades de datos y siete módulos. El sistema no distribuye documentos normativos: para cada
+      ficha muestra un enlace a la página oficial ISO y distingue tres modalidades de acceso. Las
+      credenciales y los datos de ejemplo se crean mediante una siembra reproducible.
+    </p>
+    <p>
+      Este informe organiza el contenido en once secciones. Después de esta introducción se
+      presentan los objetivos, el marco teórico, los requisitos, la justificación tecnológica, la
+      arquitectura, el modelo de datos, la implementación de módulos, las pruebas, los resultados y
+      las referencias.
+    </p>
+
+    <h1>2. Objetivos</h1>
+    <h2>2.1. Objetivo general</h2>
+    <p>
+      Construir una aplicación web que apoye la consulta y la aplicación de la familia ISO/IEC 29110
+      mediante una biblioteca normativa, listas de verificación por documento y un tablero que
+      calcule y muestre el estado de cumplimiento de una organización.
+    </p>
+    <h2>2.2. Objetivos específicos</h2>
+    <ol>
+      <li>
+        Recopilar los catorce documentos de la familia y sus fichas descriptivas en un archivo de
+        contenido editable sin recompilación.
+      </li>
+      <li>
+        Diseñar e implementar la biblioteca, el mapa de la familia y la ficha de cada documento con
+        acceso a la fuente oficial.
+      </li>
+      <li>
+        Modelar las listas de verificación con ítems, producto esperado y rol responsable, y
+        registrar respuestas con evidencias.
+      </li>
+      <li>
+        Implementar el cálculo de cumplimiento, los umbrales de estado y el caso de no
+        aplicabilidad, con redondeo a un decimal.
+      </li>
+      <li>
+        Generar reportes en PDF y XLSX y definir pruebas unitarias, de API y de verificación en
+        navegador.
+      </li>
+    </ol>
+
+    <div class="page-break"></div>
+
+    <h1>3. Marco teórico</h1>
+    <h2>3.1. La familia ISO/IEC 29110</h2>
+    <p>
+      La serie ISO/IEC 29110, denominada <em>Lifecycle profiles for Very Small Entities</em>,
+      organiza normas, informes técnicos y guías para entidades pequeñas que desarrollan software o
+      sistemas. Un perfil definido por la serie especifica un subconjunto de prácticas aplicables a
+      un contexto. Los perfiles de software considerados en la guía son Entrada, Básico, Intermedio
+      y Avanzado; los documentos de la serie 5-6 extienden el enfoque a ingeniería de sistemas.
+    </p>
+    <p>
+      La biblioteca del sistema contiene catorce documentos, ordenados por grupo: visión general,
+      perfiles, evaluación y certificación, y guías. La Tabla 1 lista los documentos con la edición
+      vigente y la modalidad de acceso comprobada en la ficha oficial el 6 de diciembre de 2026.
+    </p>
+    <table>
+      <caption>
+        Tabla 1. Documentos de la familia ISO/IEC 29110 incluidos en la biblioteca
+      </caption>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Título resumido</th>
+          <th>Edición / año</th>
+          <th>Acceso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>29110-1-1</td>
+          <td>Visión general</td>
+          <td>2024</td>
+          <td>Gratuito</td>
+        </tr>
+        <tr>
+          <td>29110-1-2</td>
+          <td>Vocabulario</td>
+          <td>2024</td>
+          <td>Gratuito</td>
+        </tr>
+        <tr>
+          <td>29110-2-1</td>
+          <td>Marco y taxonomía de perfiles</td>
+          <td>2015</td>
+          <td>De pago</td>
+        </tr>
+        <tr>
+          <td>29110-3-1</td>
+          <td>Guía de evaluación</td>
+          <td>2020</td>
+          <td>De pago</td>
+        </tr>
+        <tr>
+          <td>29110-3-2</td>
+          <td>Esquema de certificación de conformidad</td>
+          <td>2018 (Amd 1:2025)</td>
+          <td>De pago</td>
+        </tr>
+        <tr>
+          <td>29110-4-1</td>
+          <td>Especificaciones de perfiles de software</td>
+          <td>2018</td>
+          <td>De pago</td>
+        </tr>
+        <tr>
+          <td>29110-5-1-1</td>
+          <td>Guía del Perfil de Entrada</td>
+          <td>2025</td>
+          <td>Gratuito</td>
+        </tr>
+        <tr>
+          <td>29110-5-1-2</td>
+          <td>Guía del Perfil Básico</td>
+          <td>2025</td>
+          <td>Gratuito</td>
+        </tr>
+        <tr>
+          <td>29110-5-1-3</td>
+          <td>Guía del Perfil Intermedio</td>
+          <td>2017</td>
+          <td>De pago</td>
+        </tr>
+        <tr>
+          <td>29110-5-1-4</td>
+          <td>Guía del Perfil Avanzado</td>
+          <td>2018</td>
+          <td>De pago</td>
+        </tr>
+        <tr>
+          <td>29110-5-3</td>
+          <td>Guía de prestación de servicios</td>
+          <td>2018</td>
+          <td>De pago</td>
+        </tr>
+        <tr>
+          <td>29110-5-4</td>
+          <td>Guía de desarrollo ágil</td>
+          <td>2025</td>
+          <td>Gratuito</td>
+        </tr>
+        <tr>
+          <td>29110-5-6-1</td>
+          <td>Guía de ingeniería de sistemas (Entrada)</td>
+          <td>2015</td>
+          <td>Gratuito</td>
+        </tr>
+        <tr>
+          <td>29110-5-6-2</td>
+          <td>Guía de ingeniería de sistemas (Básico)</td>
+          <td>2014</td>
+          <td>Gratuito</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>3.2. Cambios 2024-2025 y acceso a los documentos</h2>
+    <p>
+      Las ediciones vigentes difieren de las referencias empleadas en versiones anteriores de la
+      guía. Los documentos 29110-1-1 y 29110-1-2 tienen edición 2024; las guías 29110-5-1-1,
+      29110-5-1-2 y 29110-5-4 tienen edición 2025; el esquema de certificación 29110-3-2 registra la
+      enmienda 1 de 2025. En particular, las guías de los perfiles Entrada y Básico dejaron de
+      corresponder a las ediciones 2012 y 2011 citadas en materiales antiguos.
+    </p>
+    <p>
+      La verificación del 6 de diciembre de 2026 estableció que siete fichas ofrecen acceso
+      gratuito: 1-1, 1-2, 5-1-1, 5-1-2, 5-4, 5-6-1 y 5-6-2. El sitio oficial no publica un PDF
+      directo para esas fichas: el acceso se obtiene al agregar el documento al carrito con importe
+      CHF 0. Los restantes documentos son de pago. La aplicación muestra tres modalidades —gratuito,
+      pago e institucional— y el botón de acceso conduce a la ficha oficial de ISO; el sistema no
+      almacena ni redistribuye copias de los documentos normativos.
+    </p>
+    <h2>3.3. Evaluación de la aplicación</h2>
+    <p>
+      La aplicación se evalúa sobre ítems verificables. Cada ítem admite cuatro valores: conforme
+      (C), parcial (P), no conforme (NC) y no aplicable (NA). El porcentaje de cumplimiento se
+      calcula sobre los ítems aplicables, excluidos los NA. Un valor parcial aporta la mitad de un
+      conforme. El redondeo se aplica a un decimal y el estado resultante se asigna por umbrales: 0
+      % no iniciado, 1 % a 39 % en inicio, 40 % a 79 % en progreso, 80 % a 99 % casi conforme y 100
+      % conforme. Cuando no hay ítems evaluados o todos son NA, el sistema registra el caso
+      adicional documentado.
+    </p>
+
+    <h1>4. Requisitos</h1>
+    <h2>4.1. Requisitos funcionales</h2>
+    <p>
+      La Tabla 2 presenta los quince requisitos funcionales con su prioridad y criterio de
+      aceptación. La prioridad alta se reserva a las funciones necesarias para completar un ciclo de
+      evaluación; la media agrupa las funciones de consulta y administración que no bloquean ese
+      ciclo.
+    </p>
+    <table>
+      <caption>
+        Tabla 2. Requisitos funcionales RF-01 a RF-15
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Requisito</th>
+          <th>Prioridad</th>
+          <th>Criterio de aceptación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RF-01</td>
+          <td>Listar los 14 documentos y filtrar por grupo, tipo y acceso.</td>
+          <td>Alta</td>
+          <td>La biblioteca muestra 14 fichas y aplica filtros sin recargar la página.</td>
+        </tr>
+        <tr>
+          <td>RF-02</td>
+          <td>Mostrar la ficha descriptiva de un documento.</td>
+          <td>Alta</td>
+          <td>
+            La ficha incluye título, edición, año, audiencia, propósito, introducción, fuentes,
+            perfiles y normas vinculadas.
+          </td>
+        </tr>
+        <tr>
+          <td>RF-03</td>
+          <td>Presentar el acceso al documento.</td>
+          <td>Alta</td>
+          <td>
+            Se distinguen gratuito, pago e institucional y se abre la ficha oficial correspondiente.
+          </td>
+        </tr>
+        <tr>
+          <td>RF-04</td>
+          <td>Visualizar el mapa de la familia.</td>
+          <td>Media</td>
+          <td>El mapa agrupa los documentos por los cuatro grupos de la serie.</td>
+        </tr>
+        <tr>
+          <td>RF-05</td>
+          <td>Mostrar listas de verificación por apartado.</td>
+          <td>Alta</td>
+          <td>Cada ítem muestra enunciado, producto esperado y rol responsable.</td>
+        </tr>
+        <tr>
+          <td>RF-06</td>
+          <td>Crear y editar organizaciones.</td>
+          <td>Alta</td>
+          <td>Se registran nombre, número de personas y perfil objetivo.</td>
+        </tr>
+        <tr>
+          <td>RF-07</td>
+          <td>Crear evaluaciones asociadas a una norma.</td>
+          <td>Alta</td>
+          <td>La evaluación conserva organización, norma, fecha y evaluador.</td>
+        </tr>
+        <tr>
+          <td>RF-08</td>
+          <td>Registrar respuestas C, P, NC o NA.</td>
+          <td>Alta</td>
+          <td>
+            Cada respuesta guarda valor, observación, responsable y fecha; el par evaluación-ítem es
+            único.
+          </td>
+        </tr>
+        <tr>
+          <td>RF-09</td>
+          <td>Adjuntar evidencias a una respuesta.</td>
+          <td>Alta</td>
+          <td>La evidencia registra tipo, ruta y descripción y queda ligada a la respuesta.</td>
+        </tr>
+        <tr>
+          <td>RF-10</td>
+          <td>Calcular el porcentaje de cumplimiento.</td>
+          <td>Alta</td>
+          <td>Aplica la fórmula con NA excluido y redondeo a un decimal.</td>
+        </tr>
+        <tr>
+          <td>RF-11</td>
+          <td>Asignar el estado de aplicación.</td>
+          <td>Alta</td>
+          <td>Aplica los cinco umbrales y el caso sin evaluados ni aplicables.</td>
+        </tr>
+        <tr>
+          <td>RF-12</td>
+          <td>Mostrar el tablero de estado.</td>
+          <td>Alta</td>
+          <td>El tablero muestra porcentaje, estado y distribución de valores.</td>
+        </tr>
+        <tr>
+          <td>RF-13</td>
+          <td>Listar brechas con acciones de mejora.</td>
+          <td>Media</td>
+          <td>Solo aparecen ítems P y NC, con observación y acción sugerida.</td>
+        </tr>
+        <tr>
+          <td>RF-14</td>
+          <td>Exportar reportes en PDF y XLSX.</td>
+          <td>Media</td>
+          <td>El archivo generado contiene la evaluación y el detalle de respuestas.</td>
+        </tr>
+        <tr>
+          <td>RF-15</td>
+          <td>Administrar usuarios, roles y contenido semilla.</td>
+          <td>Media</td>
+          <td>
+            Los roles administrador, evaluador y consultor restringen las operaciones según
+            permisos.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>4.2. Requisitos no funcionales</h2>
+    <table>
+      <caption>
+        Tabla 3. Requisitos no funcionales RNF-01 a RNF-07
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Requisito</th>
+          <th>Criterio de aceptación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RNF-01</td>
+          <td>Usabilidad</td>
+          <td>
+            La ficha de una norma y el registro de una respuesta se alcanzan en tres clics desde la
+            biblioteca.
+          </td>
+        </tr>
+        <tr>
+          <td>RNF-02</td>
+          <td>Persistencia</td>
+          <td>
+            Organizaciones, evaluaciones, respuestas y evidencias sobreviven al reinicio del
+            servicio.
+          </td>
+        </tr>
+        <tr>
+          <td>RNF-03</td>
+          <td>Seguridad</td>
+          <td>
+            Contraseñas cifradas con sal y control de acceso por roles en las rutas protegidas.
+          </td>
+        </tr>
+        <tr>
+          <td>RNF-04</td>
+          <td>Rendimiento</td>
+          <td>
+            La carga de la biblioteca y del tablero se completa en menos de dos segundos en el
+            entorno local.
+          </td>
+        </tr>
+        <tr>
+          <td>RNF-05</td>
+          <td>Mantenibilidad</td>
+          <td>Historial en Git y README con instalación, comandos y variables de entorno.</td>
+        </tr>
+        <tr>
+          <td>RNF-06</td>
+          <td>Portabilidad</td>
+          <td>
+            Manual técnico con requisitos previos y procedimiento de instalación reproducible.
+          </td>
+        </tr>
+        <tr>
+          <td>RNF-07</td>
+          <td>Accesibilidad</td>
+          <td>
+            Contraste suficiente, textos alternativos en iconos y navegación completa por teclado.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>5. Justificación tecnológica</h1>
+    <p>
+      La selección del stack partió de una restricción del proyecto: la interfaz se construía con
+      React 19 y TypeScript, por lo que incorporar un segundo lenguaje en el backend habría
+      duplicado herramientas, formatos y tipos. Se compararon dos alternativas con criterios
+      derivados de los requisitos y del entorno de desarrollo. La comparación se resume en la Tabla
+      4.
+    </p>
+    <table>
+      <caption>
+        Tabla 4. Comparativa de alternativas para el backend
+      </caption>
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th>Python + FastAPI</th>
+          <th>TypeScript + Fastify</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Herramientas</td>
+          <td>Dos toolchains: npm para la web y Python para la API.</td>
+          <td>Una sola toolchain: npm workspaces para todo el mono-repo.</td>
+        </tr>
+        <tr>
+          <td>Base de datos</td>
+          <td>Requiere un controlador externo para SQLite.</td>
+          <td><code>node:sqlite</code> incluido en Node 24, sin compilación nativa.</td>
+        </tr>
+        <tr>
+          <td>Tipos compartidos</td>
+          <td>Seria necesario duplicar esquemas o generar clientes.</td>
+          <td><code>packages/shared</code> exporta tipos y esquemas Zod a web y API.</td>
+        </tr>
+        <tr>
+          <td>Validación</td>
+          <td>Pydantic, con modelos propios del lado Python.</td>
+          <td>Zod, reutilizable en servidor y cliente.</td>
+        </tr>
+        <tr>
+          <td>Reportes</td>
+          <td>ReportLab u otra biblioteca ajena al frontend.</td>
+          <td>jsPDF y jspdf-autotable para PDF; ExcelJS para XLSX.</td>
+        </tr>
+        <tr>
+          <td>Entorno del equipo</td>
+          <td>Exige gestionar entornos virtuales e intérpretes.</td>
+          <td>Node 24.22.1 verificado; un solo archivo de bloqueo.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Se eligió TypeScript con Fastify. El criterio determinante fue una sola toolchain: con npm
+      workspaces, los comandos de instalación, prueba, lint y compilación son comunes a los tres
+      paquetes. El segundo criterio fue la base de datos: <code>node:sqlite</code> está disponible
+      en Node 24 sin compilación nativa, lo que evita dependencias de sistema en Windows. El tercero
+      fue la posibilidad de compartir tipos y esquemas entre capas, de modo que la fórmula de
+      cumplimiento y las validaciones tengan una única definición.
+    </p>
+    <p>
+      La elección presenta un riesgo conocido: el módulo <code>node:sqlite</code> se encuentra en
+      etapa release candidate en la versión utilizada. Su API puede cambiar en versiones posteriores
+      de Node. El proyecto aísla el acceso a la base de datos en
+      <code>apps/api/src/db/client.ts</code> y <code>repository.ts</code> para limitar el impacto de
+      un cambio de API. La versión de Node se fija en el campo <code>engines</code> con
+      <code>&gt;=24</code> y se documenta en el manual técnico.
+    </p>
+
+    <h1>6. Arquitectura</h1>
+    <h2>6.1. Capas</h2>
+    <p>
+      La arquitectura separa tres capas. La capa de presentación contiene la interfaz React y el
+      enrutamiento. La capa de lógica de negocio contiene los servicios de cálculo, evaluación,
+      reportes, autenticación y contenido. La capa de datos contiene SQLite para las entidades
+      operativas y el directorio <code>content/</code> para el contenido normativo de siembra.
+    </p>
+    <pre>
+Navegador
+   |  HTTP / JSON
+   v
+[ Presentación ]  apps/web (React 19, TypeScript, Vite, Tailwind v4)
+   |  fetch a la API
+   v
+[ Lógica ]        apps/api (Fastify, Zod, sesiones)
+   |  servicios: calculo, evaluacion, reportes, auth, contenido
+   v
+[ Datos ]         node:sqlite (data/iso29110.db)  +  content/familias/*.json
+   ^                                  ^
+   |                                  |
+   +---- npm run seed ----------------+
+</pre>
+    <p>
+      La comunicación entre capas utiliza JSON validado con Zod. Los tipos de respuesta se definen
+      en <code>packages/shared/src/types.ts</code> y se importan desde ambos lados. El cálculo de
+      cumplimiento y la resolución de estados residen en <code>packages/shared/src/calc.ts</code>,
+      de modo que la interfaz y la API muestran el mismo resultado.
+    </p>
+    <h2>6.2. Organización del mono-repo</h2>
+    <pre>
+iso-guia-29110/
+  apps/
+    web/        interfaz React (Vite, Tailwind v4)
+    api/        servidor Fastify, rutas, servicios, esquema SQL
+  packages/
+    shared/     tipos, esquemas Zod, cálculo y constantes
+  content/
+    familias/iso-iec-29110.json   contenido normativo semilla
+  data/         base de datos SQLite generada
+  docs/         informe y manuales
+  evidencias/   entregables de la guía
+</pre>
+    <p>
+      Los workspaces definidos en <code>package.json</code> son <code>apps/*</code> y
+      <code>packages/*</code>. Los paquetes se referencian como <code>@iso/web</code>,
+      <code>@iso/api</code> y <code>@iso/shared</code>. El script <code>npm run dev</code> ejecuta
+      API y web en paralelo mediante<code>concurrently</code>; <code>npm run build</code> compila
+      ambos y <code>npm start</code> sirve el proceso compilado.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>7. Modelo de datos</h1>
+    <p>
+      El esquema define diez entidades. La Tabla 5 resume sus atributos principales y sus
+      relaciones. Las claves foráneas usan <code>ON DELETE CASCADE</code> en las relaciones
+      dependientes, y las restricciones <code>UNIQUE</code> evitan duplicados de código y de
+      respuesta por evaluación e ítem.
+    </p>
+    <table>
+      <caption>
+        Tabla 5. Entidades del modelo de datos
+      </caption>
+      <thead>
+        <tr>
+          <th>Entidad</th>
+          <th>Atributos principales</th>
+          <th>Relaciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>familia</td>
+          <td>id, codigo, nombre, descripción</td>
+          <td>Una familia contiene muchas normas.</td>
+        </tr>
+        <tr>
+          <td>norma</td>
+          <td>
+            id, familia_id, codigo, título, edición, año, tipo, grupo, enlace_oficial, acceso, orden
+          </td>
+          <td>Pertenece a familia; tiene muchos apartados y muchas evaluaciones.</td>
+        </tr>
+        <tr>
+          <td>apartado</td>
+          <td>id, norma_id, codigo, nombre, orden</td>
+          <td>Pertenece a norma; contiene muchos ítems. Único por norma y código.</td>
+        </tr>
+        <tr>
+          <td>item</td>
+          <td>id, apartado_id, codigo, enunciado, producto_esperado, rol_responsable, orden</td>
+          <td>Pertenece a apartado; recibe muchas respuestas.</td>
+        </tr>
+        <tr>
+          <td>organizacion</td>
+          <td>id, nombre, numero_personas, perfil_objetivo</td>
+          <td>Tiene muchas evaluaciones.</td>
+        </tr>
+        <tr>
+          <td>evaluacion</td>
+          <td>
+            id, organizacion_id, norma_id, fecha, evaluador, porcentaje, estado, observaciones
+          </td>
+          <td>Pertenece a organización y norma; tiene respuestas e historial.</td>
+        </tr>
+        <tr>
+          <td>respuesta</td>
+          <td>id, evaluacion_id, item_id, valor, observación, responsable, fecha</td>
+          <td>Única por evaluación e ítem; tiene evidencias.</td>
+        </tr>
+        <tr>
+          <td>evidencia</td>
+          <td>id, respuesta_id, tipo, ruta, descripción</td>
+          <td>Pertenece a una respuesta.</td>
+        </tr>
+        <tr>
+          <td>usuario</td>
+          <td>id, nombre, correo, rol, password_hash, salt</td>
+          <td>Correo único; rol entre administrador, evaluador y consultor.</td>
+        </tr>
+        <tr>
+          <td>historial</td>
+          <td>id, evaluacion_id, fecha, porcentaje, estado, snapshot</td>
+          <td>Registra cambios de una evaluación.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>7.1. Diagrama entidad-relación en texto</h2>
+    <pre>
+familia 1 ──── * norma * ──── 1 organizacion
+   |                 |                     |
+   |                 *                     * 
+   *                 apartado              evaluacion * ──── 1 norma
+   norma             |                      |        
+                     *                      * respuesta * ──── 1 item
+                     item ──────────────────*     |
+                                                * evidencia
+organizacion * ──── 1 evaluacion * ──── * historial
+usuario (independiente; rol controla el acceso a las rutas)
+</pre>
+    <p>
+      El contenido normativo sigue la ruta familia → norma → apartado → ítem. La evaluación
+      referencia a la organización y a la norma; cada respuesta referencia un ítem de las listas de
+      verificación de esa norma. El historial permite reconstruir el porcentaje y el estado en una
+      fecha dada mediante el campo <code>snapshot</code>.
+    </p>
+
+    <h1>8. Implementación de módulos M1 a M7</h1>
+    <table>
+      <caption>
+        Tabla 6. Módulos implementados y su correspondencia con los requisitos
+      </caption>
+      <thead>
+        <tr>
+          <th>Módulo</th>
+          <th>Función</th>
+          <th>Componentes principales</th>
+          <th>RF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>M1 Biblioteca</td>
+          <td>Lista de los 14 documentos con filtros por grupo, tipo y acceso.</td>
+          <td>Rutas <code>catalogo.ts</code>; vista de biblioteca.</td>
+          <td>RF-01</td>
+        </tr>
+        <tr>
+          <td>M2 Ficha</td>
+          <td>Metadatos, introducción, fuentes, perfiles y normas vinculadas.</td>
+          <td><code>catalogo.ts</code>, <code>content/familias/iso-iec-29110.json</code>.</td>
+          <td>RF-02</td>
+        </tr>
+        <tr>
+          <td>M3 Acceso al documento</td>
+          <td>Tres modalidades de acceso y enlace a la ficha oficial sin redistribución.</td>
+          <td>Campo <code>enlaceOficial</code> y <code>acceso</code> de la ficha.</td>
+          <td>RF-03</td>
+        </tr>
+        <tr>
+          <td>M4 Lista de verificación</td>
+          <td>Apartados e ítems con producto esperado y rol; registro C, P, NC, NA.</td>
+          <td><code>evaluaciones.ts</code>, <code>services/evaluacion.ts</code>.</td>
+          <td>RF-05, RF-08, RF-09</td>
+        </tr>
+        <tr>
+          <td>M5 Tablero</td>
+          <td>Porcentaje, estado, distribución de respuestas y brechas.</td>
+          <td><code>packages/shared/src/calc.ts</code>, vista de tablero.</td>
+          <td>RF-10 a RF-13</td>
+        </tr>
+        <tr>
+          <td>M6 Reportes</td>
+          <td>Exportación PDF y XLSX de la evaluación y el detalle de respuestas.</td>
+          <td><code>routes/reportes.ts</code>, <code>services/reportes.ts</code>.</td>
+          <td>RF-14</td>
+        </tr>
+        <tr>
+          <td>M7 Administración</td>
+          <td>Usuarios, roles y aplicación del contenido semilla.</td>
+          <td><code>routes/admin.ts</code>, <code>plugins/auth.ts</code>, <code>seed.ts</code>.</td>
+          <td>RF-15</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      El mapa de la familia se implementó como una vista dentro de M1: agrupa los catorce documentos
+      en los cuatro bloques definidos en el contenido semilla y enlaza cada tarjeta con su ficha. El
+      flujo completo de evaluación comienza en M6 de la organización, continúa en M4 con el marcado
+      de ítems y evidencias, y termina en M5 con el tablero y en M6 con la exportación.
+    </p>
+    <p>
+      Los usuarios sembrados cubren los tres roles:
+      <code>admin@isoguia.local</code> (administrador),
+      <code>evaluador@isoguia.local</code> (evaluador) y
+      <code>consultor@isoguia.local</code> (consultor). La organización de ejemplo MicroTec tiene
+      seis personas y perfil Básico; su evaluación de ejemplo contiene 28 ítems: 20 C, 5 P, 2 NC y 1
+      NA. Con un aplicable de 27, el porcentaje resultante es 83,3 % y el estado
+      <em>casi conforme</em>.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>9. Pruebas y resultados</h1>
+    <p>
+      La estrategia de pruebas cubre tres niveles. El nivel unitario verifica la fórmula y la
+      resolución de estados en <code>packages/shared/src/calc.ts</code> mediante Vitest. El nivel de
+      API verifica rutas con <code>app.inject</code>, sin abrir un puerto. El nivel de verificación
+      comprueba la interfaz y los accesos en un navegador real.
+    </p>
+    <h2>9.1. Pruebas unitarias de la fórmula y los estados</h2>
+    <ul>
+      <li>
+        Caso con 20 C, 5 P, 2 NC y 1 NA: aplicable 27, porcentaje 83,3 %, estado casi conforme.
+      </li>
+      <li>
+        Caso sin NA: el denominador conserva el total de ítems y el porcentaje coincide con la suma
+        ponderada.
+      </li>
+      <li>Caso con un NA sobre dos ítems: el denominador excluye el NA antes del cálculo.</li>
+      <li>Caso con todos los ítems en NA: applicable cero, porcentaje 0 y estado no aplicable.</li>
+      <li>Caso sin ítems evaluados: estado no iniciado, con independencia del número de ítems.</li>
+      <li>Casos de frontera de umbral: 0 %, 40 %, 80 % y 100 %, con el estado correspondiente.</li>
+    </ul>
+    <h2>9.2. Pruebas de API</h2>
+    <p>
+      Las pruebas de API emplean <code>app.inject</code> sobre la instancia de Fastify. Se
+      comprueban la respuesta de la biblioteca con los 14 documentos, la creación de organización y
+      evaluación, el registro de respuestas con valores C, P, NC y NA, la generación de evidencias y
+      la restricción de rutas por rol. La validación de entrada se verifica con esquemas Zod: una
+      respuesta con valor fuera de los cuatro permitidos se rechaza antes de llegar al repositorio.
+    </p>
+    <h2>9.3. Verificación en navegador</h2>
+    <p>
+      El 6 de diciembre de 2026 se verificó en navegador la navegación de la biblioteca, la apertura
+      de fichas y el destino del botón de acceso. Se comprobó que las siete fichas gratuitas
+      conducen a la página oficial y que el carrito muestra importe CHF 0. Se revisó también el
+      contraste de los textos, la existencia de textos alternativos en iconos y el recorrido por
+      teclado de los controles principales.
+    </p>
+    <h2>9.4. Resultados</h2>
+    <p>
+      Los casos de prueba quedan registrados en el <em>Informe de pruebas</em> (evidencia 09), con
+      estado por caso. Este informe no declara cifras de cobertura: no se midió un porcentaje de
+      cobertura de código y, por ello, no se reporta uno. La verificación de accesos sí cuenta con
+      fecha y resultado concreto. Los comandos de ejecución son <code>npm test</code> para las
+      pruebas y <code>npm run lint</code> para ESLint y Prettier.
+    </p>
+
+    <h1>10. Resultados y conclusiones</h1>
+    <p>
+      El sistema cumple el ciclo completo previsto en la guía: consultar la familia, abrir una
+      ficha, revisar sus listas de verificación, registrar respuestas con evidencias, observar el
+      estado en el tablero y exportar el resultado. La separación de capas permitió que la fórmula
+      de cumplimiento tuviera una sola implementación compartida entre interfaz y servidor.
+    </p>
+    <p>
+      El contenido normativo queda fuera del código compilado. La edición de
+      <code>content/familias/iso-iec-29110.json</code> y la ejecución de
+      <code>npm run seed</code> actualizan la biblioteca sin recompilar, lo que facilita corregir
+      ediciones o incorporar cambios de la serie. La verificación de 2025 en las guías 5-1-1 y 5-1-2
+      y la distinción de los tres tipos de acceso evitan presentar información desactualizada o
+      sugerir una redistribución no autorizada.
+    </p>
+    <p>
+      Quedan dos aspectos para trabajo posterior. El primero es el carácter release candidate de
+      <code>node:sqlite</code>, que exige revisar el módulo al actualizar Node. El segundo es la
+      ampliación de la automatización de interfaz: la verificación en navegador realizada hasta
+      ahora es manual, por lo que los recorridos críticos pueden incorporarse a un conjunto de
+      pruebas end-to-end.
+    </p>
+
+    <h1>11. Referencias</h1>
+    <p class="no-indent" style="text-indent: -1.27cm; margin-left: 1.27cm">
+      ISO/IEC. (2024a).
+      <em
+        >ISO/IEC 29110-1-1:2024 — Systems and software engineering — Lifecycle profiles for very
+        small entities (VSEs) — Part 1-1: Overview</em
+      >. International Organization for Standardization.
+    </p>
+    <p class="no-indent" style="text-indent: -1.27cm; margin-left: 1.27cm">
+      ISO/IEC. (2024b).
+      <em
+        >ISO/IEC 29110-1-2:2024 — Systems and software engineering — Lifecycle profiles for very
+        small entities (VSEs) — Part 1-2: Vocabulary</em
+      >. International Organization for Standardization.
+    </p>
+    <p class="no-indent" style="text-indent: -1.27cm; margin-left: 1.27cm">
+      ISO/IEC. (2025a).
+      <em
+        >ISO/IEC 29110-5-1-1:2025 — Systems and software engineering — Lifecycle profiles for very
+        small entities (VSEs) — Part 5-1-1: Service delivery profile — Guide to the Entry
+        profile</em
+      >. International Organization for Standardization.
+    </p>
+    <p class="no-indent" style="text-indent: -1.27cm; margin-left: 1.27cm">
+      ISO/IEC. (2025b).
+      <em
+        >ISO/IEC 29110-5-1-2:2025 — Systems and software engineering — Lifecycle profiles for very
+        small entities (VSEs) — Part 5-1-2: Service delivery profile — Guide to the Basic
+        profile</em
+      >. International Organization for Standardization.
+    </p>
+    <p class="no-indent" style="text-indent: -1.27cm; margin-left: 1.27cm">
+      Laporte, C. Y. (2016). The implementation of ISO/IEC 29110 software engineering standards and
+      guides in very small entities. <em>École de technologie supérieure</em>.
+      https://espace2.etsmtl.ca/id/eprint/12525/
+    </p>
+
+    <h2>Declaración de uso de inteligencia artificial</h2>
+    <p>
+      Se emplearon agentes de inteligencia artificial para apoyar la redacción de documentos y la
+      construcción de código. El equipo revisó todo el material generado, contrastó los datos
+      normativos con las fichas oficiales y verificó el funcionamiento del sistema en el entorno
+      local. Las decisiones de diseño, los criterios de aceptación y los resultados reportados son
+      responsabilidad del equipo.
+    </p>
+  </body>
+</html>

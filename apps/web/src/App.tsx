@@ -1,0 +1,98 @@
+import type { ReactNode } from 'react'
+import { Navigate } from 'react-router-dom'
+import { useAuth } from './context/AuthContext'
+import { Layout } from './components/Layout'
+import { Login } from './pages/Login'
+import { Biblioteca } from './pages/Biblioteca'
+import { FichaNorma } from './pages/FichaNorma'
+import { Evaluaciones } from './pages/Evaluaciones'
+import { EvaluacionDetalle } from './pages/EvaluacionDetalle'
+import { Tablero } from './pages/Tablero'
+import { Reportes } from './pages/Reportes'
+import { Admin } from './pages/Admin'
+import { Route, Routes } from 'react-router-dom'
+
+function Protected({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading)
+    return (
+      <div className="p-10 text-ink-soft" role="status">
+        Cargando…
+      </div>
+    )
+  if (!user) return <Navigate to="/login" replace />
+  return <Layout>{children}</Layout>
+}
+
+export function App() {
+  const { user, loading } = useAuth()
+  if (loading)
+    return (
+      <div className="p-10 text-ink-soft" role="status">
+        Cargando…
+      </div>
+    )
+
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route
+        path="/"
+        element={
+          <Protected>
+            <Biblioteca />
+          </Protected>
+        }
+      />
+      <Route
+        path="/normas/:id"
+        element={
+          <Protected>
+            <FichaNorma />
+          </Protected>
+        }
+      />
+      <Route
+        path="/evaluaciones"
+        element={
+          <Protected>
+            <Evaluaciones />
+          </Protected>
+        }
+      />
+      <Route
+        path="/evaluaciones/:id"
+        element={
+          <Protected>
+            <EvaluacionDetalle />
+          </Protected>
+        }
+      />
+      <Route
+        path="/tablero"
+        element={
+          <Protected>
+            <Tablero />
+          </Protected>
+        }
+      />
+      <Route
+        path="/reportes"
+        element={
+          <Protected>
+            <Reportes />
+          </Protected>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <Protected>
+            <Admin />
+          </Protected>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}

@@ -1,0 +1,41 @@
+{
+  "name": "iso-guia-29110",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "predev": "npm run build -w @iso/shared",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev -w @iso/api\" \"npm:dev -w @iso/web\"",
+    "prebuild": "npm run build -w @iso/shared",
+    "build": "npm run build -w @iso/web && npm run build -w @iso/api",
+    "start": "node apps/api/dist/server.js",
+    "preseed": "npm run build -w @iso/shared",
+    "seed": "tsx apps/api/src/seed.ts",
+    "pretest": "npm run build -w @iso/shared",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "pdf:docs": "powershell -ExecutionPolicy Bypass -File scripts/export-docs.ps1",
+    "prereporte:ejemplo": "npm run build -w @iso/shared",
+    "reporte:ejemplo": "tsx apps/api/src/exportar-ejemplo.ts",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.1",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1",
+    "vitest": "^4.0.15"
+  }
+}

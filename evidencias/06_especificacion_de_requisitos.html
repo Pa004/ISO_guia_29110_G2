@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 06 — Especificación de requisitos</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Especificación de requisitos';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 9.5pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 5px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 06 — Especificación de requisitos</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+    <p>
+      Esta especificación define los quince requisitos funcionales y los siete no funcionales. Cada
+      requisito registra prioridad, criterio de aceptación y destino de trazabilidad. La
+      trazabilidad completa RF → módulo → componente → prueba se presenta en la evidencia 08.
+    </p>
+
+    <h1>1. Requisitos funcionales</h1>
+    <p>
+      La prioridad alta agrupa las funciones necesarias para completar una evaluación; la media
+      agrupa funciones de consulta y administración que no bloquean ese ciclo.
+    </p>
+    <table>
+      <caption>
+        Tabla 1. Requisitos funcionales y criterios de aceptación
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Requisito</th>
+          <th>Prioridad</th>
+          <th>Criterio de aceptación</th>
+          <th>Trazabilidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RF-01</td>
+          <td>Listar los 14 documentos y filtrar por grupo, tipo y acceso.</td>
+          <td>Alta</td>
+          <td>La biblioteca muestra las 14 fichas; los filtros reducen la lista sin recarga.</td>
+          <td>M1 / CP-01</td>
+        </tr>
+        <tr>
+          <td>RF-02</td>
+          <td>Mostrar la ficha descriptiva de un documento.</td>
+          <td>Alta</td>
+          <td>
+            La ficha incluye título, edición, año, audiencia, propósito, introducción, fuentes,
+            perfiles y normas vinculadas.
+          </td>
+          <td>M2 / CP-02</td>
+        </tr>
+        <tr>
+          <td>RF-03</td>
+          <td>Presentar el acceso al documento.</td>
+          <td>Alta</td>
+          <td>Se distinguen gratuito, pago e institucional; el botón abre la ficha oficial.</td>
+          <td>M3 / CP-03</td>
+        </tr>
+        <tr>
+          <td>RF-04</td>
+          <td>Visualizar el mapa de la familia.</td>
+          <td>Media</td>
+          <td>El mapa muestra los cuatro grupos y enlaza cada documento con su ficha.</td>
+          <td>M1 / CP-04</td>
+        </tr>
+        <tr>
+          <td>RF-05</td>
+          <td>Mostrar listas de verificación por apartado.</td>
+          <td>Alta</td>
+          <td>Cada ítem muestra enunciado, producto esperado y rol responsable.</td>
+          <td>M4 / CP-05</td>
+        </tr>
+        <tr>
+          <td>RF-06</td>
+          <td>Crear y editar organizaciones.</td>
+          <td>Alta</td>
+          <td>Se persisten nombre, número de personas y perfil objetivo.</td>
+          <td>M4 / CP-06</td>
+        </tr>
+        <tr>
+          <td>RF-07</td>
+          <td>Crear evaluaciones asociadas a una norma.</td>
+          <td>Alta</td>
+          <td>Se conservan organización, norma, fecha y evaluador; inicia en 0 % y no iniciado.</td>
+          <td>M4 / CP-07</td>
+        </tr>
+        <tr>
+          <td>RF-08</td>
+          <td>Registrar respuestas C, P, NC o NA.</td>
+          <td>Alta</td>
+          <td>
+            Cada respuesta guarda valor, observación, responsable y fecha; el par evaluación-ítem es
+            único.
+          </td>
+          <td>M4 / CP-08</td>
+        </tr>
+        <tr>
+          <td>RF-09</td>
+          <td>Adjuntar evidencias a una respuesta.</td>
+          <td>Alta</td>
+          <td>La evidencia registra tipo, ruta y descripción y queda ligada a la respuesta.</td>
+          <td>M4 / CP-09</td>
+        </tr>
+        <tr>
+          <td>RF-10</td>
+          <td>Calcular el porcentaje de cumplimiento.</td>
+          <td>Alta</td>
+          <td>Aplica ((C + 0,5·P)/(T − NA))·100, excluye NA y redondea a un decimal.</td>
+          <td>M5 / CP-10 a CP-14</td>
+        </tr>
+        <tr>
+          <td>RF-11</td>
+          <td>Asignar el estado de aplicación.</td>
+          <td>Alta</td>
+          <td>Aplica los cinco umbrales y el caso sin evaluados ni aplicables.</td>
+          <td>M5 / CP-15 a CP-20</td>
+        </tr>
+        <tr>
+          <td>RF-12</td>
+          <td>Mostrar el tablero de estado.</td>
+          <td>Alta</td>
+          <td>El tablero muestra porcentaje, estado y distribución de valores.</td>
+          <td>M5 / CP-21</td>
+        </tr>
+        <tr>
+          <td>RF-13</td>
+          <td>Listar brechas con acciones de mejora.</td>
+          <td>Media</td>
+          <td>Solo aparecen ítems P y NC, con observación y acción sugerida.</td>
+          <td>M5 / CP-22</td>
+        </tr>
+        <tr>
+          <td>RF-14</td>
+          <td>Exportar reportes en PDF y XLSX.</td>
+          <td>Media</td>
+          <td>El archivo contiene cabecera de la evaluación y detalle de respuestas.</td>
+          <td>M6 / CP-23 y CP-24</td>
+        </tr>
+        <tr>
+          <td>RF-15</td>
+          <td>Administrar usuarios, roles y contenido semilla.</td>
+          <td>Media</td>
+          <td>Los tres roles restringen operaciones; el seed se aplica sin recompilar.</td>
+          <td>M7 / CP-25 a CP-27</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>2. Requisitos no funcionales</h1>
+    <table>
+      <caption>
+        Tabla 2. Requisitos no funcionales y criterios de aceptación
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Requisito</th>
+          <th>Criterio de aceptación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RNF-01</td>
+          <td>Usabilidad</td>
+          <td>
+            La ficha de una norma y el registro de una respuesta se alcanzan en tres clics desde la
+            biblioteca.
+          </td>
+        </tr>
+        <tr>
+          <td>RNF-02</td>
+          <td>Persistencia</td>
+          <td>
+            Organizaciones, evaluaciones, respuestas y evidencias persisten tras reiniciar el
+            servicio.
+          </td>
+        </tr>
+        <tr>
+          <td>RNF-03</td>
+          <td>Seguridad</td>
+          <td>Contraseñas cifradas con sal; las rutas protegidas verifican el rol de la sesión.</td>
+        </tr>
+        <tr>
+          <td>RNF-04</td>
+          <td>Rendimiento</td>
+          <td>La biblioteca y el tablero cargan en menos de dos segundos en el entorno local.</td>
+        </tr>
+        <tr>
+          <td>RNF-05</td>
+          <td>Mantenibilidad</td>
+          <td>Historial en Git y README con instalación, comandos y variables de entorno.</td>
+        </tr>
+        <tr>
+          <td>RNF-06</td>
+          <td>Portabilidad</td>
+          <td>Manual técnico con requisitos previos y procedimiento reproducible desde cero.</td>
+        </tr>
+        <tr>
+          <td>RNF-07</td>
+          <td>Accesibilidad</td>
+          <td>Contraste suficiente, textos alternativos en iconos y navegación por teclado.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>3. Reglas de cálculo</h1>
+    <p>
+      El porcentaje de cumplimiento se calcula sobre los ítems aplicables. C es el número de ítems
+      conformes, P el número de parciales, T el total de ítems y NA los no aplicables:
+    </p>
+    <pre>Cumplimiento (%) = ((C + 0,5·P) / (T − NA)) · 100</pre>
+    <p>
+      El resultado se redondea a un decimal. Si no hay ítems evaluados, el estado es «No iniciado»;
+      si T − NA es cero, el estado es «No aplicable». En los demás casos se aplican los umbrales de
+      la Tabla 3.
+    </p>
+    <table>
+      <caption>
+        Tabla 3. Umbrales de estado
+      </caption>
+      <thead>
+        <tr>
+          <th>Porcentaje</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0 % sin ítems evaluados</td>
+          <td>No iniciado</td>
+        </tr>
+        <tr>
+          <td>1 % a 39 %</td>
+          <td>En inicio</td>
+        </tr>
+        <tr>
+          <td>40 % a 79 %</td>
+          <td>En progreso</td>
+        </tr>
+        <tr>
+          <td>80 % a 99 %</td>
+          <td>Casi conforme</td>
+        </tr>
+        <tr>
+          <td>100 %</td>
+          <td>Conforme</td>
+        </tr>
+        <tr>
+          <td>Sin ítems aplicables</td>
+          <td>No aplicable</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      La evaluación de ejemplo de MicroTec contiene 28 ítems: 20 C, 5 P, 2 NC y 1 NA. Con T − NA =
+      27, el resultado es ((20 + 2,5) / 27) · 100 = 83,3 %, estado «Casi conforme».
+    </p>
+
+    <h1>4. Supuestos y restricciones</h1>
+    <ul>
+      <li>
+        Los valores de respuesta se limitan a C, P, NC y NA; cualquier otro valor se rechaza en la
+        validación.
+      </li>
+      <li>
+        Los documentos normativos no se almacenan en la aplicación; solo se guardan fichas
+        descriptivas y enlaces a la fuente oficial.
+      </li>
+      <li>
+        Las credenciales incluidas en la semilla son de prueba y se usan solo en el entorno local.
+      </li>
+      <li>
+        La modalidad de acceso y la edición de cada ficha se verifican contra la ficha oficial antes
+        de publicar el contenido semilla.
+      </li>
+    </ul>
+  </body>
+</html>

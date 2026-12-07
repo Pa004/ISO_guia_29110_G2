@@ -1,0 +1,501 @@
+import type {
+  AnswerValue,
+  ApplicationStatus,
+  Apartado,
+  Evaluacion,
+  Familia,
+  ItemVerificacion,
+  Norma,
+  Organizacion,
+  Respuesta,
+  Usuario,
+} from '@iso/shared'
+import type { SQLInputValue } from 'node:sqlite'
+import { all, get, getDb, run } from './client.js'
+
+interface NormaRow {
+  id: number
+  familia_id: number
+  codigo: string
+  titulo: string
+  titulo_resumido: string
+  edicion: string
+  anio: number
+  tipo: string
+  grupo: string
+  audiencia: string
+  proposito: string
+  introduccion: string
+  fuentes: string
+  contenido_principal: string
+  perfiles_relacionados: string
+  normas_vinculadas: string
+  enlace_oficial: string
+  acceso: string
+  orden: number
+}
+
+interface ApartadoRow {
+  id: number
+  norma_id: number
+  codigo: string
+  nombre: string
+  orden: number
+}
+
+interface ItemRow {
+  id: number
+  apartado_id: number
+  codigo: string
+  enunciado: string
+  producto_esperado: string
+  rol_responsable: string
+  orden: number
+}
+
+interface EvaluacionRow {
+  id: number
+  organizacion_id: number
+  norma_id: number
+  fecha: string
+  evaluador: string
+  porcentaje: number
+  estado: ApplicationStatus
+  observaciones: string
+}
+
+interface RespuestaRow {
+  id: number
+  evaluacion_id: number
+  item_id: number
+  valor: AnswerValue
+  observacion: string
+  responsable: string
+  fecha: string
+}
+
+const parseList = (value: string): string[] => JSON.parse(value) as string[]
+
+function toNorma(row: NormaRow, apartados: Apartado[]): Norma {
+  return {
+    id: row.id,
+    familiaId: row.familia_id,
+    codigo: row.codigo,
+    titulo: row.titulo,
+    tituloResumido: row.titulo_resumido,
+    edicion: row.edicion,
+    anio: row.anio,
+    tipo: row.tipo,
+    grupo: row.grupo,
+    audiencia: row.audiencia,
+    proposito: row.proposito,
+    introduccion: row.introduccion,
+    fuentes: parseList(row.fuentes),
+    contenidoPrincipal: parseList(row.contenido_principal),
+    perfilesRelacionados: parseList(row.perfiles_relacionados),
+    normasVinculadas: parseList(row.normas_vinculadas),
+    enlaceOficial: row.enlace_oficial,
+    acceso: row.acceso,
+    orden: row.orden,
+    apartados,
+  }
+}
+
+function loadApartados(normaId: number): Apartado[] {
+  const apartados = all<ApartadoRow>(
+    'SELECT * FROM apartado WHERE norma_id = ? ORDER BY orden, id',
+    [normaId],
+  )
+  return apartados.map((apartado) => {
+    const items = all<ItemRow>('SELECT * FROM item WHERE apartado_id = ? ORDER BY orden, id', [
+      apartado.id,
+    ])
+    const mapped: ItemVerificacion[] = items.map((item) => ({
+      id: item.id,
+      apartadoId: item.apartado_id,
+      codigo: item.codigo,
+      enunciado: item.enunciado,
+      productoEsperado: item.producto_esperado,
+      rolResponsable: item.rol_responsable,
+      orden: item.orden,
+    }))
+    return {
+      id: apartado.id,
+      normaId: apartado.norma_id,
+      codigo: apartado.codigo,
+      nombre: apartado.nombre,
+      orden: apartado.orden,
+      items: mapped,
+    }
+  })
+}
+
+export function listarFamilias(): Familia[] {
+  return all<Familia>('SELECT id, codigo, nombre, descripcion FROM familia ORDER BY id')
+}
+
+export function listarNormas(): Norma[] {
+  return all<NormaRow>('SELECT * FROM norma ORDER BY orden, id').map((row) =>
+    toNorma(row, loadApartados(row.id)),
+  )
+}
+
+export function obtenerNorma(id: number): Norma | undefined {
+  const row = get<NormaRow>('SELECT * FROM norma WHERE id = ?', [id])
+  return row ? toNorma(row, loadApartados(row.id)) : undefined
+}
+
+export function obtenerNormaPorCodigo(codigo: string): Norma | undefined {
+  const row = get<NormaRow>('SELECT * FROM norma WHERE codigo = ?', [codigo])
+  return row ? toNorma(row, loadApartados(row.id)) : undefined
+}
+
+export function buscarNormas(termino: string): Norma[] {
+  const like = `%${termino.toLowerCase()}%`
+  return all<NormaRow>(
+    `SELECT * FROM norma WHERE lower(codigo) LIKE ? OR lower(titulo) LIKE ?
+       OR lower(introduccion) LIKE ? OR lower(audiencia) LIKE ? ORDER BY orden`,
+    [like, like, like, like],
+  ).map((row) => toNorma(row, loadApartados(row.id)))
+}
+
+export function guardarNorma(codigo: string, familiaId: number, values: SQLInputValue[]): number {
+  const existing = get<{ id: number }>('SELECT id FROM norma WHERE codigo = ?', [codigo])
+  if (existing) {
+    run(
+      `UPDATE norma SET familia_id=?, titulo=?, titulo_resumido=?, edicion=?, anio=?, tipo=?,
+        grupo=?, audiencia=?, proposito=?, introduccion=?, fuentes=?, contenido_principal=?,
+        perfiles_relacionados=?, normas_vinculadas=?, enlace_oficial=?, acceso=?, orden=? WHERE id=?`,
+      [...values, existing.id],
+    )
+    return existing.id
+  }
+  const result = getDb()
+    .prepare(
+      `INSERT INTO norma (familia_id, codigo, titulo, titulo_resumido, edicion, anio, tipo, grupo,
+        audiencia, proposito, introduccion, fuentes, contenido_principal, perfiles_relacionados,
+        normas_vinculadas, enlace_oficial, acceso, orden)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(familiaId, codigo, ...values)
+  return Number(result.lastInsertRowid)
+}
+
+export function eliminarNorma(id: number): boolean {
+  const result = getDb().prepare('DELETE FROM norma WHERE id = ?').run(id)
+  return result.changes > 0
+}
+
+export function guardarApartado(input: {
+  normaId: number
+  codigo: string
+  nombre: string
+  orden: number
+}): number {
+  const result = getDb()
+    .prepare(
+      `INSERT INTO apartado (norma_id, codigo, nombre, orden) VALUES (?, ?, ?, ?)
+       ON CONFLICT(norma_id, codigo) DO UPDATE SET nombre=excluded.nombre, orden=excluded.orden`,
+    )
+    .run(input.normaId, input.codigo, input.nombre, input.orden)
+  return Number(result.lastInsertRowid)
+}
+
+export function eliminarApartado(id: number): boolean {
+  return getDb().prepare('DELETE FROM apartado WHERE id = ?').run(id).changes > 0
+}
+
+export function guardarItem(input: {
+  apartadoId: number
+  codigo: string
+  enunciado: string
+  productoEsperado: string
+  rolResponsable: string
+  orden: number
+}): number {
+  const result = getDb()
+    .prepare(
+      `INSERT INTO item (apartado_id, codigo, enunciado, producto_esperado, rol_responsable, orden)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(apartado_id, codigo) DO UPDATE SET enunciado=excluded.enunciado,
+         producto_esperado=excluded.producto_esperado, rol_responsable=excluded.rol_responsable,
+         orden=excluded.orden`,
+    )
+    .run(
+      input.apartadoId,
+      input.codigo,
+      input.enunciado,
+      input.productoEsperado,
+      input.rolResponsable,
+      input.orden,
+    )
+  return Number(result.lastInsertRowid)
+}
+
+export function eliminarItem(id: number): boolean {
+  return getDb().prepare('DELETE FROM item WHERE id = ?').run(id).changes > 0
+}
+
+export function listarOrganizaciones(): Organizacion[] {
+  return all<Organizacion>(
+    'SELECT id, nombre, numero_personas AS numeroPersonas, perfil_objetivo AS perfilObjetivo FROM organizacion ORDER BY id',
+  )
+}
+
+export function crearOrganizacion(input: {
+  nombre: string
+  numeroPersonas: number
+  perfilObjetivo: string
+}): Organizacion {
+  const result = getDb()
+    .prepare('INSERT INTO organizacion (nombre, numero_personas, perfil_objetivo) VALUES (?, ?, ?)')
+    .run(input.nombre, input.numeroPersonas, input.perfilObjetivo)
+  return {
+    id: Number(result.lastInsertRowid),
+    ...input,
+  }
+}
+
+export function crearEvaluacion(input: {
+  organizacionId: number
+  normaId: number
+  fecha: string
+  evaluador: string
+  observaciones: string
+}): number {
+  const result = getDb()
+    .prepare(
+      `INSERT INTO evaluacion (organizacion_id, norma_id, fecha, evaluador, observaciones)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+    .run(input.organizacionId, input.normaId, input.fecha, input.evaluador, input.observaciones)
+  return Number(result.lastInsertRowid)
+}
+
+function toEvaluacion(row: EvaluacionRow): Evaluacion {
+  return {
+    id: row.id,
+    organizacionId: row.organizacion_id,
+    normaId: row.norma_id,
+    fecha: row.fecha,
+    evaluador: row.evaluador,
+    porcentaje: row.porcentaje,
+    estado: row.estado,
+    observaciones: row.observaciones,
+  }
+}
+
+export function obtenerEvaluacion(id: number): Evaluacion | undefined {
+  const row = get<EvaluacionRow>('SELECT * FROM evaluacion WHERE id = ?', [id])
+  return row ? toEvaluacion(row) : undefined
+}
+
+export function listarEvaluaciones(
+  filtros: { organizacionId?: number; normaId?: number } = {},
+): Evaluacion[] {
+  const clauses: string[] = []
+  const params: number[] = []
+  if (filtros.organizacionId) {
+    clauses.push('organizacion_id = ?')
+    params.push(filtros.organizacionId)
+  }
+  if (filtros.normaId) {
+    clauses.push('norma_id = ?')
+    params.push(filtros.normaId)
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : ''
+  return all<EvaluacionRow>(
+    `SELECT * FROM evaluacion ${where} ORDER BY fecha DESC, id DESC`,
+    params,
+  ).map(toEvaluacion)
+}
+
+export function obtenerRespuestas(evaluacionId: number): Respuesta[] {
+  return all<RespuestaRow>('SELECT * FROM respuesta WHERE evaluacion_id = ?', [evaluacionId]).map(
+    (row) => ({
+      id: row.id,
+      evaluacionId: row.evaluacion_id,
+      itemId: row.item_id,
+      valor: row.valor,
+      observacion: row.observacion,
+      responsable: row.responsable,
+      fecha: row.fecha,
+    }),
+  )
+}
+
+export function guardarRespuestas(
+  evaluacionId: number,
+  respuestas: Array<{
+    itemId: number
+    valor: AnswerValue
+    observacion: string
+    responsable: string
+    fecha: string
+    evidencias: Array<{ tipo: 'archivo' | 'enlace'; ruta: string; descripcion: string }>
+  }>,
+): void {
+  const db = getDb()
+  db.exec('BEGIN')
+  try {
+    for (const respuesta of respuestas) {
+      const existing = get<{ id: number }>(
+        'SELECT id FROM respuesta WHERE evaluacion_id = ? AND item_id = ?',
+        [evaluacionId, respuesta.itemId],
+      )
+      let respuestaId: number
+      if (existing) {
+        respuestaId = existing.id
+        run(`UPDATE respuesta SET valor=?, observacion=?, responsable=?, fecha=? WHERE id=?`, [
+          respuesta.valor,
+          respuesta.observacion,
+          respuesta.responsable,
+          respuesta.fecha,
+          respuestaId,
+        ])
+        run('DELETE FROM evidencia WHERE respuesta_id = ?', [respuestaId])
+      } else {
+        const result = db
+          .prepare(
+            `INSERT INTO respuesta (evaluacion_id, item_id, valor, observacion, responsable, fecha)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+          )
+          .run(
+            evaluacionId,
+            respuesta.itemId,
+            respuesta.valor,
+            respuesta.observacion,
+            respuesta.responsable,
+            respuesta.fecha,
+          )
+        respuestaId = Number(result.lastInsertRowid)
+      }
+      for (const evidencia of respuesta.evidencias) {
+        run('INSERT INTO evidencia (respuesta_id, tipo, ruta, descripcion) VALUES (?, ?, ?, ?)', [
+          respuestaId,
+          evidencia.tipo,
+          evidencia.ruta,
+          evidencia.descripcion,
+        ])
+      }
+    }
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
+}
+
+export function obtenerEvidencias(respuestaIds: number[]): Array<{
+  id: number
+  respuestaId: number
+  tipo: 'archivo' | 'enlace'
+  ruta: string
+  descripcion: string
+}> {
+  if (respuestaIds.length === 0) return []
+  const placeholders = respuestaIds.map(() => '?').join(',')
+  return all<{
+    id: number
+    respuesta_id: number
+    tipo: 'archivo' | 'enlace'
+    ruta: string
+    descripcion: string
+  }>(
+    `SELECT * FROM evidencia WHERE respuesta_id IN (${placeholders}) ORDER BY id`,
+    respuestaIds,
+  ).map((row) => ({
+    id: row.id,
+    respuestaId: row.respuesta_id,
+    tipo: row.tipo,
+    ruta: row.ruta,
+    descripcion: row.descripcion,
+  }))
+}
+
+export function actualizarResultado(
+  id: number,
+  porcentaje: number,
+  estado: ApplicationStatus,
+): void {
+  run('UPDATE evaluacion SET porcentaje=?, estado=? WHERE id=?', [porcentaje, estado, id])
+}
+
+export function registrarHistorial(
+  evaluacionId: number,
+  fecha: string,
+  porcentaje: number,
+  estado: ApplicationStatus,
+  snapshot: string,
+): void {
+  run(
+    'INSERT INTO historial (evaluacion_id, fecha, porcentaje, estado, snapshot) VALUES (?, ?, ?, ?, ?)',
+    [evaluacionId, fecha, porcentaje, estado, snapshot],
+  )
+}
+
+export function obtenerHistorial(evaluacionId: number): Array<{
+  id: number
+  fecha: string
+  porcentaje: number
+  estado: ApplicationStatus
+}> {
+  return all<{
+    id: number
+    fecha: string
+    porcentaje: number
+    estado: ApplicationStatus
+  }>('SELECT id, fecha, porcentaje, estado FROM historial WHERE evaluacion_id = ? ORDER BY id', [
+    evaluacionId,
+  ])
+}
+
+export function listarUsuarios(): Usuario[] {
+  return all<Usuario>('SELECT id, nombre, correo, rol FROM usuario ORDER BY id')
+}
+
+export function crearUsuario(input: {
+  nombre: string
+  correo: string
+  rol: string
+  passwordHash: string
+  salt: string
+}): Usuario {
+  const result = getDb()
+    .prepare(
+      'INSERT INTO usuario (nombre, correo, rol, password_hash, salt) VALUES (?, ?, ?, ?, ?)',
+    )
+    .run(input.nombre, input.correo, input.rol, input.passwordHash, input.salt)
+  return {
+    id: Number(result.lastInsertRowid),
+    nombre: input.nombre,
+    correo: input.correo,
+    rol: input.rol,
+  }
+}
+
+export function eliminarUsuario(id: number): boolean {
+  return getDb().prepare('DELETE FROM usuario WHERE id = ?').run(id).changes > 0
+}
+
+export function obtenerUsuarioPorCorreo(
+  correo: string,
+): (Usuario & { passwordHash: string; salt: string }) | undefined {
+  const row = get<{
+    id: number
+    nombre: string
+    correo: string
+    rol: string
+    password_hash: string
+    salt: string
+  }>('SELECT * FROM usuario WHERE correo = ?', [correo])
+  if (!row) return undefined
+  return {
+    id: row.id,
+    nombre: row.nombre,
+    correo: row.correo,
+    rol: row.rol,
+    passwordHash: row.password_hash,
+    salt: row.salt,
+  }
+}

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 04 — Reportes de avance</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Reportes de avance';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 04 — Reportes de avance</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+    <p class="center no-indent">Elaborados por Alisson Ayo (GP) · Sangolquí, noviembre de 2026</p>
+
+    <div class="page-break"></div>
+
+    <h1>Reporte de avance 1 — Semana 1</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Periodo</th>
+          <td>3 al 9 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Actividades planificadas</th>
+          <td>
+            Levantamiento de requisitos, revisión de los 14 documentos y definición de arquitectura
+            y modelo de datos.
+          </td>
+        </tr>
+        <tr>
+          <th>Estado general</th>
+          <td>En progreso, según lo planificado.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Trabajo realizado</h2>
+    <ul>
+      <li>Se revisaron el enunciado y los trece entregables; se registraron en la evidencia 01.</li>
+      <li>
+        Se redactó el plan con cronograma de tres semanas, roles, estimaciones y riesgos (evidencia
+        02).
+      </li>
+      <li>
+        Steven Egas elaboró la lista de 15 requisitos funcionales y 7 no funcionales con criterios
+        de aceptación (evidencia 06).
+      </li>
+      <li>
+        Pablo Domínguez revisó los catorce documentos y detectó que las fichas oficiales de 5-1-1 y
+        5-1-2 corresponden a edición 2025.
+      </li>
+      <li>
+        Xavier Altamirano definió las tres capas, el mono-repo con npm workspaces y las diez
+        entidades del modelo.
+      </li>
+    </ul>
+    <h2>Dificultades</h2>
+    <p>
+      Las referencias de materiales anteriores citaban ediciones distintas para las guías de los
+      perfiles Entrada y Básico. Se decidió contrastar cada ficha con la fuente oficial y tratar la
+      corrección como un cambio registrado.
+    </p>
+    <h2>Trabajo para la semana 2</h2>
+    <p>
+      Construcción del esquema SQL y del contenido semilla, implementación de M1 a M4 y adopción de
+      la dirección estética de la interfaz.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>Reporte de avance 2 — Semana 2</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Periodo</th>
+          <td>10 al 16 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Actividades planificadas</th>
+          <td>Mono-repo, esquema SQL, siembra, módulos M1 a M4 y diseño de pantallas.</td>
+        </tr>
+        <tr>
+          <th>Estado general</th>
+          <td>En progreso; los módulos M1 a M4 quedan listos para integración.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Trabajo realizado</h2>
+    <ul>
+      <li>
+        Se creó el mono-repo con los workspaces <code>apps/*</code> y <code>packages/*</code> y los
+        paquetes <code>@iso/web</code>, <code>@iso/api</code> y <code>@iso/shared</code>.
+      </li>
+      <li>
+        Se implementó el esquema de diez tablas con claves foráneas, índices y restricciones de
+        unicidad.
+      </li>
+      <li>
+        Se cargó <code>content/familias/iso-iec-29110.json</code> con los catorce documentos y se
+        habilitó <code>npm run seed</code>.
+      </li>
+      <li>
+        Se implementaron la biblioteca con filtros, el mapa, la ficha con el botón de acceso y la
+        lista de verificación con respuestas y evidencias.
+      </li>
+      <li>
+        Se registraron las solicitudes SC-01, SC-02 y SC-03 con sus decisiones (evidencia 05).
+      </li>
+      <li>
+        Xavier Altamirano documentó la arquitectura, el modelo de datos y las pantallas en la
+        evidencia 07.
+      </li>
+    </ul>
+    <h2>Dificultades</h2>
+    <p>
+      El módulo <code>node:sqlite</code> se encuentra en etapa release candidate. Se aisló su uso en
+      <code>db/client.ts</code> y <code>db/repository.ts</code> para reducir el impacto de cambios
+      futuros de API.
+    </p>
+    <h2>Trabajo para la semana 3</h2>
+    <p>
+      Implementación de M5 a M7, pruebas de la fórmula y de las rutas, verificación en navegador y
+      redacción de manuales e informe.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>Reporte de avance 3 — Semana 3</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Periodo</th>
+          <td>17 al 23 de noviembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Actividades planificadas</th>
+          <td>Tablero, reportes, administración, pruebas y documentación final.</td>
+        </tr>
+        <tr>
+          <th>Estado general</th>
+          <td>Ejecución completada; cierre técnico registrado el 30 de noviembre.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>Trabajo realizado</h2>
+    <ul>
+      <li>
+        Se implementó el tablero con porcentaje, estado, distribución de respuestas y brechas,
+        usando la fórmula compartida en <code>packages/shared/src/calc.ts</code>.
+      </li>
+      <li>Se implementaron los reportes PDF con jsPDF y jspdf-autotable y XLSX con ExcelJS.</li>
+      <li>
+        Se completaron la autenticación con sesión, contraseñas cifradas con sal y el control de
+        acceso por roles.
+      </li>
+      <li>
+        Se escribieron los casos unitarios de la fórmula y de los estados, y las pruebas de API con
+        <code>app.inject</code>.
+      </li>
+      <li>
+        Se redactaron el informe técnico, los dos manuales, la matriz de trazabilidad y el informe
+        de pruebas.
+      </li>
+    </ul>
+    <h2>Dificultades</h2>
+    <p>
+      La automatización de pruebas de interfaz quedó como actividad posterior: la verificación
+      disponible es manual. No se reporta porcentaje de cobertura de código porque no se midió.
+    </p>
+    <h2>Cierre y siguientes pasos</h2>
+    <p>
+      El 30 de noviembre se levantó el acta 3 de cierre técnico. Quedó programada la verificación
+      final de accesos en las fichas oficiales para el 6 de diciembre de 2026, fecha en la que se
+      levantará el acta de aceptación con los trece entregables.
+    </p>
+
+    <p class="center no-indent small">
+      Los tres reportes fueron revisados por el equipo y archivados como evidencia de seguimiento.
+    </p>
+  </body>
+</html>

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 02 — Plan del proyecto</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Plan del proyecto';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 02 — Plan del proyecto</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+    <p class="center no-indent">Sangolquí, noviembre de 2026</p>
+
+    <h1>1. Plan de trabajo por semanas</h1>
+    <p>
+      El proyecto se organiza en tres semanas de ejecución. Cada semana cierra con un reporte de
+      avance; el 30 de noviembre se registra el acta de aceptación.
+    </p>
+    <table>
+      <caption>
+        Tabla 1. Cronograma de tres semanas
+      </caption>
+      <thead>
+        <tr>
+          <th>Semana</th>
+          <th>Fechas</th>
+          <th>Actividades</th>
+          <th>Entregable de la semana</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>3 al 9 de noviembre</td>
+          <td>
+            Levantamiento de requisitos RF-01 a RF-15 y RNF-01 a RNF-07; revisión de los 14
+            documentos de la Tabla 6; verificación preliminar de accesos; definición de la
+            arquitectura y del modelo de datos.
+          </td>
+          <td>Enunciado, plan, especificación de requisitos y acta de planificación.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>10 al 16 de noviembre</td>
+          <td>
+            Construcción del mono-repo, esquema SQL y semilla; implementación de M1 a M4; diseño
+            editorial de la interfaz; registro de la solicitud de cambio de ediciones.
+          </td>
+          <td>Diseño de software, acta de diseño y reporte de avance 2.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>17 al 23 de noviembre</td>
+          <td>
+            Implementación de M5 a M7; pruebas unitarias de la fórmula y de estados; pruebas de API
+            con <code>app.inject</code>; verificación en navegador; redacción de manuales e informe.
+          </td>
+          <td>Informe de pruebas, matriz de trazabilidad, manuales e informe técnico.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      El 30 de noviembre se realizó la reunión de cierre técnico. El acta de aceptación se levanta
+      el 6 de diciembre de 2026, después de la verificación final de accesos, con los trece
+      entregables.
+    </p>
+
+    <h1>2. Roles y responsabilidades</h1>
+    <table>
+      <caption>
+        Tabla 2. Distribución de responsabilidades
+      </caption>
+      <thead>
+        <tr>
+          <th>Rol</th>
+          <th>Integrante</th>
+          <th>Responsabilidades en el plan</th>
+          <th>Productos a cargo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GP</td>
+          <td>Alisson Ayo</td>
+          <td>
+            Seguimiento del cronograma, convocatoria a reuniones, enlace con MicroTec y cierre.
+          </td>
+          <td>Plan, actas, reportes y acta de aceptación.</td>
+        </tr>
+        <tr>
+          <td>LT</td>
+          <td>Xavier Altamirano</td>
+          <td>Arquitectura por capas, diseño de pantallas y decisión de estilo editorial.</td>
+          <td>Diseño de software y solicitudes de cambio de diseño.</td>
+        </tr>
+        <tr>
+          <td>AN</td>
+          <td>Steven Egas</td>
+          <td>
+            Análisis de requisitos, servicios de evaluación, registro de respuestas y rutas de la
+            API.
+          </td>
+          <td>Especificación de requisitos e implementación de M4 y M5.</td>
+        </tr>
+        <tr>
+          <td>PR</td>
+          <td>Pablo Domínguez</td>
+          <td>Siembra de contenido, reportes, pruebas y documentación escrita.</td>
+          <td>Manuales, informe técnico, informe de pruebas y matriz de trazabilidad.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>3. Estimaciones</h1>
+    <p>
+      Las cifras de esta sección son estimaciones de planificación, no resultados medidos. Se
+      expresan en horas de dedicación por semana y por rol.
+    </p>
+    <table>
+      <caption>
+        Tabla 3. Estimación de dedicación en horas
+      </caption>
+      <thead>
+        <tr>
+          <th>Rol</th>
+          <th>Semana 1</th>
+          <th>Semana 2</th>
+          <th>Semana 3</th>
+          <th>Total estimado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GP</td>
+          <td>4</td>
+          <td>3</td>
+          <td>4</td>
+          <td>11</td>
+        </tr>
+        <tr>
+          <td>LT</td>
+          <td>5</td>
+          <td>7</td>
+          <td>4</td>
+          <td>16</td>
+        </tr>
+        <tr>
+          <td>AN</td>
+          <td>5</td>
+          <td>8</td>
+          <td>5</td>
+          <td>18</td>
+        </tr>
+        <tr>
+          <td>PR</td>
+          <td>4</td>
+          <td>6</td>
+          <td>8</td>
+          <td>18</td>
+        </tr>
+        <tr>
+          <th>Total</th>
+          <th>18</th>
+          <th>24</th>
+          <th>21</th>
+          <th>63</th>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>4. Riesgos y estrategia de control</h1>
+    <table>
+      <caption>
+        Tabla 4. Riesgos identificados y mitigación
+      </caption>
+      <thead>
+        <tr>
+          <th>Riesgo</th>
+          <th>Impacto</th>
+          <th>Mitigación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ediciones normativas desactualizadas en el contenido semilla.</td>
+          <td>Fichas con datos incorrectos.</td>
+          <td>
+            Verificar cada ficha oficial y registrar cambios mediante solicitudes SC-01 y SC-02.
+          </td>
+        </tr>
+        <tr>
+          <td>Cambios de API en <code>node:sqlite</code> por su estado release candidate.</td>
+          <td>Fallo en el arranque de la API.</td>
+          <td>
+            Aislar el acceso en <code>db/client.ts</code> y <code>db/repository.ts</code> y fijar
+            Node 24.
+          </td>
+        </tr>
+        <tr>
+          <td>Duplicación de tipos entre frontend y backend.</td>
+          <td>Resultados distintos en interfaz y servidor.</td>
+          <td>Centralizar tipos, esquemas y cálculo en <code>packages/shared</code>.</td>
+        </tr>
+        <tr>
+          <td>Confusión sobre la disponibilidad de los documentos.</td>
+          <td>Expectativa de recibir copias de documentos de pago.</td>
+          <td>Mostrar tres modalidades de acceso y enlazar solo la ficha oficial.</td>
+        </tr>
+        <tr>
+          <td>Solapamiento de tareas de documentación e implementación en la semana 3.</td>
+          <td>Retraso en los entregables.</td>
+          <td>Asignar la documentación a PR y las pruebas de API a AN desde la semana 2.</td>
+        </tr>
+        <tr>
+          <td>Pérdida de cambios por edición simultánea.</td>
+          <td>Retrabajo y conflictos en archivos.</td>
+          <td>Ramas cortas por módulo, commits por cambio lógico y revisión antes de integrar.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h1>5. Estrategia de control de versiones</h1>
+    <ol>
+      <li>Repositorio único con npm workspaces: <code>apps/*</code> y <code>packages/*</code>.</li>
+      <li>
+        Rama principal estable y ramas de trabajo breves por módulo, con nombres descriptivos del
+        cambio.
+      </li>
+      <li>
+        Commits convencionales con tipo (<code>feat</code>, <code>fix</code>, <code>docs</code>,
+        <code>test</code>, <code>refactor</code>, <code>chore</code>) y descripción en imperativo.
+      </li>
+      <li>
+        Un commit por cambio lógico; no se mezclan documentación e implementación en el mismo
+        commit.
+      </li>
+      <li>
+        Revisión del diff antes de integrar y comprobación de <code>npm test</code> y
+        <code>npm run lint</code>.
+      </li>
+      <li>
+        El archivo <code>.env</code> se mantiene fuera del repositorio; solo se versiona
+        <code>.env.example</code> con nombres de variable.
+      </li>
+      <li>No se realizan push a ramas compartidas sin confirmación previa del equipo.</li>
+    </ol>
+
+    <h1>6. Seguimiento</h1>
+    <p>
+      El rol GP registra el avance semanal en los reportes de la evidencia 04 y los acuerdos en las
+      actas de la evidencia 03. Las desviaciones del plan se gestionan con solicitudes de cambio
+      (evidencia 05), que conservan estado y decisión.
+    </p>
+  </body>
+</html>

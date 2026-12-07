@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 01 — Enunciado del trabajo</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Enunciado del trabajo';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 01 — Enunciado del trabajo</h1>
+    <p class="center no-indent">
+      Universidad de las Fuerzas Armadas ESPE · Departamento de Ciencias de la Computación · Carrera
+      de Ingeniería de Software
+    </p>
+    <p class="center no-indent">
+      Asignatura: Aseguramiento de la Calidad del Software · NRC 36844/5 · Docente: Ing. Diego
+      Gamboa, Mgtr.
+    </p>
+    <p class="center no-indent">Sangolquí, noviembre de 2026</p>
+
+    <h1>1. Título del trabajo</h1>
+    <p>
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110.
+    </p>
+
+    <h1>2. Contexto</h1>
+    <p>
+      La familia ISO/IEC 29110 reúne normas, informes técnicos y guías para la ingeniería de
+      software y de sistemas en muy pequeñas entidades. La guía académica de la asignatura organiza
+      catorce documentos en una tabla de referencia y propone siete módulos de aplicación. Los
+      estudiantes deben construir un sistema que haga consultable esa referencia y que permita
+      registrar el grado de aplicación en una organización de ejemplo.
+    </p>
+
+    <h1>3. Objetivo</h1>
+    <p>
+      Construir una aplicación web que integre la biblioteca normativa, las fichas de cada
+      documento, el acceso a las fuentes oficiales, las listas de verificación, el cálculo del
+      estado de aplicación, los reportes y la administración de usuarios y contenido.
+    </p>
+
+    <h1>4. Equipo y roles</h1>
+    <table>
+      <caption>
+        Tabla 1. Integrantes del equipo
+      </caption>
+      <thead>
+        <tr>
+          <th>Integrante</th>
+          <th>Código de rol</th>
+          <th>Responsabilidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Alisson Ayo</td>
+          <td>GP</td>
+          <td>
+            Gestora del proyecto: planificación, seguimiento y representación ante el cliente.
+          </td>
+        </tr>
+        <tr>
+          <td>Xavier Altamirano</td>
+          <td>LT</td>
+          <td>
+            Líder técnico y diseñador: arquitectura, diseño de interfaz y decisiones de estilo.
+          </td>
+        </tr>
+        <tr>
+          <td>Steven Egas</td>
+          <td>AN</td>
+          <td>Analista y programador: requisitos, servicios y registro de respuestas.</td>
+        </tr>
+        <tr>
+          <td>Pablo Domínguez</td>
+          <td>PR</td>
+          <td>Programador y documentación: implementación, pruebas y entregables escritos.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>5. Alcance</h1>
+    <p>
+      El trabajo comprende los catorce documentos de la Tabla 6 de la guía, 15 requisitos
+      funcionales, 7 requisitos no funcionales, un modelo de 10 entidades y los módulos M1 a M7. La
+      aplicación usa React 19, TypeScript, Vite y Tailwind CSS v4 en la interfaz; Fastify,
+      TypeScript y <code>node:sqlite</code> en el servidor; jsPDF, jspdf-autotable y ExcelJS para
+      reportes; y Vitest, ESLint y Prettier para calidad. El contenido normativo se edita en
+      <code>content/familias/iso-iec-29110.json</code> y se aplica con <code>npm run seed</code>.
+    </p>
+    <p>
+      Quedan fuera del alcance la distribución de copias de los documentos normativos, la
+      certificación de conformidad y el despliegue a un servidor público. El botón de acceso enlaza
+      con la ficha oficial de ISO.
+    </p>
+
+    <h1>6. Entregables solicitados</h1>
+    <table>
+      <caption>
+        Tabla 2. Entregables de la guía
+      </caption>
+      <thead>
+        <tr>
+          <th>Grupo</th>
+          <th>Archivo</th>
+          <th>Contenido</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Documentación principal</td>
+          <td>docs/informe_tecnico.html</td>
+          <td>Informe técnico del proyecto.</td>
+        </tr>
+        <tr>
+          <td>Documentación principal</td>
+          <td>docs/manual_usuario.html</td>
+          <td>Manual de usuario.</td>
+        </tr>
+        <tr>
+          <td>Documentación principal</td>
+          <td>docs/manual_tecnico.html</td>
+          <td>Manual técnico.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 01</td>
+          <td>evidencias/01_enunciado_del_trabajo.html</td>
+          <td>Enunciado del trabajo.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 02</td>
+          <td>evidencias/02_plan_del_proyecto.html</td>
+          <td>Plan del proyecto.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 03</td>
+          <td>evidencias/03_actas_de_reunion.html</td>
+          <td>Actas de reunión.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 04</td>
+          <td>evidencias/04_reportes_de_avance.html</td>
+          <td>Reportes de avance.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 05</td>
+          <td>evidencias/05_solicitudes_de_cambio.html</td>
+          <td>Solicitudes de cambio.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 06</td>
+          <td>evidencias/06_especificacion_de_requisitos.html</td>
+          <td>Especificación de requisitos.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 07</td>
+          <td>evidencias/07_diseno_de_software.html</td>
+          <td>Diseño de software.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 08</td>
+          <td>evidencias/08_matriz_de_trazabilidad.html</td>
+          <td>Matriz de trazabilidad.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 09</td>
+          <td>evidencias/09_informe_de_pruebas.html</td>
+          <td>Informe de pruebas.</td>
+        </tr>
+        <tr>
+          <td>Evidencia 10</td>
+          <td>evidencias/10_acta_de_aceptacion.html</td>
+          <td>Acta de aceptación.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>7. Restricciones</h1>
+    <ol>
+      <li>
+        El proyecto se desarrolla en tres semanas, del 3 al 23 de noviembre de 2026, con cierre
+        técnico el 30 de noviembre y aceptación el 6 de diciembre, tras la verificación final de
+        accesos.
+      </li>
+      <li>
+        El entorno de desarrollo es Windows 11 con Node 24.22.1; no se dispone de GPU y no se
+        requiere.
+      </li>
+      <li>No se instalan dependencias que exijan compilación nativa.</li>
+      <li>
+        Las credenciales de prueba se limitan a los tres usuarios sembrados y no se usan en un
+        despliegue público.
+      </li>
+      <li>Los documentos se entregan en HTML con estilo APA 7, listos para impresión a PDF.</li>
+    </ol>
+
+    <h1>8. Criterios de evaluación</h1>
+    <p>
+      Se evalúan la cobertura de los módulos M1 a M7, la consistencia entre requisitos, diseño y
+      pruebas, la corrección del cálculo y los estados, la trazabilidad de los entregables y la
+      claridad de la documentación. La verificación de los accesos a los documentos se realiza
+      contra la ficha oficial y se registra con fecha.
+    </p>
+  </body>
+</html>

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 08 — Matriz de trazabilidad</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Matriz de trazabilidad';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 9pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 5px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 08 — Matriz de trazabilidad</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+    <p>
+      La matriz relaciona cada requisito con el módulo que lo implementa, el archivo o componente
+      responsable y el caso de prueba que lo verifica. Los casos CP-01 a CP-30 se describen en la
+      evidencia 09. Las vistas de <code>apps/web</code> se identifican por su nombre funcional.
+    </p>
+
+    <h1>1. Trazabilidad de requisitos funcionales</h1>
+    <table>
+      <caption>
+        Tabla 1. RF → módulo → archivo/componente → prueba
+      </caption>
+      <thead>
+        <tr>
+          <th>RF</th>
+          <th>Módulo</th>
+          <th>Archivo / componente</th>
+          <th>Prueba</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RF-01</td>
+          <td>M1 Biblioteca</td>
+          <td>
+            <code>apps/api/src/routes/catalogo.ts</code>; vista Biblioteca (<code>apps/web</code>)
+          </td>
+          <td>CP-01</td>
+        </tr>
+        <tr>
+          <td>RF-02</td>
+          <td>M2 Ficha</td>
+          <td>
+            <code>content/familias/iso-iec-29110.json</code>; <code>catalogo.ts</code>; vista Ficha
+          </td>
+          <td>CP-02</td>
+        </tr>
+        <tr>
+          <td>RF-03</td>
+          <td>M3 Acceso</td>
+          <td>Campos <code>enlaceOficial</code> y <code>acceso</code>; vista Ficha</td>
+          <td>CP-03</td>
+        </tr>
+        <tr>
+          <td>RF-04</td>
+          <td>M1 Mapa</td>
+          <td>Vista Mapa (<code>apps/web</code>); <code>catalogo.ts</code></td>
+          <td>CP-04</td>
+        </tr>
+        <tr>
+          <td>RF-05</td>
+          <td>M4 Lista de verificación</td>
+          <td><code>apps/api/src/routes/evaluaciones.ts</code>; vista Lista</td>
+          <td>CP-05</td>
+        </tr>
+        <tr>
+          <td>RF-06</td>
+          <td>M4 Organizaciones</td>
+          <td><code>apps/api/src/db/repository.ts</code>; vista Organizaciones</td>
+          <td>CP-06</td>
+        </tr>
+        <tr>
+          <td>RF-07</td>
+          <td>M4 Evaluaciones</td>
+          <td><code>apps/api/src/services/evaluacion.ts</code>; vista Evaluación</td>
+          <td>CP-07</td>
+        </tr>
+        <tr>
+          <td>RF-08</td>
+          <td>M4 Respuestas</td>
+          <td><code>services/evaluacion.ts</code>; <code>packages/shared/src/schemas.ts</code></td>
+          <td>CP-08</td>
+        </tr>
+        <tr>
+          <td>RF-09</td>
+          <td>M4 Evidencias</td>
+          <td><code>apps/api/src/db/schema.sql</code> (tabla evidencia); vista Lista</td>
+          <td>CP-09</td>
+        </tr>
+        <tr>
+          <td>RF-10</td>
+          <td>M5 Tablero</td>
+          <td><code>packages/shared/src/calc.ts</code> (<code>calcularResumen</code>)</td>
+          <td>CP-10 a CP-14</td>
+        </tr>
+        <tr>
+          <td>RF-11</td>
+          <td>M5 Estados</td>
+          <td><code>packages/shared/src/calc.ts</code> (<code>resolveStatus</code>)</td>
+          <td>CP-15 a CP-20</td>
+        </tr>
+        <tr>
+          <td>RF-12</td>
+          <td>M5 Tablero</td>
+          <td>Vista Tablero (<code>apps/web</code>); <code>calc.ts</code></td>
+          <td>CP-21</td>
+        </tr>
+        <tr>
+          <td>RF-13</td>
+          <td>M5 Brechas</td>
+          <td><code>calc.ts</code> (<code>obtenerBrechas</code>); vista Tablero</td>
+          <td>CP-22</td>
+        </tr>
+        <tr>
+          <td>RF-14</td>
+          <td>M6 Reportes</td>
+          <td><code>apps/api/src/routes/reportes.ts</code>; <code>services/reportes.ts</code></td>
+          <td>CP-23, CP-24</td>
+        </tr>
+        <tr>
+          <td>RF-15</td>
+          <td>M7 Administración</td>
+          <td><code>routes/admin.ts</code>, <code>plugins/auth.ts</code>, <code>seed.ts</code></td>
+          <td>CP-25 a CP-27</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>2. Trazabilidad de requisitos no funcionales</h1>
+    <table>
+      <caption>
+        Tabla 2. RNF → módulo → archivo/componente → prueba
+      </caption>
+      <thead>
+        <tr>
+          <th>RNF</th>
+          <th>Módulo</th>
+          <th>Archivo / componente</th>
+          <th>Prueba</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RNF-01 Usabilidad</td>
+          <td>M1, M4</td>
+          <td>Navegación de <code>apps/web</code></td>
+          <td>CP-28</td>
+        </tr>
+        <tr>
+          <td>RNF-02 Persistencia</td>
+          <td>Datos</td>
+          <td><code>apps/api/src/db/client.ts</code>, <code>schema.sql</code></td>
+          <td>CP-07, CP-09</td>
+        </tr>
+        <tr>
+          <td>RNF-03 Seguridad</td>
+          <td>M7</td>
+          <td><code>services/auth.ts</code>, <code>plugins/auth.ts</code>, tabla usuario</td>
+          <td>CP-25, CP-26</td>
+        </tr>
+        <tr>
+          <td>RNF-04 Rendimiento</td>
+          <td>M1, M5</td>
+          <td><code>routes/catalogo.ts</code>, <code>calc.ts</code>, índices SQL</td>
+          <td>CP-29</td>
+        </tr>
+        <tr>
+          <td>RNF-05 Mantenibilidad</td>
+          <td>Proyecto</td>
+          <td><code>README.md</code>, <code>package.json</code>, <code>eslint.config.js</code></td>
+          <td>CP-27</td>
+        </tr>
+        <tr>
+          <td>RNF-06 Portabilidad</td>
+          <td>Documentación</td>
+          <td><code>docs/manual_tecnico.html</code></td>
+          <td>CP-27</td>
+        </tr>
+        <tr>
+          <td>RNF-07 Accesibilidad</td>
+          <td>Interfaz</td>
+          <td>Vistas de <code>apps/web</code> con iconos Lucide y etiquetas</td>
+          <td>CP-28</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>3. Cobertura de los módulos de la guía</h1>
+    <table>
+      <caption>
+        Tabla 3. Módulos M1 a M7 en la matriz
+      </caption>
+      <thead>
+        <tr>
+          <th>Módulo</th>
+          <th>RF asociados</th>
+          <th>RNF asociados</th>
+          <th>Casos de prueba</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>M1 Biblioteca y mapa</td>
+          <td>RF-01, RF-04</td>
+          <td>RNF-01, RNF-04, RNF-07</td>
+          <td>CP-01, CP-04, CP-28, CP-29</td>
+        </tr>
+        <tr>
+          <td>M2 Ficha</td>
+          <td>RF-02</td>
+          <td>RNF-01</td>
+          <td>CP-02, CP-03</td>
+        </tr>
+        <tr>
+          <td>M3 Acceso al documento</td>
+          <td>RF-03</td>
+          <td>—</td>
+          <td>CP-03</td>
+        </tr>
+        <tr>
+          <td>M4 Lista de verificación</td>
+          <td>RF-05 a RF-09</td>
+          <td>RNF-02</td>
+          <td>CP-05 a CP-09</td>
+        </tr>
+        <tr>
+          <td>M5 Tablero</td>
+          <td>RF-10 a RF-13</td>
+          <td>RNF-04</td>
+          <td>CP-10 a CP-22, CP-29</td>
+        </tr>
+        <tr>
+          <td>M6 Reportes</td>
+          <td>RF-14</td>
+          <td>—</td>
+          <td>CP-23, CP-24</td>
+        </tr>
+        <tr>
+          <td>M7 Administración</td>
+          <td>RF-15</td>
+          <td>RNF-03, RNF-05, RNF-06</td>
+          <td>CP-25 a CP-27</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      La matriz muestra que los quince requisitos funcionales y los siete no funcionales tienen
+      destino en al menos un módulo, un archivo o componente y un caso de prueba. No se declara
+      porcentaje de cobertura de código: la matriz mide trazabilidad, no cobertura.
+    </p>
+  </body>
+</html>

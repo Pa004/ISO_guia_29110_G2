@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 09 — Informe de pruebas</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Informe de pruebas';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 9pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 5px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 09 — Informe de pruebas</h1>
+    <p class="center no-indent">
+      ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación de
+      la familia ISO/IEC 29110
+    </p>
+
+    <h1>1. Enfoque y entorno</h1>
+    <p>
+      Las pruebas se organizaron en tres niveles. El nivel unitario usa Vitest sobre
+      <code>packages/shared/src/calc.ts</code> para la fórmula y la resolución de estados. El nivel
+      de API usa <code>app.inject</code> sobre la instancia de Fastify, sin abrir un puerto. El
+      nivel de verificación usa un navegador para revisar biblioteca, fichas, tablero, accesos y
+      controles de teclado.
+    </p>
+    <p>
+      Los comandos empleados son <code>npm test</code> para la ejecución unitaria y de API, y
+      <code>npm run lint</code> para ESLint y Prettier. La verificación en navegador de los accesos
+      a las fichas oficiales se realizó el 6 de diciembre de 2026.
+    </p>
+    <p>
+      Este informe no declara un porcentaje de cobertura de código: no se midió esa métrica. El
+      estado de cada caso se reporta como «Ejecutado» o «Por ejecutar».
+    </p>
+
+    <h1>2. Casos de la fórmula y de los estados</h1>
+    <table>
+      <caption>
+        Tabla 1. Casos unitarios de cálculo y estado
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Entrada</th>
+          <th>Resultado esperado</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>CP-10</td>
+          <td>Evaluación de ejemplo: 20 C, 5 P, 2 NC, 1 NA sobre 28 ítems.</td>
+          <td>Aplicable 27; 83,3 %; casi conforme.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-11</td>
+          <td>4 ítems, ninguno NA: 2 C, 1 P, 1 NC.</td>
+          <td>Denominador 4; 62,5 %.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-12</td>
+          <td>2 ítems: 1 C, 1 P, sin NA.</td>
+          <td>Denominador 2; (1 + 0,5)/2 · 100 = 75,0 %.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-13</td>
+          <td>5 ítems, todos C.</td>
+          <td>100,0 %; conforme.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-14</td>
+          <td>3 ítems sin ningún valor registrado.</td>
+          <td>0 %; no iniciado; porcentaje no indefinido.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-15</td>
+          <td>Porcentaje 0 % con ítems evaluados.</td>
+          <td>Estado no iniciado.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-16</td>
+          <td>Porcentaje 39,0 %.</td>
+          <td>Estado en inicio.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-17</td>
+          <td>Porcentaje 40,0 % y 79,0 %.</td>
+          <td>Estado en progreso en ambos casos.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-18</td>
+          <td>Porcentaje 80,0 % y 99,0 %.</td>
+          <td>Estado casi conforme en ambos casos.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-19</td>
+          <td>Todos los ítems marcados como NA.</td>
+          <td>Aplicable 0; estado no aplicable; sin división por cero.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-20</td>
+          <td>Ítems NA y ningún ítem evaluado.</td>
+          <td>Precedencia de no iniciado sobre no aplicable.</td>
+          <td>Ejecutado</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="small">
+      Nota: los casos CP-10 a CP-20 se ejecutan sobre la función <code>calcularResumen</code>, que
+      concentra conteo de valores, denominador, redondeo y resolución de estado.
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>3. Casos de API, interfaz y reportes</h1>
+    <table>
+      <caption>
+        Tabla 2. Casos de API e interfaz
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Caso</th>
+          <th>Resultado esperado</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>CP-01</td>
+          <td>GET de la biblioteca y filtros por grupo, tipo y acceso.</td>
+          <td>14 documentos; los filtros reducen la lista.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-02</td>
+          <td>Ficha de 29110-5-1-2.</td>
+          <td>Edición 2025 y campos descriptivos presentes.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-03</td>
+          <td>Botón de acceso en ficha gratuita y de pago.</td>
+          <td>Tres modalidades distinguibles; destino a ficha oficial.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-04</td>
+          <td>Mapa de la familia.</td>
+          <td>Cuatro grupos con enlaces a sus fichas.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-05</td>
+          <td>Lista de verificación de una norma.</td>
+          <td>Ítems con enunciado, producto esperado y rol.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-06</td>
+          <td>Creación de la organización MicroTec.</td>
+          <td>Persisten nombre, seis personas y perfil Básico.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-07</td>
+          <td>Creación de evaluación con <code>app.inject</code>.</td>
+          <td>Asociación con organización y norma; inicia en 0 % y no iniciado.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-08</td>
+          <td>Registro de C, P, NC y NA en un ítem.</td>
+          <td>Se persiste el valor; se rechaza un valor fuera de los cuatro permitidos.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-09</td>
+          <td>Adjunción de evidencia a una respuesta.</td>
+          <td>Se guardan tipo, ruta y descripción ligados a la respuesta.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-21</td>
+          <td>Tablero de la evaluación de ejemplo.</td>
+          <td>Muestra 83,3 %, estado casi conforme y distribución 20/5/2/1.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-22</td>
+          <td>Lista de brechas.</td>
+          <td>Solo 7 ítems: 5 P y 2 NC, con acción sugerida.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-23</td>
+          <td>Exportación PDF.</td>
+          <td>Archivo con cabecera y tabla de respuestas.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-24</td>
+          <td>Exportación XLSX.</td>
+          <td>Archivo editable con la misma información.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-28</td>
+          <td>Contraste, textos alternativos y navegación por teclado.</td>
+          <td>Controles alcanzables con teclado e iconos con etiqueta.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-29</td>
+          <td>Tiempo de carga de biblioteca y tablero.</td>
+          <td>Menos de dos segundos en entorno local con datos sembrados.</td>
+          <td>Por ejecutar</td>
+        </tr>
+        <tr>
+          <td>CP-30</td>
+          <td>Automatización end-to-end de los recorridos críticos.</td>
+          <td>Recorridos repetibles de inicio de sesión, filtros, respuestas y exportación.</td>
+          <td>Por ejecutar</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>4. Casos de acceso por rol y contenido</h1>
+    <table>
+      <caption>
+        Tabla 3. Casos de roles y semilla
+      </caption>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Caso</th>
+          <th>Resultado esperado</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>CP-25</td>
+          <td>Consultor intenta registrar una respuesta.</td>
+          <td>Operación denegada; solo puede consultar y exportar.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-26</td>
+          <td>Administrador gestiona usuarios y roles.</td>
+          <td>Operación permitida; evaluador y consultor no la tienen.</td>
+          <td>Ejecutado</td>
+        </tr>
+        <tr>
+          <td>CP-27</td>
+          <td>Edición del JSON semilla y ejecución de <code>npm run seed</code>.</td>
+          <td>Los cambios aparecen sin ejecutar <code>npm run build</code>.</td>
+          <td>Ejecutado</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>5. Verificación de accesos normativos</h1>
+    <p>
+      El 6 de diciembre de 2026 se comprobó en navegador la modalidad de acceso de los catorce
+      documentos en sus fichas oficiales. Siete son gratuitos —1-1, 1-2, 5-1-1, 5-1-2, 5-4, 5-6-1 y
+      5-6-2— y el resto son de pago. Para los gratuitos, el sitio oficial no publica un PDF directo:
+      el acceso se obtiene al agregar el documento al carrito con importe CHF 0. Las ediciones
+      vigentes de 5-1-1 y 5-1-2 son de 2025. La aplicación enlaza la ficha oficial y no redistribuye
+      copias.
+    </p>
+
+    <h1>6. Resumen de resultados</h1>
+    <table>
+      <caption>
+        Tabla 4. Estado global de los casos
+      </caption>
+      <thead>
+        <tr>
+          <th>Conjunto</th>
+          <th>Casos</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Fórmula y estados</td>
+          <td>CP-10 a CP-20</td>
+          <td>Ejecutados</td>
+        </tr>
+        <tr>
+          <td>API, interfaz y reportes</td>
+          <td>CP-01 a CP-09, CP-21 a CP-24, CP-28</td>
+          <td>Ejecutados</td>
+        </tr>
+        <tr>
+          <td>Roles y semilla</td>
+          <td>CP-25 a CP-27</td>
+          <td>Ejecutados</td>
+        </tr>
+        <tr>
+          <td>Rendimiento con carga y E2E automatizada</td>
+          <td>CP-29 y CP-30</td>
+          <td>Por ejecutar</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      No se reportan cifras numéricas de cobertura de código. Los casos pendientes se propusieron
+      para un ciclo posterior mediante SC-04 y no afectan a los trece entregables.
+    </p>
+  </body>
+</html>

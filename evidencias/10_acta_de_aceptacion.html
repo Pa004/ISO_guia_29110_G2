@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evidencia 10 — Acta de aceptación</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Acta de aceptación';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Evidencia 10 — Acta de aceptación</h1>
+    <p class="center no-indent">
+      Universidad de las Fuerzas Armadas ESPE · Departamento de Ciencias de la Computación · Carrera
+      de Ingeniería de Software
+    </p>
+    <p class="center no-indent">
+      Asignatura: Aseguramiento de la Calidad del Software · NRC 36844/5
+    </p>
+    <p class="center no-indent">
+      Docente: Ing. Diego Gamboa, Mgtr. · Sangolquí, 6 de diciembre de 2026
+    </p>
+
+    <h1>1. Datos de la reunión</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Proyecto</th>
+          <td>
+            ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de
+            aplicación de la familia ISO/IEC 29110.
+          </td>
+        </tr>
+        <tr>
+          <th>Fecha</th>
+          <td>6 de diciembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Cliente</th>
+          <td>MicroTec, organización de ejemplo de seis personas con perfil Básico.</td>
+        </tr>
+        <tr>
+          <th>Representante del cliente</th>
+          <td>Alisson Ayo, en calidad de gestora del proyecto y representante de MicroTec.</td>
+        </tr>
+        <tr>
+          <th>Equipo de desarrollo</th>
+          <td>Alisson Ayo (GP), Xavier Altamirano (LT), Steven Egas (AN), Pablo Domínguez (PR).</td>
+        </tr>
+        <tr>
+          <th>Objeto</th>
+          <td>Aceptación de los trece entregables escritos y cierre del ciclo de trabajo.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h1>2. Entregables aceptados</h1>
+    <table>
+      <caption>
+        Tabla 1. Lista de entregables
+      </caption>
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Archivo</th>
+          <th>Descripción</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>docs/informe_tecnico.html</td>
+          <td>Informe técnico del proyecto.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>docs/manual_usuario.html</td>
+          <td>Manual de usuario.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>docs/manual_tecnico.html</td>
+          <td>Manual técnico.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>evidencias/01_enunciado_del_trabajo.html</td>
+          <td>Enunciado del trabajo.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>evidencias/02_plan_del_proyecto.html</td>
+          <td>Plan del proyecto.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>evidencias/03_actas_de_reunion.html</td>
+          <td>Actas de reunión.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>evidencias/04_reportes_de_avance.html</td>
+          <td>Reportes de avance.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>evidencias/05_solicitudes_de_cambio.html</td>
+          <td>Solicitudes de cambio.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td>evidencias/06_especificacion_de_requisitos.html</td>
+          <td>Especificación de requisitos.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td>evidencias/07_diseno_de_software.html</td>
+          <td>Diseño de software.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td>evidencias/08_matriz_de_trazabilidad.html</td>
+          <td>Matriz de trazabilidad.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td>evidencias/09_informe_de_pruebas.html</td>
+          <td>Informe de pruebas.</td>
+          <td>Aceptado</td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td>evidencias/10_acta_de_aceptacion.html</td>
+          <td>Acta de aceptación.</td>
+          <td>Aceptado</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h1>3. Verificación previa a la aceptación</h1>
+    <ol>
+      <li>
+        Se comprobó que los trece archivos existen en las carpetas <code>docs/</code> y
+        <code>evidencias/</code>.
+      </li>
+      <li>
+        Se revisó que todos emplean el mismo estilo APA 7: Times New Roman 12 pt, interlineado 1,5,
+        sangría de 1,27 cm, márgenes de 2,54 cm, encabezado con título abreviado y número de página,
+        y reglas de impresión A4.
+      </li>
+      <li>Se comprobó la coherencia entre requisitos, diseño, trazabilidad y casos de prueba.</li>
+      <li>
+        Se revisó la fórmula de cumplimiento y los seis estados, incluidos los casos «No aplicable»
+        y «No iniciado».
+      </li>
+      <li>
+        Se verificaron los accesos normativos en la ficha oficial el 6 de diciembre de 2026: siete
+        documentos gratuitos con carrito CHF 0 y ediciones 2025 en 5-1-1 y 5-1-2. La aplicación no
+        redistribuye copias.
+      </li>
+      <li>
+        Se aceptó que el informe de pruebas no declare porcentajes de cobertura de código porque esa
+        métrica no se midió, y que dos casos de automatización quedan propuestos para un ciclo
+        posterior.
+      </li>
+    </ol>
+
+    <h1>4. Declaración de aceptación</h1>
+    <p>
+      El cliente, representado por Alisson Ayo, acepta los trece entregables listados en la Tabla 1
+      como cierre del trabajo académico correspondiente al NRC 36844/5. La aceptación se otorga con
+      las observaciones registradas en la sección 3. El equipo se compromete a conservar los
+      archivos y a atender las solicitudes de cambio que se deriven de revisiones posteriores.
+    </p>
+
+    <h1>5. Firmas</h1>
+    <table>
+      <caption>
+        Tabla 2. Firmas de aceptación
+      </caption>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Rol</th>
+          <th>Firma</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Alisson Ayo</td>
+          <td>Gestora del proyecto (GP) y representante de MicroTec</td>
+          <td>________________________</td>
+          <td>6 de diciembre de 2026</td>
+        </tr>
+        <tr>
+          <td>Xavier Altamirano</td>
+          <td>Líder técnico y diseñador (LT)</td>
+          <td>________________________</td>
+          <td>6 de diciembre de 2026</td>
+        </tr>
+        <tr>
+          <td>Steven Egas</td>
+          <td>Analista y programador (AN)</td>
+          <td>________________________</td>
+          <td>6 de diciembre de 2026</td>
+        </tr>
+        <tr>
+          <td>Pablo Domínguez</td>
+          <td>Programador y documentación (PR)</td>
+          <td>________________________</td>
+          <td>6 de diciembre de 2026</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="small">
+      Los espacios de firma se dejan en blanco para la versión imprimible del acta.
+    </p>
+  </body>
+</html>

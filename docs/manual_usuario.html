@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Manual de usuario — ISO-Guía 29110</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 2.54cm;
+        @top-right {
+          content: 'ISO-Guía 29110 — Manual de usuario';
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+        @bottom-center {
+          content: counter(page);
+          font-family: 'Times New Roman', Times, serif;
+          font-size: 10pt;
+        }
+      }
+      body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000;
+        max-width: 17cm;
+        margin: 0 auto;
+        padding: 0.5cm 0;
+      }
+      p {
+        text-indent: 1.27cm;
+        margin: 0 0 0.6em;
+        text-align: justify;
+        orphans: 3;
+        widows: 3;
+      }
+      h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.5em 0 1em;
+        text-indent: 0;
+      }
+      h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 1.4em 0 0.7em;
+        text-indent: 0;
+      }
+      h3 {
+        font-size: 12pt;
+        font-weight: bold;
+        text-align: left;
+        margin: 1em 0 0.4em;
+        text-indent: 0;
+      }
+      ul,
+      ol {
+        margin: 0.4em 0 0.8em 1.27cm;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.3em;
+        text-align: justify;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.8em 0 1em;
+        font-size: 10pt;
+      }
+      caption {
+        caption-side: top;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 0.4em;
+      }
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        font-weight: bold;
+        text-align: center;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      .no-indent {
+        text-indent: 0;
+      }
+      .center {
+        text-align: center;
+        text-indent: 0;
+      }
+      .page-break {
+        break-before: page;
+      }
+      .small {
+        font-size: 10pt;
+      }
+      code,
+      pre {
+        font-family: 'Courier New', monospace;
+        font-size: 10pt;
+      }
+      pre {
+        border: 1px solid #000;
+        padding: 8px;
+        white-space: pre-wrap;
+        margin: 0.6em 0;
+        text-indent: 0;
+      }
+      a {
+        color: #000;
+      }
+      @media print {
+        body {
+          padding: 0;
+          max-width: none;
+        }
+        a {
+          text-decoration: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="center">
+      <p class="center no-indent" style="margin-top: 3cm">
+        UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE
+      </p>
+      <p class="center no-indent">Departamento de Ciencias de la Computación</p>
+      <p class="center no-indent">Carrera de Ingeniería de Software</p>
+      <h1 style="margin-top: 2cm">Manual de usuario</h1>
+      <p class="center no-indent">
+        ISO-Guía 29110: biblioteca digital, lista de verificación y tablero de estado de aplicación
+        de la familia ISO/IEC 29110
+      </p>
+      <p class="center no-indent" style="margin-top: 1.5cm">
+        Asignatura: Aseguramiento de la Calidad del Software · NRC 36844/5
+      </p>
+      <p class="center no-indent">
+        Alisson Ayo · Xavier Altamirano · Steven Egas · Pablo Domínguez
+      </p>
+      <p class="center no-indent">Docente: Ing. Diego Gamboa, Mgtr.</p>
+      <p class="center no-indent" style="margin-top: 1.5cm">Sangolquí, noviembre de 2026</p>
+    </section>
+
+    <div class="page-break"></div>
+
+    <h1>1. Propósito y alcance</h1>
+    <p>
+      Este manual describe el uso de la aplicación ISO-Guía 29110 para consultar la familia
+      normativa, revisar listas de verificación, registrar el estado de aplicación de una
+      organización y exportar reportes. Está dirigido a administradores, evaluadores y consultores.
+      La instalación del sistema se documenta por separado en el <em>Manual técnico</em>.
+    </p>
+    <p>
+      La aplicación no contiene copias de los documentos normativos. Cada ficha enlaza con la página
+      oficial de ISO y declara su modalidad de acceso. Las capturas de pantalla se representan en
+      este manual como descripciones de texto, sin archivos adjuntos.
+    </p>
+
+    <h1>2. Acceso al sistema</h1>
+    <p>
+      Abra la dirección local de la interfaz y use una de las cuentas sembradas. Las contraseñas
+      indicadas corresponden solo al conjunto de datos de prueba creado con
+      <code>npm run seed</code>.
+    </p>
+    <table>
+      <caption>
+        Tabla 1. Cuentas de prueba y roles
+      </caption>
+      <thead>
+        <tr>
+          <th>Correo</th>
+          <th>Contraseña de prueba</th>
+          <th>Rol</th>
+          <th>Alcance principal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>admin@isoguia.local</td>
+          <td>Admin1234</td>
+          <td>Administrador</td>
+          <td>Gestiona usuarios, contenido y evaluaciones.</td>
+        </tr>
+        <tr>
+          <td>evaluador@isoguia.local</td>
+          <td>Evaluador1234</td>
+          <td>Evaluador</td>
+          <td>Crea evaluaciones, registra respuestas y evidencias.</td>
+        </tr>
+        <tr>
+          <td>consultor@isoguia.local</td>
+          <td>Consultor1234</td>
+          <td>Consultor</td>
+          <td>Consulta biblioteca, fichas, tableros y reportes.</td>
+        </tr>
+      </tbody>
+    </table>
+    <ol>
+      <li>Escriba el correo y la contraseña en el formulario de inicio de sesión.</li>
+      <li>
+        Seleccione <strong>Ingresar</strong>. La sesión queda identificada con el rol asignado.
+      </li>
+      <li>
+        Para cambiar de cuenta, cierre la sesión desde el menú superior e ingrese con otra cuenta.
+      </li>
+    </ol>
+    <p class="small">
+      Figura 1. Captura de pantalla — Formulario de inicio de sesión: campos Correo y Contraseña,
+      botón Ingresar y enlace a la recuperación de acceso. Vista centrada sobre fondo neutro.
+    </p>
+
+    <h1>3. Biblioteca y mapa de la familia</h1>
+    <p>
+      Después de ingresar, la biblioteca muestra los 14 documentos de la familia ISO/IEC 29110. Cada
+      tarjeta presenta el código, el título resumido, el año y una etiqueta de acceso. Los filtros
+      se aplican sobre tres campos: grupo, tipo y modalidad de acceso.
+    </p>
+    <ol>
+      <li>Abra <strong>Biblioteca</strong> desde la navegación principal.</li>
+      <li>
+        Seleccione un grupo —visión general, perfiles, evaluación y certificación, o guías— para
+        reducir la lista.
+      </li>
+      <li>
+        Filtre por tipo (Norma, Informe técnico, Guía o Especificación) o por acceso (gratuito, pago
+        o institucional).
+      </li>
+      <li>
+        Abra <strong>Mapa</strong> para ver los documentos agrupados y seguir un enlace hasta la
+        ficha correspondiente.
+      </li>
+    </ol>
+    <p class="small">
+      Figura 2. Captura de pantalla — Vista de biblioteca: barra de filtros en la parte superior,
+      rejilla de catorce tarjetas con código, título, año y etiqueta de acceso.
+    </p>
+    <p class="small">
+      Figura 3. Captura de pantalla — Mapa de la familia: cuatro columnas por grupo con los códigos
+      de documento enlazados a su ficha.
+    </p>
+
+    <h1>4. Ficha de norma y acceso al documento</h1>
+    <p>
+      La ficha reúne la información descriptiva del documento: título oficial, edición, año, tipo,
+      audiencia, propósito, introducción, fuentes en formato APA 7, perfiles relacionados y normas
+      vinculadas. En la parte inferior se encuentra el botón de acceso al documento.
+    </p>
+    <table>
+      <caption>
+        Tabla 2. Modalidades de acceso mostradas en la ficha
+      </caption>
+      <thead>
+        <tr>
+          <th>Modalidad</th>
+          <th>Qué muestra la aplicación</th>
+          <th>Destino del botón</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Gratuito</td>
+          <td>Etiqueta «Gratuito» y nota sobre el carrito con importe CHF 0.</td>
+          <td>Ficha oficial del documento en el sitio de ISO.</td>
+        </tr>
+        <tr>
+          <td>Pago</td>
+          <td>Etiqueta «De pago» y aviso de que la adquisición se realiza en el sitio oficial.</td>
+          <td>Ficha oficial con opciones de compra.</td>
+        </tr>
+        <tr>
+          <td>Institucional</td>
+          <td>Etiqueta «Institucional» y nota sobre acceso mediante la entidad suscrita.</td>
+          <td>Ficha oficial del documento.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      La verificación del 6 de diciembre de 2026 confirmó acceso gratuito para 1-1, 1-2, 5-1-1,
+      5-1-2, 5-4, 5-6-1 y 5-6-2. El sitio oficial no ofrece un PDF directo: el documento se agrega
+      al carrito con importe CHF 0. Las ediciones vigentes de 5-1-1 y 5-1-2 son de 2025. La
+      aplicación no redistribuye copias; el botón solo abre la ficha oficial.
+    </p>
+    <p class="small">
+      Figura 4. Captura de pantalla — Ficha de 29110-5-1-2: encabezado con título y edición 2025,
+      bloques de propósito e introducción, lista de fuentes y botón «Acceder al documento oficial»
+      con etiqueta «Gratuito».
+    </p>
+
+    <div class="page-break"></div>
+
+    <h1>5. Organización y evaluación</h1>
+    <p>
+      Una evaluación siempre pertenece a una organización y a una norma. Si aún no existe la
+      organización, créela primero.
+    </p>
+    <h2>5.1. Crear una organización</h2>
+    <ol>
+      <li>
+        Abra <strong>Organizaciones</strong> y seleccione <strong>Nueva organización</strong>.
+      </li>
+      <li>Escriba el nombre, el número de personas y el perfil objetivo.</li>
+      <li>Guarde el registro. La organización queda disponible para nuevas evaluaciones.</li>
+    </ol>
+    <p>
+      El conjunto de prueba incluye la organización MicroTec, con seis personas y perfil Básico.
+    </p>
+    <h2>5.2. Crear una evaluación</h2>
+    <ol>
+      <li>Abra la ficha de la norma que desea evaluar, por ejemplo 29110-5-1-2:2025.</li>
+      <li>Seleccione <strong>Nueva evaluación</strong> y elija la organización MicroTec.</li>
+      <li>Registre la fecha y el nombre del evaluador.</li>
+      <li>
+        Guarde. El sistema crea la evaluación con porcentaje 0 % y estado «No iniciado» hasta que se
+        registren respuestas.
+      </li>
+    </ol>
+    <p class="small">
+      Figura 5. Captura de pantalla — Formulario de evaluación: selector de organización, selector
+      de norma, campos Fecha y Evaluador, y botón Guardar.
+    </p>
+
+    <h1>6. Lista de verificación, respuestas y evidencias</h1>
+    <p>
+      La lista de verificación muestra los apartados de la norma y, dentro de cada apartado, sus
+      ítems. Cada ítem incluye el enunciado verificable, el producto esperado y el rol responsable.
+    </p>
+    <ol>
+      <li>Abra la evaluación desde el tablero o desde la ficha de la norma.</li>
+      <li>
+        Seleccione uno de los cuatro valores para cada ítem:
+        <ul>
+          <li><strong>C (conforme):</strong> el producto esperado existe y cumple el enunciado.</li>
+          <li><strong>P (parcial):</strong> existe un avance, pero faltan ajustes o evidencia.</li>
+          <li><strong>NC (no conforme):</strong> el producto esperado no está presente.</li>
+          <li>
+            <strong>NA (no aplicable):</strong> el ítem no corresponde al contexto evaluado; se
+            excluye del denominador.
+          </li>
+        </ul>
+      </li>
+      <li>Escriba la observación y el responsable cuando corresponda.</li>
+      <li>Adjunte una evidencia indicando tipo, ruta y descripción. Guarde el registro.</li>
+    </ol>
+    <p>
+      El valor NA no reduce el porcentaje: se excluye del total aplicable. Si todos los ítems se
+      marcan como NA, el tablero muestra el caso «No aplicable». Si ningún ítem tiene valor, el
+      estado es «No iniciado».
+    </p>
+    <p class="small">
+      Figura 6. Captura de pantalla — Lista de verificación: acordeón de apartados; cada fila
+      muestra código, enunciado, producto esperado, rol y cuatro botones de valor C, P, NC y NA, con
+      campo de observación y área de evidencias.
+    </p>
+
+    <h1>7. Tablero y brechas</h1>
+    <p>
+      El tablero resume la evaluación con el porcentaje de cumplimiento, el estado, la distribución
+      de respuestas y la lista de brechas. El porcentaje se calcula como ((C + 0,5·P)/(T − NA))·100
+      y se redondea a un decimal.
+    </p>
+    <table>
+      <caption>
+        Tabla 3. Estados mostrados en el tablero
+      </caption>
+      <thead>
+        <tr>
+          <th>Porcentaje</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0 % sin ítems evaluados</td>
+          <td>No iniciado</td>
+        </tr>
+        <tr>
+          <td>1 % a 39 %</td>
+          <td>En inicio</td>
+        </tr>
+        <tr>
+          <td>40 % a 79 %</td>
+          <td>En progreso</td>
+        </tr>
+        <tr>
+          <td>80 % a 99 %</td>
+          <td>Casi conforme</td>
+        </tr>
+        <tr>
+          <td>100 %</td>
+          <td>Conforme</td>
+        </tr>
+        <tr>
+          <td>Sin ítems aplicables</td>
+          <td>No aplicable</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      La sección de brechas enumera únicamente los ítems marcados como P o NC. Para cada uno muestra
+      la observación y una acción sugerida: cerrar ajustes y adjuntar la evidencia faltante en el
+      caso P; planificar la implementación y asignar responsable en el caso NC.
+    </p>
+    <p class="small">
+      Figura 7. Captura de pantalla — Tablero: indicador circular con el porcentaje, etiqueta de
+      estado, barras de distribución C/P/NC/NA y tabla de brechas con acción sugerida.
+    </p>
+
+    <h1>8. Exportación de reportes</h1>
+    <ol>
+      <li>Abra la evaluación y seleccione <strong>Exportar</strong>.</li>
+      <li>
+        Elija <strong>PDF</strong> para un informe listo para imprimir o <strong>XLSX</strong> para
+        un archivo editable.
+      </li>
+      <li>
+        Descargue el archivo generado. El reporte incluye la organización, la norma, la fecha, el
+        evaluador, el porcentaje, el estado y el detalle de respuestas con observaciones.
+      </li>
+    </ol>
+    <p>
+      Los reportes se generan en el servidor con jsPDF, jspdf-autotable y ExcelJS. El consultor
+      puede exportar; para modificar respuestas se requiere el rol evaluador o administrador.
+    </p>
+
+    <h1>9. Roles y permisos</h1>
+    <table>
+      <caption>
+        Tabla 4. Operaciones disponibles por rol
+      </caption>
+      <thead>
+        <tr>
+          <th>Operación</th>
+          <th>Administrador</th>
+          <th>Evaluador</th>
+          <th>Consultor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Consultar biblioteca, mapa y fichas</td>
+          <td>Sí</td>
+          <td>Sí</td>
+          <td>Sí</td>
+        </tr>
+        <tr>
+          <td>Crear organizaciones y evaluaciones</td>
+          <td>Sí</td>
+          <td>Sí</td>
+          <td>No</td>
+        </tr>
+        <tr>
+          <td>Registrar respuestas y evidencias</td>
+          <td>Sí</td>
+          <td>Sí</td>
+          <td>No</td>
+        </tr>
+        <tr>
+          <td>Exportar reportes</td>
+          <td>Sí</td>
+          <td>Sí</td>
+          <td>Sí</td>
+        </tr>
+        <tr>
+          <td>Administrar usuarios y roles</td>
+          <td>Sí</td>
+          <td>No</td>
+          <td>No</td>
+        </tr>
+        <tr>
+          <td>Aplicar contenido semilla</td>
+          <td>Sí</td>
+          <td>No</td>
+          <td>No</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Si una operación no está permitida, la interfaz muestra un aviso de acceso denegado. Para
+      obtener permisos, solicite al administrador el cambio de rol. Las contraseñas se almacenan
+      cifradas con sal; ninguna vista muestra el valor almacenado.
+    </p>
+  </body>
+</html>

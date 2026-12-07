@@ -1,0 +1,177 @@
+import { rmSync } from 'node:fs'
+import { beforeAll, describe, expect, it } from 'vitest'
+import type { FastifyInstance } from 'fastify'
+
+type InjectResult = Awaited<ReturnType<FastifyInstance['inject']>>
+
+let app: FastifyInstance
+
+const cookieOf = (response: InjectResult): string => {
+  const header = response.headers['set-cookie']
+  const value = Array.isArray(header) ? header[0] : header
+  if (!value) throw new Error('La respuesta no devolvió cookie de sesión')
+  return value.split(';')[0] as string
+}
+
+beforeAll(async () => {
+  rmSync('data/test.db', { force: true })
+  rmSync('data/test.db-wal', { force: true })
+  rmSync('data/test.db-shm', { force: true })
+  process.env.DB_PATH = 'data/test.db'
+  process.env.SESSION_SECRET = 'clave-de-prueba-con-al-menos-32-caracteres'
+  await import('../apps/api/src/seed.js')
+  const { buildServer } = await import('../apps/api/src/server.js')
+  app = await buildServer()
+})
+
+describe('API del sistema ISO-Guía 29110', () => {
+  it('responde el health check y publica el catálogo de 14 normas', async () => {
+    const health = await app.inject({ method: 'GET', url: '/api/health' })
+    expect(health.statusCode).toBe(200)
+
+    const catalogo = await app.inject({ method: 'GET', url: '/api/catalogo' })
+    expect(catalogo.statusCode).toBe(200)
+    const body = catalogo.json<{ normas: unknown[] }>()
+    expect(body.normas).toHaveLength(14)
+  })
+
+  it('rechaza escrituras sin sesión', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/organizaciones',
+      payload: { nombre: 'Sin sesión', numeroPersonas: 3, perfilObjetivo: 'Básico' },
+    })
+    expect(response.statusCode).toBe(401)
+  })
+
+  it('permite a un evaluador crear y responder una evaluación con el cálculo correcto', async () => {
+    const login = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { correo: 'evaluador@isoguia.local', contrasena: 'Evaluador1234' },
+    })
+    expect(login.statusCode).toBe(200)
+    const cookie = cookieOf(login)
+
+    const org = await app.inject({
+      method: 'POST',
+      url: '/api/organizaciones',
+      headers: { cookie },
+      payload: { nombre: 'VSE Prueba', numeroPersonas: 5, perfilObjetivo: 'Básico' },
+    })
+    expect(org.statusCode).toBe(201)
+    const organizacionId = org.json<{ id: number }>().id
+
+    const normas = (await app.inject({ method: 'GET', url: '/api/catalogo' })).json<{
+      normas: Array<{
+        id: number
+        codigo: string
+        apartados: Array<{ items: Array<{ id: number }> }>
+      }>
+    }>()
+    const basico = normas.normas.find((norma) => norma.codigo === '29110-5-1-2')
+    expect(basico).toBeDefined()
+    if (!basico) throw new Error('No se encontró la guía del Perfil Básico')
+
+    const creada = await app.inject({
+      method: 'POST',
+      url: '/api/evaluaciones',
+      headers: { cookie },
+      payload: {
+        organizacionId,
+        normaId: basico.id,
+        evaluador: 'Evaluador de prueba',
+      },
+    })
+    expect(creada.statusCode).toBe(201)
+    const evaluacionId = creada.json<{ id: number }>().id
+
+    const itemIds = basico.apartados.flatMap((apartado) => apartado.items.map((item) => item.id))
+    const respuestas = itemIds.map((itemId, indice) => ({
+      itemId,
+      valor: indice % 4 === 0 ? 'NA' : indice % 4 === 1 ? 'C' : indice % 4 === 2 ? 'P' : 'NC',
+      observacion: '',
+      responsable: 'GP',
+      evidencias: [
+        { tipo: 'enlace', ruta: 'https://example.org/evidencia', descripcion: 'Evidencia' },
+      ],
+    }))
+    const guardadas = await app.inject({
+      method: 'PUT',
+      url: `/api/evaluaciones/${evaluacionId}/respuestas`,
+      headers: { cookie },
+      payload: { respuestas },
+    })
+    expect(guardadas.statusCode).toBe(200)
+    const resumen = guardadas.json<{ porcentaje: number; estado: string }>()
+    expect(resumen.porcentaje).toBeGreaterThan(0)
+    expect(resumen.porcentaje).toBeLessThan(100)
+
+    const detalle = await app.inject({
+      method: 'GET',
+      url: `/api/evaluaciones/${evaluacionId}`,
+      headers: { cookie },
+    })
+    expect(detalle.statusCode).toBe(200)
+    expect(detalle.json<{ respuestas: unknown[] }>().respuestas).toHaveLength(itemIds.length)
+
+    const pdf = await app.inject({
+      method: 'GET',
+      url: `/api/reportes/${evaluacionId}/pdf`,
+      headers: { cookie },
+    })
+    expect(pdf.statusCode).toBe(200)
+    expect(pdf.rawPayload.subarray(0, 4).toString()).toBe('%PDF')
+
+    const xlsx = await app.inject({
+      method: 'GET',
+      url: `/api/reportes/${evaluacionId}/xlsx`,
+      headers: { cookie },
+    })
+    expect(xlsx.statusCode).toBe(200)
+    expect(xlsx.rawPayload.length).toBeGreaterThan(1000)
+  })
+
+  it('limita el rol consultor a operaciones de lectura', async () => {
+    const login = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { correo: 'consultor@isoguia.local', contrasena: 'Consultor1234' },
+    })
+    const cookie = cookieOf(login)
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/organizaciones',
+      headers: { cookie },
+      payload: { nombre: 'No permitido', numeroPersonas: 2, perfilObjetivo: 'Básico' },
+    })
+    expect(response.statusCode).toBe(403)
+  })
+
+  it('reserva la administración de usuarios para el rol administrador', async () => {
+    const consultor = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { correo: 'consultor@isoguia.local', contrasena: 'Consultor1234' },
+    })
+    const denegado = await app.inject({
+      method: 'GET',
+      url: '/api/admin/usuarios',
+      headers: { cookie: cookieOf(consultor) },
+    })
+    expect(denegado.statusCode).toBe(403)
+
+    const admin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { correo: 'admin@isoguia.local', contrasena: 'Admin1234' },
+    })
+    const permitido = await app.inject({
+      method: 'GET',
+      url: '/api/admin/usuarios',
+      headers: { cookie: cookieOf(admin) },
+    })
+    expect(permitido.statusCode).toBe(200)
+    expect(permitido.json<unknown[]>()).toHaveLength(3)
+  })
+})
