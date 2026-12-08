@@ -1,7 +1,10 @@
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
+import { loadEnvFile } from 'node:process'
 
 const projectRoot = resolve(import.meta.dirname, '../../..')
+const envFile = resolve(projectRoot, '.env')
+if (existsSync(envFile)) loadEnvFile(envFile)
 
 export const config = {
   port: Number(process.env.PORT ?? 3000),
