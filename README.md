@@ -33,11 +33,7 @@ npm start
 
 ## Usuarios de prueba
 
-| Correo | Contraseña | Rol |
-|---|---|---|
-| `admin@isoguia.local` | `Admin1234` | administrador |
-| `evaluador@isoguia.local` | `Evaluador1234` | evaluador |
-| `consultor@isoguia.local` | `Consultor1234` | consultor |
+La siembra crea cuentas locales para los roles de administrador, evaluador y consultor. Para una instalación de prueba local, consulta la [configuración de la semilla](apps/api/src/seed.ts). En un entorno compartido, pide el acceso a la persona que lo administra.
 
 La organización de ejemplo es **MicroTec** (6 personas, perfil Básico) y viene con una evaluación de la guía `29110-5-1-2`.
 

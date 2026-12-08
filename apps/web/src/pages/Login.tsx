@@ -6,8 +6,8 @@ import { ErrorMessage } from '../components/ui'
 export function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [correo, setCorreo] = useState('admin@isoguia.local')
-  const [contrasena, setContrasena] = useState('Admin1234')
+  const [correo, setCorreo] = useState('')
+  const [contrasena, setContrasena] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -47,8 +47,7 @@ export function Login() {
 
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
-          <h1 className="mb-2 text-3xl">Ingreso al sistema</h1>
-          <p className="mb-8 text-sm text-ink-soft">Usa una de las cuentas de demostración.</p>
+          <h1 className="mb-8 text-3xl">Ingreso al sistema</h1>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="label-caps mb-2 block" htmlFor="correo">
@@ -82,12 +81,6 @@ export function Login() {
               {busy ? 'Ingresando…' : 'Ingresar'}
             </button>
           </form>
-          <div className="mt-8 border-t border-line pt-5 text-xs leading-6 text-ink-soft">
-            <p className="label-caps mb-2">Usuarios de prueba</p>
-            <p>admin@isoguia.local · Admin1234</p>
-            <p>evaluador@isoguia.local · Evaluador1234</p>
-            <p>consultor@isoguia.local · Consultor1234</p>
-          </div>
         </div>
       </section>
     </div>

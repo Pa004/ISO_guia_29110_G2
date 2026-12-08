@@ -171,38 +171,30 @@
 
     <h1>2. Acceso al sistema</h1>
     <p>
-      Abra la dirección local de la interfaz y use una de las cuentas sembradas. Las contraseñas
-      indicadas corresponden solo al conjunto de datos de prueba creado con
-      <code>npm run seed</code>.
+      Abra la dirección de la interfaz. El formulario presenta los campos de correo y contraseña
+      vacíos. Use la cuenta asignada por la persona responsable del entorno. Para una instalación de
+      prueba local, consulte la configuración de <code>apps/api/src/seed.ts</code>.
     </p>
     <table>
       <caption>
-        Tabla 1. Cuentas de prueba y roles
+        Tabla 1. Roles de acceso
       </caption>
       <thead>
         <tr>
-          <th>Correo</th>
-          <th>Contraseña de prueba</th>
           <th>Rol</th>
           <th>Alcance principal</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>admin@isoguia.local</td>
-          <td>Admin1234</td>
           <td>Administrador</td>
           <td>Gestiona usuarios, contenido y evaluaciones.</td>
         </tr>
         <tr>
-          <td>evaluador@isoguia.local</td>
-          <td>Evaluador1234</td>
           <td>Evaluador</td>
           <td>Crea evaluaciones, registra respuestas y evidencias.</td>
         </tr>
         <tr>
-          <td>consultor@isoguia.local</td>
-          <td>Consultor1234</td>
           <td>Consultor</td>
           <td>Consulta biblioteca, fichas, tableros y reportes.</td>
         </tr>
@@ -218,8 +210,8 @@
       </li>
     </ol>
     <p class="small">
-      Figura 1. Captura de pantalla — Formulario de inicio de sesión: campos Correo y Contraseña,
-      botón Ingresar y enlace a la recuperación de acceso. Vista centrada sobre fondo neutro.
+      Figura 1. Formulario de inicio de sesión con los campos Correo y Contraseña y el botón
+      Ingresar.
     </p>
 
     <h1>3. Biblioteca y mapa de la familia</h1>
