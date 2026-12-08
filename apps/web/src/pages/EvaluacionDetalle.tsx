@@ -41,7 +41,7 @@ interface Detalle {
 }
 
 interface Fila {
-  valor: AnswerValue
+  valor: AnswerValue | null
   observacion: string
   responsable: string
   fecha: string
@@ -71,7 +71,7 @@ export function EvaluacionDetalle() {
             ? data.evidencias.find((entrada) => entrada.respuestaId === respuesta.id)
             : undefined
           inicial[item.id] = {
-            valor: respuesta?.valor ?? 'NC',
+            valor: respuesta?.valor ?? null,
             observacion: respuesta?.observacion ?? '',
             responsable: respuesta?.responsable ?? item.rolResponsable,
             fecha: respuesta?.fecha ?? hoy(),
@@ -119,24 +119,27 @@ export function EvaluacionDetalle() {
     setError('')
     setGuardado('')
     try {
-      const respuestas = items.map((item) => {
-        const fila = filas[item.id] as Fila
-        return {
-          itemId: item.id,
-          valor: fila.valor,
-          observacion: fila.observacion,
-          responsable: fila.responsable,
-          fecha: fila.fecha,
-          evidencias: fila.evidencia.trim()
-            ? [
-                {
-                  tipo: fila.tipo,
-                  ruta: fila.evidencia.trim(),
-                  descripcion: 'Evidencia de cumplimiento',
-                },
-              ]
-            : [],
-        }
+      const respuestas = items.flatMap((item) => {
+        const fila = filas[item.id]
+        if (!fila || fila.valor === null) return []
+        return [
+          {
+            itemId: item.id,
+            valor: fila.valor,
+            observacion: fila.observacion,
+            responsable: fila.responsable,
+            fecha: fila.fecha,
+            evidencias: fila.evidencia.trim()
+              ? [
+                  {
+                    tipo: fila.tipo,
+                    ruta: fila.evidencia.trim(),
+                    descripcion: 'Evidencia de cumplimiento',
+                  },
+                ]
+              : [],
+          },
+        ]
       })
       await api(`/api/evaluaciones/${id}/respuestas`, {
         method: 'PUT',
@@ -229,6 +232,8 @@ export function EvaluacionDetalle() {
               {apartado.items.map((item) => {
                 const fila = filas[item.id] as Fila | undefined
                 if (!fila) return null
+                const sinResponder = fila.valor === null
+                const detallesDeshabilitados = !canWrite || sinResponder
                 return (
                   <div key={item.id} className="grid gap-3 lg:grid-cols-[1fr_320px]">
                     <div>
@@ -261,6 +266,7 @@ export function EvaluacionDetalle() {
                           </button>
                         ))}
                       </div>
+                      {sinResponder && <p className="mt-2 text-xs text-ink-soft">Sin responder</p>}
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>
@@ -271,7 +277,7 @@ export function EvaluacionDetalle() {
                           id={`resp-${item.id}`}
                           className="field min-h-11 text-xs"
                           value={fila.responsable}
-                          disabled={!canWrite}
+                          disabled={detallesDeshabilitados}
                           onChange={(event) =>
                             changed(item.id, { responsable: event.target.value })
                           }
@@ -286,7 +292,7 @@ export function EvaluacionDetalle() {
                           type="date"
                           className="field min-h-11 text-xs"
                           value={fila.fecha}
-                          disabled={!canWrite}
+                          disabled={detallesDeshabilitados}
                           onChange={(event) => changed(item.id, { fecha: event.target.value })}
                         />
                       </div>
@@ -298,7 +304,7 @@ export function EvaluacionDetalle() {
                           id={`obs-${item.id}`}
                           className="field min-h-11 text-xs"
                           value={fila.observacion}
-                          disabled={!canWrite}
+                          disabled={detallesDeshabilitados}
                           onChange={(event) =>
                             changed(item.id, { observacion: event.target.value })
                           }
@@ -312,7 +318,7 @@ export function EvaluacionDetalle() {
                           id={`ev-${item.id}`}
                           className="field min-h-11 text-xs"
                           value={fila.evidencia}
-                          disabled={!canWrite}
+                          disabled={detallesDeshabilitados}
                           onChange={(event) => changed(item.id, { evidencia: event.target.value })}
                         />
                       </div>
@@ -324,7 +330,7 @@ export function EvaluacionDetalle() {
                           id={`tipo-${item.id}`}
                           className="field min-h-11 text-xs"
                           value={fila.tipo}
-                          disabled={!canWrite}
+                          disabled={detallesDeshabilitados}
                           onChange={(event) =>
                             changed(item.id, { tipo: event.target.value as Fila['tipo'] })
                           }
@@ -342,7 +348,7 @@ export function EvaluacionDetalle() {
                           type="file"
                           accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.txt"
                           className="field min-h-11 text-xs"
-                          disabled={!canWrite}
+                          disabled={detallesDeshabilitados}
                           onChange={(event) => {
                             const archivo = event.target.files?.[0]
                             if (archivo) void subirArchivo(item.id, archivo)
