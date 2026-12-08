@@ -36,15 +36,18 @@ describe('API del sistema ISO-Guía 29110', () => {
   })
 
   it('rechaza escrituras sin sesión', async () => {
+    const payload = { nombre: 'Sin sesión', numeroPersonas: 3, perfilObjetivo: 'Básico' }
     const response = await app.inject({
       method: 'POST',
       url: '/api/organizaciones',
-      payload: { nombre: 'Sin sesión', numeroPersonas: 3, perfilObjetivo: 'Básico' },
+      payload,
     })
     expect(response.statusCode).toBe(401)
+    const edicion = await app.inject({ method: 'PUT', url: '/api/organizaciones/1', payload })
+    expect(edicion.statusCode).toBe(401)
   })
 
-  it('permite a un evaluador crear y responder una evaluación con el cálculo correcto', async () => {
+  it('permite editar una organización y responder su evaluación con el cálculo correcto', async () => {
     const login = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
@@ -86,6 +89,24 @@ describe('API del sistema ISO-Guía 29110', () => {
     expect(creada.statusCode).toBe(201)
     const evaluacionId = creada.json<{ id: number }>().id
 
+    const cambios = {
+      nombre: 'VSE Prueba Editada',
+      numeroPersonas: 7,
+      perfilObjetivo: 'Intermedio',
+    }
+    const editada = await app.inject({
+      method: 'PUT',
+      url: `/api/organizaciones/${organizacionId}`,
+      headers: { cookie },
+      payload: cambios,
+    })
+    const organizacionEditada = { id: organizacionId, ...cambios }
+    expect(editada.statusCode).toBe(200)
+    expect(editada.json()).toEqual(organizacionEditada)
+
+    const organizaciones = await app.inject({ method: 'GET', url: '/api/organizaciones' })
+    expect(organizaciones.json()).toContainEqual(organizacionEditada)
+
     const itemIds = basico.apartados.flatMap((apartado) => apartado.items.map((item) => item.id))
     const respuestas = itemIds.map((itemId, indice) => ({
       itemId,
@@ -113,7 +134,12 @@ describe('API del sistema ISO-Guía 29110', () => {
       headers: { cookie },
     })
     expect(detalle.statusCode).toBe(200)
-    expect(detalle.json<{ respuestas: unknown[] }>().respuestas).toHaveLength(itemIds.length)
+    const evaluacion = detalle.json<{
+      evaluacion: { organizacionId: number }
+      respuestas: unknown[]
+    }>()
+    expect(evaluacion.evaluacion.organizacionId).toBe(organizacionId)
+    expect(evaluacion.respuestas).toHaveLength(itemIds.length)
 
     const pdf = await app.inject({
       method: 'GET',
@@ -139,13 +165,21 @@ describe('API del sistema ISO-Guía 29110', () => {
       payload: { correo: 'consultor@isoguia.local', contrasena: 'Consultor1234' },
     })
     const cookie = cookieOf(login)
+    const payload = { nombre: 'No permitido', numeroPersonas: 2, perfilObjetivo: 'Básico' }
     const response = await app.inject({
       method: 'POST',
       url: '/api/organizaciones',
       headers: { cookie },
-      payload: { nombre: 'No permitido', numeroPersonas: 2, perfilObjetivo: 'Básico' },
+      payload,
     })
     expect(response.statusCode).toBe(403)
+    const edicion = await app.inject({
+      method: 'PUT',
+      url: '/api/organizaciones/1',
+      headers: { cookie },
+      payload,
+    })
+    expect(edicion.statusCode).toBe(403)
   })
 
   it('reserva la administración de usuarios para el rol administrador', async () => {

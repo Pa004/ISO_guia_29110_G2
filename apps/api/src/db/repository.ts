@@ -255,11 +255,7 @@ export function listarOrganizaciones(): Organizacion[] {
   )
 }
 
-export function crearOrganizacion(input: {
-  nombre: string
-  numeroPersonas: number
-  perfilObjetivo: string
-}): Organizacion {
+export function crearOrganizacion(input: Omit<Organizacion, 'id'>): Organizacion {
   const result = getDb()
     .prepare('INSERT INTO organizacion (nombre, numero_personas, perfil_objetivo) VALUES (?, ?, ?)')
     .run(input.nombre, input.numeroPersonas, input.perfilObjetivo)
@@ -267,6 +263,18 @@ export function crearOrganizacion(input: {
     id: Number(result.lastInsertRowid),
     ...input,
   }
+}
+
+export function actualizarOrganizacion(
+  id: number,
+  input: Omit<Organizacion, 'id'>,
+): Organizacion | undefined {
+  const result = getDb()
+    .prepare(
+      'UPDATE organizacion SET nombre = ?, numero_personas = ?, perfil_objetivo = ? WHERE id = ?',
+    )
+    .run(input.nombre, input.numeroPersonas, input.perfilObjetivo, id)
+  return result.changes > 0 ? { id, ...input } : undefined
 }
 
 export function crearEvaluacion(input: {

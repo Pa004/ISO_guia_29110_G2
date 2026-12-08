@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import {
+  actualizarOrganizacion,
   crearEvaluacion,
   crearOrganizacion,
   obtenerEvidencias,
@@ -28,6 +29,15 @@ export async function evaluacionRoutes(app: FastifyInstance): Promise<void> {
   app.post('/api/organizaciones', writeAccess, async (request, reply) => {
     const organizacion = crearOrganizacion(organizacionSchema.parse(request.body))
     return reply.code(201).send(organizacion)
+  })
+
+  app.put<{ Params: { id: string } }>('/api/organizaciones/:id', writeAccess, async (request) => {
+    const id = Number(request.params.id)
+    if (!Number.isSafeInteger(id) || id < 1)
+      throw new HttpError(400, 'Identificador de organización inválido')
+    const organizacion = actualizarOrganizacion(id, organizacionSchema.parse(request.body))
+    if (!organizacion) throw new HttpError(404, 'Organización no encontrada')
+    return organizacion
   })
 
   app.get('/api/evaluaciones', async (request) => {

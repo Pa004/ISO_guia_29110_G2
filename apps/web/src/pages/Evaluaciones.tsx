@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Plus } from 'lucide-react'
 import type { Evaluacion, Norma, Organizacion } from '@iso/shared'
 import { STATUS_LABELS } from '@iso/shared'
 import { api } from '../lib/api'
 import { EmptyState, ErrorMessage, PageHeader, StatusBadge } from '../components/ui'
+import { useAuth } from '../context/AuthContext'
 
 interface Datos {
   organizaciones: Organizacion[]
@@ -13,11 +14,17 @@ interface Datos {
 }
 
 export function Evaluaciones() {
+  const { canWrite } = useAuth()
   const [datos, setDatos] = useState<Datos | null>(null)
   const [error, setError] = useState('')
   const [nombre, setNombre] = useState('')
   const [personas, setPersonas] = useState('6')
   const [perfil, setPerfil] = useState('Básico')
+  const [editandoId, setEditandoId] = useState<number | null>(null)
+  const [guardandoOrganizacion, setGuardandoOrganizacion] = useState(false)
+  const [errorOrganizacion, setErrorOrganizacion] = useState('')
+  const [avisoOrganizacion, setAvisoOrganizacion] = useState('')
+  const nombreRef = useRef<HTMLInputElement>(null)
   const [organizacionId, setOrganizacionId] = useState('')
   const [normaId, setNormaId] = useState('')
   const [evaluador, setEvaluador] = useState('')
@@ -48,21 +55,65 @@ export function Evaluaciones() {
 
   useEffect(cargar, [])
 
-  const crearOrganizacion = async (event: React.FormEvent) => {
+  const editarOrganizacion = (organizacion: Organizacion) => {
+    setEditandoId(organizacion.id)
+    setNombre(organizacion.nombre)
+    setPersonas(String(organizacion.numeroPersonas))
+    setPerfil(organizacion.perfilObjetivo)
+    setErrorOrganizacion('')
+    setAvisoOrganizacion('')
+    nombreRef.current?.focus()
+  }
+
+  const cerrarEdicion = () => {
+    setEditandoId(null)
+    setNombre('')
+    setPersonas('6')
+    setPerfil('Básico')
+    setErrorOrganizacion('')
+  }
+
+  const guardarOrganizacion = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (!canWrite || guardandoOrganizacion) return
+
+    const creando = editandoId === null
+    setGuardandoOrganizacion(true)
+    setErrorOrganizacion('')
+    setAvisoOrganizacion('')
     try {
-      await api('/api/organizaciones', {
-        method: 'POST',
-        body: JSON.stringify({
-          nombre,
-          numeroPersonas: Number(personas),
-          perfilObjetivo: perfil,
-        }),
-      })
-      setNombre('')
-      cargar()
+      const guardada = await api<Organizacion>(
+        creando ? '/api/organizaciones' : `/api/organizaciones/${editandoId}`,
+        {
+          method: creando ? 'POST' : 'PUT',
+          body: JSON.stringify({
+            nombre,
+            numeroPersonas: Number(personas),
+            perfilObjetivo: perfil,
+          }),
+        },
+      )
+      setDatos(
+        (actual) =>
+          actual && {
+            ...actual,
+            organizaciones: creando
+              ? [...actual.organizaciones, guardada]
+              : actual.organizaciones.map((organizacion) =>
+                  organizacion.id === guardada.id ? guardada : organizacion,
+                ),
+          },
+      )
+      setOrganizacionId((actual) => actual || String(guardada.id))
+      if (creando) setNombre('')
+      else cerrarEdicion()
+      setAvisoOrganizacion(creando ? 'Organización registrada.' : 'Organización actualizada.')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo crear la organización')
+      setErrorOrganizacion(
+        cause instanceof Error ? cause.message : 'No se pudo guardar la organización',
+      )
+    } finally {
+      setGuardandoOrganizacion(false)
     }
   }
 
@@ -96,55 +147,117 @@ export function Evaluaciones() {
       <PageHeader eyebrow="M4 · Evaluaciones" title="Organizaciones y evaluaciones" />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card" aria-labelledby="nueva-org">
-          <h2 id="nueva-org" className="mb-5 text-2xl">
-            Registrar organización
+        <section className="card" aria-labelledby="organizaciones">
+          <h2 id="organizaciones" className="mb-5 text-2xl">
+            Organizaciones
           </h2>
-          <form onSubmit={crearOrganizacion} className="space-y-4">
-            <div>
-              <label className="label-caps mb-1 block" htmlFor="org-nombre">
-                Nombre
-              </label>
-              <input
-                id="org-nombre"
-                className="field"
-                value={nombre}
-                onChange={(event) => setNombre(event.target.value)}
-                required
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="label-caps mb-1 block" htmlFor="org-personas">
-                  Personas
-                </label>
-                <input
-                  id="org-personas"
-                  type="number"
-                  min="1"
-                  className="field"
-                  value={personas}
-                  onChange={(event) => setPersonas(event.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label className="label-caps mb-1 block" htmlFor="org-perfil">
-                  Perfil objetivo
-                </label>
-                <input
-                  id="org-perfil"
-                  className="field"
-                  value={perfil}
-                  onChange={(event) => setPerfil(event.target.value)}
-                  required
-                />
-              </div>
-            </div>
-            <button type="submit" className="button-secondary">
-              <Plus size={16} aria-hidden="true" /> Registrar
-            </button>
-          </form>
+          {datos.organizaciones.length === 0 ? (
+            <p className="text-sm text-ink-soft">Aún no hay organizaciones registradas.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {datos.organizaciones.map((organizacion) => (
+                <li key={organizacion.id} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0 break-words text-sm">
+                    <p className="font-medium">{organizacion.nombre}</p>
+                    <p className="text-xs text-ink-soft">
+                      {organizacion.numeroPersonas} personas · {organizacion.perfilObjetivo}
+                    </p>
+                  </div>
+                  {canWrite && (
+                    <button
+                      type="button"
+                      className="shrink-0 px-2 text-sm text-ink-soft hover:text-accent disabled:opacity-50"
+                      aria-label={`Editar organización ${organizacion.nombre}`}
+                      disabled={guardandoOrganizacion}
+                      onClick={() => editarOrganizacion(organizacion)}
+                    >
+                      Editar
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {canWrite && (
+            <form onSubmit={guardarOrganizacion} className="mt-5 border-t border-line pt-5">
+              <h3 className="mb-4 text-xl">
+                {editandoId === null ? 'Registrar organización' : 'Editar organización'}
+              </h3>
+              <fieldset className="space-y-4" disabled={guardandoOrganizacion}>
+                <div>
+                  <label className="label-caps mb-1 block" htmlFor="org-nombre">
+                    Nombre
+                  </label>
+                  <input
+                    id="org-nombre"
+                    ref={nombreRef}
+                    className="field"
+                    value={nombre}
+                    onChange={(event) => setNombre(event.target.value)}
+                    minLength={2}
+                    maxLength={120}
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="label-caps mb-1 block" htmlFor="org-personas">
+                      Personas
+                    </label>
+                    <input
+                      id="org-personas"
+                      type="number"
+                      min="1"
+                      max="10000"
+                      className="field"
+                      value={personas}
+                      onChange={(event) => setPersonas(event.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="label-caps mb-1 block" htmlFor="org-perfil">
+                      Perfil objetivo
+                    </label>
+                    <input
+                      id="org-perfil"
+                      className="field"
+                      value={perfil}
+                      onChange={(event) => setPerfil(event.target.value)}
+                      minLength={2}
+                      maxLength={120}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button type="submit" className="button-secondary">
+                    {editandoId === null && <Plus size={16} aria-hidden="true" />}
+                    {editandoId === null ? 'Registrar' : 'Guardar cambios'}
+                  </button>
+                  {editandoId !== null && (
+                    <button
+                      type="button"
+                      onClick={cerrarEdicion}
+                      className="px-2 text-sm text-ink-soft"
+                    >
+                      Cancelar
+                    </button>
+                  )}
+                </div>
+              </fieldset>
+              {errorOrganizacion && (
+                <div className="mt-3">
+                  <ErrorMessage message={errorOrganizacion} />
+                </div>
+              )}
+              {avisoOrganizacion && (
+                <p className="mt-3 text-sm text-ink-soft" role="status">
+                  {avisoOrganizacion}
+                </p>
+              )}
+            </form>
+          )}
         </section>
 
         <section className="card" aria-labelledby="nueva-eval">
