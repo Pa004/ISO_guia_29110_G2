@@ -108,14 +108,27 @@ describe('API del sistema ISO-Guía 29110', () => {
     expect(organizaciones.json()).toContainEqual(organizacionEditada)
 
     const itemIds = basico.apartados.flatMap((apartado) => apartado.items.map((item) => item.id))
+    const evidenciaBase = {
+      tipo: 'enlace',
+      ruta: 'https://example.org/evidencia',
+      descripcion: 'Evidencia base',
+    }
+    const evidenciaRetirada = {
+      tipo: 'enlace',
+      ruta: 'https://example.org/temporal',
+      descripcion: 'Evidencia temporal',
+    }
+    const evidenciaAdicional = {
+      tipo: 'enlace',
+      ruta: 'https://example.org/adicional',
+      descripcion: 'Evidencia adicional',
+    }
     const respuestas = itemIds.map((itemId, indice) => ({
       itemId,
       valor: indice % 4 === 0 ? 'NA' : indice % 4 === 1 ? 'C' : indice % 4 === 2 ? 'P' : 'NC',
       observacion: '',
       responsable: 'GP',
-      evidencias: [
-        { tipo: 'enlace', ruta: 'https://example.org/evidencia', descripcion: 'Evidencia' },
-      ],
+      evidencias: indice === 0 ? [evidenciaBase, evidenciaRetirada] : [evidenciaBase],
     }))
     const guardadas = await app.inject({
       method: 'PUT',
@@ -136,10 +149,67 @@ describe('API del sistema ISO-Guía 29110', () => {
     expect(detalle.statusCode).toBe(200)
     const evaluacion = detalle.json<{
       evaluacion: { organizacionId: number }
-      respuestas: unknown[]
+      respuestas: { id: number; itemId: number }[]
+      evidencias: { id: number; respuestaId: number; descripcion: string }[]
     }>()
     expect(evaluacion.evaluacion.organizacionId).toBe(organizacionId)
     expect(evaluacion.respuestas).toHaveLength(itemIds.length)
+
+    const respuestaId = evaluacion.respuestas.find(({ itemId }) => itemId === itemIds[0])?.id
+    const iniciales = evaluacion.evidencias.filter(
+      (evidencia) => evidencia.respuestaId === respuestaId,
+    )
+    expect(iniciales.map(({ descripcion }) => descripcion)).toEqual([
+      'Evidencia base',
+      'Evidencia temporal',
+    ])
+    const evidenciaAjena = evaluacion.evidencias.find(
+      (evidencia) => evidencia.respuestaId !== respuestaId,
+    )
+    if (!evidenciaAjena)
+      throw new Error('Falta evidencia de otro ítem para comprobar el alcance de la eliminación')
+
+    const guardarPrimera = (
+      cambios: Partial<(typeof respuestas)[number]> & { evidenciasEliminadas?: number[] },
+    ) =>
+      app.inject({
+        method: 'PUT',
+        url: `/api/evaluaciones/${evaluacionId}/respuestas`,
+        headers: { cookie },
+        payload: { respuestas: [{ ...respuestas[0], evidencias: [], ...cambios }] },
+      })
+    expect(
+      (await guardarPrimera({ observacion: 'Cambiada sin reenviar evidencias' })).statusCode,
+    ).toBe(200)
+    expect((await guardarPrimera({ evidencias: [evidenciaAdicional] })).statusCode).toBe(200)
+    expect((await guardarPrimera({ evidencias: [evidenciaAdicional] })).statusCode).toBe(200)
+    expect(
+      (await guardarPrimera({ evidenciasEliminadas: [iniciales[1].id, evidenciaAjena.id] }))
+        .statusCode,
+    ).toBe(200)
+
+    const actualizado = await app.inject({
+      method: 'GET',
+      url: `/api/evaluaciones/${evaluacionId}`,
+    })
+    const evidencias = actualizado.json<{ evidencias: typeof evaluacion.evidencias }>().evidencias
+    const restantes = evidencias.filter((evidencia) => evidencia.respuestaId === respuestaId)
+    expect(restantes.map(({ descripcion }) => descripcion)).toEqual([
+      'Evidencia base',
+      'Evidencia adicional',
+    ])
+    expect(restantes[0]).toEqual(iniciales[0])
+    expect(evidencias).toContainEqual(evidenciaAjena)
+
+    const datos = await app.inject({
+      method: 'GET',
+      url: `/api/reportes/${evaluacionId}/datos`,
+      headers: { cookie },
+    })
+    expect(datos.statusCode).toBe(200)
+    const reporte = datos.json<{ items: { evidencia: string }[] }>()
+    expect(reporte.items[0].evidencia).toContain('Evidencia base')
+    expect(reporte.items[0].evidencia).toContain('Evidencia adicional')
 
     const pdf = await app.inject({
       method: 'GET',

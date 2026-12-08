@@ -85,6 +85,8 @@ export interface Evidencia {
   descripcion: string
 }
 
+export type EvidenciaNueva = Omit<Evidencia, 'id' | 'respuestaId'>
+
 export interface Usuario {
   id: number
   nombre: string

@@ -3,6 +3,7 @@ import {
   obtenerBrechas,
   type AnswerValue,
   type Brecha,
+  type EvidenciaNueva,
   type ResumenCalculo,
 } from '@iso/shared'
 import {
@@ -22,7 +23,8 @@ type RespuestaGuardar = {
   observacion: string
   responsable: string
   fecha?: string
-  evidencias: Array<{ tipo: 'archivo' | 'enlace'; ruta: string; descripcion: string }>
+  evidencias: EvidenciaNueva[]
+  evidenciasEliminadas?: number[]
 }
 
 export function recalcular(evaluacionId: number): ResumenCalculo {
@@ -64,6 +66,7 @@ export function guardarYRecalcular(
       observacion: respuesta.observacion ?? '',
       responsable: respuesta.responsable ?? '',
       evidencias: respuesta.evidencias ?? [],
+      evidenciasEliminadas: respuesta.evidenciasEliminadas ?? [],
     })),
   )
 

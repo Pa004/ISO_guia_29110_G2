@@ -3,6 +3,8 @@ import type {
   ApplicationStatus,
   Apartado,
   Evaluacion,
+  Evidencia,
+  EvidenciaNueva,
   Familia,
   ItemVerificacion,
   Norma,
@@ -353,7 +355,8 @@ export function guardarRespuestas(
     observacion: string
     responsable: string
     fecha: string
-    evidencias: Array<{ tipo: 'archivo' | 'enlace'; ruta: string; descripcion: string }>
+    evidencias: EvidenciaNueva[]
+    evidenciasEliminadas: number[]
   }>,
 ): void {
   const db = getDb()
@@ -374,7 +377,6 @@ export function guardarRespuestas(
           respuesta.fecha,
           respuestaId,
         ])
-        run('DELETE FROM evidencia WHERE respuesta_id = ?', [respuestaId])
       } else {
         const result = db
           .prepare(
@@ -391,13 +393,18 @@ export function guardarRespuestas(
           )
         respuestaId = Number(result.lastInsertRowid)
       }
+      for (const evidenciaId of respuesta.evidenciasEliminadas) {
+        run('DELETE FROM evidencia WHERE respuesta_id = ? AND id = ?', [respuestaId, evidenciaId])
+      }
       for (const evidencia of respuesta.evidencias) {
-        run('INSERT INTO evidencia (respuesta_id, tipo, ruta, descripcion) VALUES (?, ?, ?, ?)', [
-          respuestaId,
-          evidencia.tipo,
-          evidencia.ruta,
-          evidencia.descripcion,
-        ])
+        const datos = [respuestaId, evidencia.tipo, evidencia.ruta, evidencia.descripcion]
+        run(
+          `INSERT INTO evidencia (respuesta_id, tipo, ruta, descripcion)
+           SELECT ?, ?, ?, ? WHERE NOT EXISTS (
+             SELECT 1 FROM evidencia WHERE respuesta_id = ? AND tipo = ? AND ruta = ? AND descripcion = ?
+           )`,
+          [...datos, ...datos],
+        )
       }
     }
     db.exec('COMMIT')
@@ -407,31 +414,14 @@ export function guardarRespuestas(
   }
 }
 
-export function obtenerEvidencias(respuestaIds: number[]): Array<{
-  id: number
-  respuestaId: number
-  tipo: 'archivo' | 'enlace'
-  ruta: string
-  descripcion: string
-}> {
+export function obtenerEvidencias(respuestaIds: number[]): Evidencia[] {
   if (respuestaIds.length === 0) return []
   const placeholders = respuestaIds.map(() => '?').join(',')
-  return all<{
-    id: number
-    respuesta_id: number
-    tipo: 'archivo' | 'enlace'
-    ruta: string
-    descripcion: string
-  }>(
-    `SELECT * FROM evidencia WHERE respuesta_id IN (${placeholders}) ORDER BY id`,
+  return all<Evidencia>(
+    `SELECT id, respuesta_id AS respuestaId, tipo, ruta, descripcion
+     FROM evidencia WHERE respuesta_id IN (${placeholders}) ORDER BY id`,
     respuestaIds,
-  ).map((row) => ({
-    id: row.id,
-    respuestaId: row.respuesta_id,
-    tipo: row.tipo,
-    ruta: row.ruta,
-    descripcion: row.descripcion,
-  }))
+  )
 }
 
 export function actualizarResultado(

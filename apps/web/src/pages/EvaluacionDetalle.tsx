@@ -9,6 +9,8 @@ import {
   type AnswerValue,
   type Brecha,
   type Evaluacion,
+  type Evidencia,
+  type EvidenciaNueva,
   type Norma,
   type Respuesta,
   type ResumenCalculo,
@@ -29,13 +31,7 @@ interface Detalle {
   norma: Norma
   resumen: ResumenCalculo
   respuestas: Respuesta[]
-  evidencias: Array<{
-    id: number
-    respuestaId: number
-    tipo: 'archivo' | 'enlace'
-    ruta: string
-    descripcion: string
-  }>
+  evidencias: Evidencia[]
   historial: Historial[]
   brechas: Brecha[]
 }
@@ -45,11 +41,29 @@ interface Fila {
   observacion: string
   responsable: string
   fecha: string
-  evidencia: string
-  tipo: 'archivo' | 'enlace'
+  evidencias: Array<EvidenciaNueva & { id?: number }>
+  evidenciasEliminadas: number[]
 }
 
-const hoy = () => new Date().toISOString().slice(0, 10)
+function prepararFilas(detalle: Detalle): Record<number, Fila> {
+  const fechaActual = new Date().toISOString().slice(0, 10)
+  const respuestas = new Map(detalle.respuestas.map((respuesta) => [respuesta.itemId, respuesta]))
+  const filas: Record<number, Fila> = {}
+  for (const item of detalle.norma.apartados.flatMap((apartado) => apartado.items)) {
+    const respuesta = respuestas.get(item.id)
+    filas[item.id] = {
+      valor: respuesta?.valor ?? null,
+      observacion: respuesta?.observacion ?? '',
+      responsable: respuesta?.responsable ?? item.rolResponsable,
+      fecha: respuesta?.fecha ?? fechaActual,
+      evidencias: respuesta
+        ? detalle.evidencias.filter((evidencia) => evidencia.respuestaId === respuesta.id)
+        : [],
+      evidenciasEliminadas: [],
+    }
+  }
+  return filas
+}
 
 export function EvaluacionDetalle() {
   const { id } = useParams()
@@ -57,33 +71,28 @@ export function EvaluacionDetalle() {
   const [detalle, setDetalle] = useState<Detalle | null>(null)
   const [filas, setFilas] = useState<Record<number, Fila>>({})
   const [error, setError] = useState('')
+  const [errorOperacion, setErrorOperacion] = useState('')
   const [guardado, setGuardado] = useState('')
   const [busy, setBusy] = useState(false)
+  const [subiendoItemId, setSubiendoItemId] = useState<number | null>(null)
+  const ocupado = busy || subiendoItemId !== null
 
   useEffect(() => {
+    let vigente = true
     api<Detalle>(`/api/evaluaciones/${id}`)
       .then((data) => {
+        if (!vigente) return
         setDetalle(data)
-        const inicial: Record<number, Fila> = {}
-        for (const item of data.norma.apartados.flatMap((apartado) => apartado.items)) {
-          const respuesta = data.respuestas.find((respuesta) => respuesta.itemId === item.id)
-          const evidencia = respuesta
-            ? data.evidencias.find((entrada) => entrada.respuestaId === respuesta.id)
-            : undefined
-          inicial[item.id] = {
-            valor: respuesta?.valor ?? null,
-            observacion: respuesta?.observacion ?? '',
-            responsable: respuesta?.responsable ?? item.rolResponsable,
-            fecha: respuesta?.fecha ?? hoy(),
-            evidencia: evidencia?.ruta ?? '',
-            tipo: evidencia?.tipo ?? 'enlace',
-          }
-        }
-        setFilas(inicial)
+        setFilas(prepararFilas(data))
+        setError('')
       })
-      .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'Error al cargar la evaluación'),
-      )
+      .catch((cause: unknown) => {
+        if (vigente)
+          setError(cause instanceof Error ? cause.message : 'Error al cargar la evaluación')
+      })
+    return () => {
+      vigente = false
+    }
   }, [id])
 
   const items = useMemo(
@@ -98,25 +107,77 @@ export function EvaluacionDetalle() {
     }))
   }
 
+  const agregarEvidencia = (itemId: number, nueva: EvidenciaNueva) => {
+    setGuardado('')
+    setFilas((actual) => {
+      const fila = actual[itemId]
+      if (
+        !fila ||
+        fila.evidencias.some(
+          ({ tipo, ruta, descripcion }) =>
+            tipo === nueva.tipo && ruta === nueva.ruta && descripcion === nueva.descripcion,
+        )
+      )
+        return actual
+
+      return { ...actual, [itemId]: { ...fila, evidencias: [...fila.evidencias, nueva] } }
+    })
+  }
+
+  const agregarEnlace = (itemId: number, event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const formulario = event.currentTarget
+    const datos = new FormData(formulario)
+    const ruta = String(datos.get('enlace') ?? '').trim()
+    if (!ruta || ocupado) return
+
+    const descripcion = String(datos.get('descripcion') ?? '').trim()
+    agregarEvidencia(itemId, { tipo: 'enlace', ruta, descripcion })
+    formulario.reset()
+  }
+
+  const quitarEvidencia = (itemId: number, indice: number) => {
+    setGuardado('')
+    setFilas((actual) => {
+      const fila = actual[itemId]
+      const evidenciaId = fila.evidencias[indice]?.id
+      return {
+        ...actual,
+        [itemId]: {
+          ...fila,
+          evidencias: fila.evidencias.filter((_, posicion) => posicion !== indice),
+          evidenciasEliminadas:
+            evidenciaId === undefined
+              ? fila.evidenciasEliminadas
+              : [...fila.evidenciasEliminadas, evidenciaId],
+        },
+      }
+    })
+  }
+
   const subirArchivo = async (itemId: number, archivo: File) => {
-    setError('')
+    if (ocupado) return
+    setErrorOperacion('')
+    setSubiendoItemId(itemId)
     const cuerpo = new FormData()
     cuerpo.append('archivo', archivo)
     try {
-      const evidencia = await api<{ tipo: 'archivo'; ruta: string; descripcion: string }>(
-        '/api/evidencias',
-        { method: 'POST', body: cuerpo },
-      )
-      changed(itemId, { evidencia: evidencia.ruta, tipo: 'archivo' })
+      const evidencia = await api<EvidenciaNueva>('/api/evidencias', {
+        method: 'POST',
+        body: cuerpo,
+      })
+      agregarEvidencia(itemId, evidencia)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo adjuntar el archivo')
+      setErrorOperacion(cause instanceof Error ? cause.message : 'No se pudo adjuntar el archivo')
+    } finally {
+      setSubiendoItemId(null)
     }
   }
 
   const guardar = async (finalizar = false) => {
-    if (!detalle) return
+    if (!detalle || ocupado) return
     setBusy(true)
-    setError('')
+    setErrorOperacion('')
     setGuardado('')
     try {
       const respuestas = items.flatMap((item) => {
@@ -129,15 +190,8 @@ export function EvaluacionDetalle() {
             observacion: fila.observacion,
             responsable: fila.responsable,
             fecha: fila.fecha,
-            evidencias: fila.evidencia.trim()
-              ? [
-                  {
-                    tipo: fila.tipo,
-                    ruta: fila.evidencia.trim(),
-                    descripcion: 'Evidencia de cumplimiento',
-                  },
-                ]
-              : [],
+            evidencias: fila.evidencias.filter((evidencia) => evidencia.id === undefined),
+            evidenciasEliminadas: fila.evidenciasEliminadas,
           },
         ]
       })
@@ -150,11 +204,12 @@ export function EvaluacionDetalle() {
       }
       const actualizado = await api<Detalle>(`/api/evaluaciones/${id}`)
       setDetalle(actualizado)
+      setFilas(prepararFilas(actualizado))
       setGuardado(
         finalizar ? 'Evaluación finalizada y registrada en el historial.' : 'Respuestas guardadas.',
       )
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo guardar')
+      setErrorOperacion(cause instanceof Error ? cause.message : 'No se pudo guardar')
     } finally {
       setBusy(false)
     }
@@ -213,6 +268,11 @@ export function EvaluacionDetalle() {
           {guardado}
         </p>
       )}
+      {errorOperacion && (
+        <div className="mb-4">
+          <ErrorMessage message={errorOperacion} />
+        </div>
+      )}
       {!canWrite && (
         <p className="mb-4 text-sm text-ink-soft" role="status">
           Estás en modo consulta: puedes revisar la evaluación pero no modificarla.
@@ -233,7 +293,7 @@ export function EvaluacionDetalle() {
                 const fila = filas[item.id] as Fila | undefined
                 if (!fila) return null
                 const sinResponder = fila.valor === null
-                const detallesDeshabilitados = !canWrite || sinResponder
+                const detallesDeshabilitados = !canWrite || sinResponder || ocupado
                 return (
                   <div key={item.id} className="grid gap-3 lg:grid-cols-[1fr_320px]">
                     <div>
@@ -253,7 +313,7 @@ export function EvaluacionDetalle() {
                           <button
                             key={valor}
                             type="button"
-                            disabled={!canWrite}
+                            disabled={!canWrite || ocupado}
                             aria-pressed={fila.valor === valor}
                             onClick={() => changed(item.id, { valor })}
                             className={`rounded-editorial border px-3 py-1 text-xs font-medium transition-colors ${
@@ -268,7 +328,7 @@ export function EvaluacionDetalle() {
                       </div>
                       {sinResponder && <p className="mt-2 text-xs text-ink-soft">Sin responder</p>}
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="grid min-w-0 grid-cols-2 gap-2 text-xs">
                       <div>
                         <label className="label-caps mb-1 block" htmlFor={`resp-${item.id}`}>
                           Responsable
@@ -310,61 +370,122 @@ export function EvaluacionDetalle() {
                           }
                         />
                       </div>
-                      <div>
-                        <label className="label-caps mb-1 block" htmlFor={`ev-${item.id}`}>
-                          Evidencia (enlace o ruta)
-                        </label>
-                        <input
-                          id={`ev-${item.id}`}
-                          className="field min-h-11 text-xs"
-                          value={fila.evidencia}
-                          disabled={detallesDeshabilitados}
-                          onChange={(event) => changed(item.id, { evidencia: event.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <label className="label-caps mb-1 block" htmlFor={`tipo-${item.id}`}>
-                          Tipo
-                        </label>
-                        <select
-                          id={`tipo-${item.id}`}
-                          className="field min-h-11 text-xs"
-                          value={fila.tipo}
-                          disabled={detallesDeshabilitados}
-                          onChange={(event) =>
-                            changed(item.id, { tipo: event.target.value as Fila['tipo'] })
-                          }
+                      {fila.evidencias.length > 0 && (
+                        <ul
+                          className="col-span-2 divide-y divide-line"
+                          aria-label={`Evidencias de ${item.codigo}`}
                         >
-                          <option value="enlace">Enlace</option>
-                          <option value="archivo">Archivo</option>
-                        </select>
-                      </div>
-                      <div className="col-span-2">
-                        <label className="label-caps mb-1 block" htmlFor={`archivo-${item.id}`}>
-                          Adjuntar archivo (PDF, imagen o documento, máx. 5 MB)
-                        </label>
-                        <input
-                          id={`archivo-${item.id}`}
-                          type="file"
-                          accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.txt"
-                          className="field min-h-11 text-xs"
-                          disabled={detallesDeshabilitados}
-                          onChange={(event) => {
-                            const archivo = event.target.files?.[0]
-                            if (archivo) void subirArchivo(item.id, archivo)
-                          }}
-                        />
-                        {fila.tipo === 'archivo' && fila.evidencia && (
-                          <a
-                            className="mt-1 inline-block text-xs text-ink underline"
-                            href={`/api/evidencias/${fila.evidencia.split('/').pop()}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          {fila.evidencias.map((evidencia, indice) => {
+                            const esArchivo = evidencia.tipo === 'archivo'
+                            const titulo =
+                              evidencia.descripcion || (esArchivo ? 'Archivo adjunto' : 'Enlace')
+                            const archivo = evidencia.ruta.split('/').pop()
+                            const enlace =
+                              esArchivo && archivo
+                                ? `/api/evidencias/${encodeURIComponent(archivo)}`
+                                : /^https?:\/\//i.test(evidencia.ruta)
+                                  ? evidencia.ruta
+                                  : undefined
+
+                            return (
+                              <li
+                                key={evidencia.id ?? JSON.stringify(evidencia)}
+                                className="flex items-start justify-between gap-2 py-2"
+                              >
+                                <div className="min-w-0 break-words">
+                                  <p className="font-medium">{titulo}</p>
+                                  {enlace ? (
+                                    <a
+                                      className="inline-block text-ink-soft underline"
+                                      href={enlace}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      {esArchivo ? 'Ver archivo adjunto' : evidencia.ruta}
+                                    </a>
+                                  ) : (
+                                    <p className="text-ink-soft">{evidencia.ruta}</p>
+                                  )}
+                                </div>
+                                {canWrite && (
+                                  <button
+                                    type="button"
+                                    className="shrink-0 px-2 text-ink-soft hover:text-danger disabled:opacity-50"
+                                    aria-label={`Quitar evidencia ${titulo}`}
+                                    disabled={detallesDeshabilitados}
+                                    onClick={() => quitarEvidencia(item.id, indice)}
+                                  >
+                                    Quitar
+                                  </button>
+                                )}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                      {canWrite && !sinResponder && (
+                        <>
+                          <form
+                            className="col-span-2"
+                            onSubmit={(event) => agregarEnlace(item.id, event)}
                           >
-                            Ver archivo adjunto
-                          </a>
-                        )}
-                      </div>
+                            <fieldset className="space-y-2" disabled={ocupado}>
+                              <div>
+                                <label className="label-caps mb-1 block" htmlFor={`ev-${item.id}`}>
+                                  Enlace de evidencia
+                                </label>
+                                <input
+                                  id={`ev-${item.id}`}
+                                  name="enlace"
+                                  type="url"
+                                  maxLength={500}
+                                  required
+                                  className="field min-h-11 text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  className="label-caps mb-1 block"
+                                  htmlFor={`descripcion-${item.id}`}
+                                >
+                                  Descripción del enlace (opcional)
+                                </label>
+                                <input
+                                  id={`descripcion-${item.id}`}
+                                  name="descripcion"
+                                  maxLength={300}
+                                  className="field min-h-11 text-xs"
+                                />
+                              </div>
+                              <button type="submit" className="button-secondary text-xs">
+                                Añadir enlace
+                              </button>
+                            </fieldset>
+                          </form>
+                          <div className="col-span-2">
+                            <label className="label-caps mb-1 block" htmlFor={`archivo-${item.id}`}>
+                              Adjuntar archivo (PDF, imagen o documento, máx. 5 MB)
+                            </label>
+                            <input
+                              id={`archivo-${item.id}`}
+                              type="file"
+                              accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.txt"
+                              className="field min-h-11 text-xs"
+                              disabled={ocupado}
+                              onChange={(event) => {
+                                const archivo = event.currentTarget.files?.[0]
+                                event.currentTarget.value = ''
+                                if (archivo) void subirArchivo(item.id, archivo)
+                              }}
+                            />
+                            {subiendoItemId === item.id && (
+                              <p className="mt-2" role="status">
+                                Subiendo archivo…
+                              </p>
+                            )}
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 )
@@ -380,7 +501,7 @@ export function EvaluacionDetalle() {
             type="button"
             className="button-secondary"
             onClick={() => guardar(false)}
-            disabled={busy}
+            disabled={ocupado}
           >
             <Save size={16} aria-hidden="true" /> Guardar respuestas
           </button>
@@ -388,7 +509,7 @@ export function EvaluacionDetalle() {
             type="button"
             className="button-primary"
             onClick={() => guardar(true)}
-            disabled={busy}
+            disabled={ocupado}
           >
             <Check size={16} aria-hidden="true" /> Finalizar y registrar
           </button>

@@ -37,8 +37,10 @@ export interface ReporteData {
 const finalY = (doc: jsPDF): number =>
   (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 60
 
-const safeText = (text: string): string =>
-  text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').slice(0, 180)
+const normalizarTexto = (text: string): string =>
+  text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-')
+
+const safeText = (text: string): string => normalizarTexto(text).slice(0, 180)
 
 export function construirReporte(evaluacionId: number, resumen: ResumenCalculo): ReporteData {
   const evaluacion = obtenerEvaluacion(evaluacionId)
@@ -49,16 +51,15 @@ export function construirReporte(evaluacionId: number, resumen: ResumenCalculo):
   const respuestas = new Map(
     obtenerRespuestas(evaluacionId).map((respuesta) => [respuesta.itemId, respuesta]),
   )
-  const evidencias = new Map(
-    obtenerEvidencias([...respuestas.values()].map((respuesta) => respuesta.id)).map(
-      (evidencia) => [evidencia.respuestaId, evidencia],
-    ),
+  const evidencias = Map.groupBy(
+    obtenerEvidencias([...respuestas.values()].map((respuesta) => respuesta.id)),
+    (evidencia) => evidencia.respuestaId,
   )
 
   const items = norma.apartados.flatMap((apartado) =>
     apartado.items.map((item) => {
       const respuesta = respuestas.get(item.id)
-      const evidencia = respuesta ? evidencias.get(respuesta.id) : undefined
+      const adjuntas = respuesta ? (evidencias.get(respuesta.id) ?? []) : []
       return {
         codigo: item.codigo,
         apartado: apartado.codigo,
@@ -67,7 +68,12 @@ export function construirReporte(evaluacionId: number, resumen: ResumenCalculo):
         responsable: respuesta?.responsable ?? '',
         fecha: respuesta?.fecha ?? '',
         observacion: respuesta?.observacion ?? '',
-        evidencia: evidencia ? `${evidencia.tipo}: ${evidencia.ruta}` : '',
+        evidencia: adjuntas
+          .map(
+            ({ tipo, ruta, descripcion }) =>
+              `${tipo}: ${ruta}${descripcion ? ` (${descripcion})` : ''}`,
+          )
+          .join('\n'),
       }
     }),
   )
@@ -128,7 +134,7 @@ export function generarPdf(reporte: ReporteData): Buffer {
       safeText(item.valor),
       safeText(item.responsable),
       item.fecha,
-      safeText(item.evidencia),
+      normalizarTexto(item.evidencia),
     ]),
     theme: 'striped',
     styles: { fontSize: 7, cellPadding: 1.5 },
@@ -204,7 +210,7 @@ export async function generarXlsx(reporte: ReporteData): Promise<Buffer> {
     { header: 'Responsable', width: 20 },
     { header: 'Fecha', width: 14 },
     { header: 'Observacion', width: 50 },
-    { header: 'Evidencia', width: 40 },
+    { header: 'Evidencia', width: 40, style: { alignment: { wrapText: true, vertical: 'top' } } },
   ]
   itemsHoja.addRows(
     reporte.items.map((item) => [

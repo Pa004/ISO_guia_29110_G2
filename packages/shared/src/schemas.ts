@@ -35,6 +35,7 @@ export const respuestaSchema = z.object({
     )
     .optional()
     .default([]),
+  evidenciasEliminadas: z.array(z.number().int().positive()).optional().default([]),
 })
 
 export const respuestasBatchSchema = z.object({
