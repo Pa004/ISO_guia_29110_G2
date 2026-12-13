@@ -37,15 +37,14 @@ export function Biblioteca() {
       })
   }, [])
 
-  const normas = useMemo(
-    () =>
-      (catalogo?.normas ?? []).filter((norma) => {
-        const texto =
-          `${norma.codigo} ${norma.titulo} ${norma.tituloResumido} ${norma.introduccion}`.toLowerCase()
-        return texto.includes(termino.toLowerCase()) && (grupo === '' || norma.grupo === grupo)
-      }),
-    [catalogo, termino, grupo],
-  )
+  const normas = useMemo(() => {
+    const query = termino.trim().toLowerCase()
+    return (catalogo?.normas ?? []).filter((norma) => {
+      const texto =
+        `${norma.codigo} ${norma.titulo} ${norma.tituloResumido} ${norma.introduccion}`.toLowerCase()
+      return texto.includes(query) && (grupo === '' || norma.grupo === grupo)
+    })
+  }, [catalogo, termino, grupo])
 
   return (
     <>
@@ -91,70 +90,64 @@ export function Biblioteca() {
                 {normas.length} documentos visibles
               </p>
             </div>
-            <svg viewBox="0 0 620 480" className="min-w-[600px]">
-              {DOCUMENT_GROUPS.map((key) => {
-                const pos = columns[key]
-                const items = catalogo.normas.filter((norma) => norma.grupo === key)
-                return (
-                  <g key={key}>
-                    <text
-                      x={pos.x}
-                      y={pos.y - 12}
-                      className="fill-ink font-sans text-[11px] font-semibold uppercase tracking-widest"
-                    >
-                      {GROUP_LABELS[key]}
-                    </text>
-                    {items.map((norma, index) => (
-                      <g key={norma.id}>
-                        <line
-                          x1={pos.x + 60}
-                          y1={pos.y + 8}
-                          x2={pos.x + 6}
-                          y2={pos.y + 34 + index * 34}
-                          stroke="var(--color-line)"
-                          strokeWidth="1"
-                        />
-                        <a
-                          href={`#norma-${norma.id}`}
-                          aria-label={`Ir a la ficha de ${norma.codigo}`}
-                        >
-                          <circle cx={pos.x + 60} cy={pos.y + 8} r="6" fill="var(--color-accent)" />
-                        </a>
-                      </g>
-                    ))}
-                  </g>
-                )
-              })}
-              {catalogo.normas.map((norma) => {
-                const key = norma.grupo as DocumentGroup
-                const pos = columns[key] ?? columns.guias
-                const index = catalogo.normas.filter(
-                  (item) => item.grupo === key && item.id < norma.id,
-                ).length
-                return (
-                  <g key={`n-${norma.id}`}>
-                    <a href={`#norma-${norma.id}`} aria-label={`Ir a la ficha de ${norma.codigo}`}>
-                      <rect
-                        x={pos.x}
-                        y={pos.y + 20 + index * 34}
-                        width="170"
-                        height="26"
-                        rx="4"
-                        fill="var(--color-paper-deep)"
-                        stroke="var(--color-line)"
-                      />
+            {normas.length === 0 ? (
+              <p className="text-sm text-ink-soft">
+                No hay documentos visibles en el mapa para los filtros aplicados.
+              </p>
+            ) : (
+              <svg viewBox="0 0 620 480" className="min-w-[600px]">
+                {DOCUMENT_GROUPS.map((key) => {
+                  const pos = columns[key]
+                  const items = normas.filter((norma) => norma.grupo === key)
+                  if (items.length === 0) return null
+                  return (
+                    <g key={key}>
                       <text
-                        x={pos.x + 9}
-                        y={pos.y + 37 + index * 34}
-                        className="fill-ink font-sans text-[10px]"
+                        x={pos.x}
+                        y={pos.y - 12}
+                        className="fill-ink font-sans text-[11px] font-semibold uppercase tracking-widest"
                       >
-                        {norma.codigo} · {norma.tituloResumido.slice(0, 20)}
+                        {GROUP_LABELS[key]}
                       </text>
-                    </a>
-                  </g>
-                )
-              })}
-            </svg>
+                      <circle cx={pos.x + 60} cy={pos.y + 8} r="6" fill="var(--color-accent)" />
+                      {items.map((norma, index) => (
+                        <g key={norma.id}>
+                          <line
+                            x1={pos.x + 60}
+                            y1={pos.y + 8}
+                            x2={pos.x + 6}
+                            y2={pos.y + 34 + index * 34}
+                            stroke="var(--color-line)"
+                            strokeWidth="1"
+                          />
+                          <a
+                            href={`#norma-${norma.id}`}
+                            aria-label={`Ir a la ficha de ${norma.codigo}`}
+                          >
+                            <rect
+                              x={pos.x}
+                              y={pos.y + 20 + index * 34}
+                              width="170"
+                              height="26"
+                              rx="4"
+                              fill="var(--color-paper-deep)"
+                              stroke="var(--color-line)"
+                            />
+                            <text
+                              x={pos.x + 9}
+                              y={pos.y + 37 + index * 34}
+                              className="fill-ink font-sans text-[10px]"
+                            >
+                              {norma.codigo} · {norma.tituloResumido.slice(0, 20)}
+                            </text>
+                          </a>
+                        </g>
+                      ))}
+                    </g>
+                  )
+                })}
+              </svg>
+            )}
             <p className="mt-3 text-xs text-ink-soft">
               Los nodos están agrupados por tipo de documento. Cada enlace abre la ficha
               correspondiente en la lista inferior.
