@@ -19,7 +19,7 @@ import {
   impactoNorma,
   listarUsuarios,
 } from '../db/repository.js'
-import { HttpError, requireRole } from '../plugins/auth.js'
+import { HttpError, requireRole, requireUser } from '../plugins/auth.js'
 import { hashPassword } from '../services/auth.js'
 
 export async function adminRoutes(app: FastifyInstance): Promise<void> {
@@ -40,8 +40,10 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
   })
 
   app.delete<{ Params: { id: string } }>('/api/admin/usuarios/:id', soloAdmin, async (request) => {
-    if (!eliminarUsuario(Number(request.params.id)))
-      throw new HttpError(404, 'Usuario no encontrado')
+    const id = Number(request.params.id)
+    if (requireUser(request).id === id)
+      throw new HttpError(409, 'No puedes eliminar tu propio usuario activo')
+    if (!eliminarUsuario(id)) throw new HttpError(404, 'Usuario no encontrado')
     return { ok: true }
   })
 

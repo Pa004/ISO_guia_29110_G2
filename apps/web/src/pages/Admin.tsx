@@ -9,6 +9,7 @@ import {
   type Usuario,
 } from '@iso/shared'
 import { api } from '../lib/api'
+import { useAuth } from '../context/AuthContext'
 import { ErrorMessage, PageHeader } from '../components/ui'
 
 interface ImpactoNorma {
@@ -27,9 +28,11 @@ interface BorradoPendiente {
 }
 
 export function Admin() {
+  const { user } = useAuth()
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [normas, setNormas] = useState<Norma[]>([])
   const [familias, setFamilias] = useState<Familia[]>([])
+  const [cargado, setCargado] = useState(false)
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
   const [pendiente, setPendiente] = useState<BorradoPendiente | null>(null)
@@ -78,6 +81,8 @@ export function Admin() {
         setUsuarios(usuariosData)
         setNormas(catalogo.normas)
         setFamilias(catalogo.familias)
+        setCargado(true)
+        setError('')
       })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : 'Error al cargar'),
@@ -148,6 +153,24 @@ export function Admin() {
       items: apartadoItem.items.length,
     })),
   )
+
+  if (error && !cargado)
+    return (
+      <>
+        <PageHeader eyebrow="M7 · Administración" title="Gestión del contenido y los usuarios" />
+        <ErrorMessage message={error} />
+      </>
+    )
+
+  if (!cargado)
+    return (
+      <>
+        <PageHeader eyebrow="M7 · Administración" title="Gestión del contenido y los usuarios" />
+        <p className="text-ink-soft" role="status">
+          Cargando administración…
+        </p>
+      </>
+    )
 
   return (
     <>
@@ -265,20 +288,24 @@ export function Admin() {
                 <span>
                   {item.nombre} <span className="text-xs text-ink-soft">· {item.rol}</span>
                 </span>
-                <button
-                  type="button"
-                  aria-label={`Eliminar usuario ${item.nombre}`}
-                  className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
-                  onClick={() =>
-                    pedirBorrado(
-                      `/api/admin/usuarios/${item.id}`,
-                      `Eliminar el usuario ${item.nombre}`,
-                      [],
-                    )
-                  }
-                >
-                  <Trash2 size={15} />
-                </button>
+                {item.id === user?.id ? (
+                  <span className="text-xs text-ink-soft">Sesión actual</span>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`Eliminar usuario ${item.nombre}`}
+                    className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
+                    onClick={() =>
+                      pedirBorrado(
+                        `/api/admin/usuarios/${item.id}`,
+                        `Eliminar el usuario ${item.nombre}`,
+                        [],
+                      )
+                    }
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -344,22 +371,26 @@ export function Admin() {
           </h2>
           <form
             className="grid gap-3 sm:grid-cols-2"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault()
-              enviar(
-                '/api/admin/normas',
-                {
-                  ...norma,
-                  familiaId: Number(norma.familiaId),
-                  anio: Number(norma.anio),
-                  orden: Number(norma.orden),
-                  fuentes: ['ISO/IEC (Registro interno).'],
-                  contenidoPrincipal: ['Contenido por registrar.'],
-                  perfilesRelacionados: [],
-                  normasVinculadas: [],
-                },
-                'Norma registrada',
-              )
+              if (
+                await enviar(
+                  '/api/admin/normas',
+                  {
+                    ...norma,
+                    familiaId: Number(norma.familiaId),
+                    anio: Number(norma.anio),
+                    orden: Number(norma.orden),
+                    fuentes: ['ISO/IEC (Registro interno).'],
+                    contenidoPrincipal: ['Contenido por registrar.'],
+                    perfilesRelacionados: [],
+                    normasVinculadas: [],
+                  },
+                  'Norma registrada',
+                )
+              ) {
+                setNorma((actual) => ({ ...actual, codigo: '', titulo: '', tituloResumido: '' }))
+              }
             }}
           >
             <select
@@ -469,13 +500,17 @@ export function Admin() {
           </h2>
           <form
             className="grid gap-3 sm:grid-cols-2"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault()
-              enviar(
-                '/api/admin/apartados',
-                { ...apartado, normaId: Number(apartado.normaId), orden: Number(apartado.orden) },
-                'Apartado registrado',
-              )
+              if (
+                await enviar(
+                  '/api/admin/apartados',
+                  { ...apartado, normaId: Number(apartado.normaId), orden: Number(apartado.orden) },
+                  'Apartado registrado',
+                )
+              ) {
+                setApartado((actual) => ({ ...actual, codigo: '', nombre: '' }))
+              }
             }}
           >
             <select
@@ -520,13 +555,22 @@ export function Admin() {
           </h2>
           <form
             className="grid gap-3 sm:grid-cols-2"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault()
-              enviar(
-                '/api/admin/items',
-                { ...item, apartadoId: Number(item.apartadoId), orden: Number(item.orden) },
-                'Ítem registrado',
-              )
+              if (
+                await enviar(
+                  '/api/admin/items',
+                  { ...item, apartadoId: Number(item.apartadoId), orden: Number(item.orden) },
+                  'Ítem registrado',
+                )
+              ) {
+                setItem((actual) => ({
+                  ...actual,
+                  codigo: '',
+                  enunciado: '',
+                  productoEsperado: '',
+                }))
+              }
             }}
           >
             <select

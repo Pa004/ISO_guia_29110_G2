@@ -270,13 +270,22 @@ describe('API del sistema ISO-Guía 29110', () => {
       url: '/api/auth/login',
       payload: { correo: 'admin@isoguia.local', contrasena: 'Admin1234' },
     })
+    const adminCookie = cookieOf(admin)
+    const adminId = admin.json<{ id: number }>().id
     const permitido = await app.inject({
       method: 'GET',
       url: '/api/admin/usuarios',
-      headers: { cookie: cookieOf(admin) },
+      headers: { cookie: adminCookie },
     })
     expect(permitido.statusCode).toBe(200)
     expect(permitido.json<unknown[]>()).toHaveLength(3)
+
+    const autoborrado = await app.inject({
+      method: 'DELETE',
+      url: `/api/admin/usuarios/${adminId}`,
+      headers: { cookie: adminCookie },
+    })
+    expect(autoborrado.statusCode).toBe(409)
   })
 
   it('permite registrar una familia nueva y una norma sin cambiar el código', async () => {
