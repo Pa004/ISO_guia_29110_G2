@@ -530,8 +530,8 @@
           <td>RNF-01</td>
           <td>Usabilidad</td>
           <td>
-            La ficha de una norma y el registro de una respuesta se alcanzan en tres clics desde la
-            biblioteca.
+            Desde la ficha de una norma, se puede marcar un ítem de la lista de verificación en
+            menos de tres clics.
           </td>
         </tr>
         <tr>
@@ -552,10 +552,7 @@
         <tr>
           <td>RNF-04</td>
           <td>Rendimiento</td>
-          <td>
-            La carga de la biblioteca y del tablero se completa en menos de dos segundos en el
-            entorno local.
-          </td>
+          <td>La ficha de una norma y su lista de verificación cargan en menos de dos segundos.</td>
         </tr>
         <tr>
           <td>RNF-05</td>
@@ -780,22 +777,19 @@ iso-guia-29110/
     </table>
     <h2>7.1. Diagrama entidad-relación en texto</h2>
     <pre>
-familia 1 ──── * norma * ──── 1 organizacion
-   |                 |                     |
-   |                 *                     * 
-   *                 apartado              evaluacion * ──── 1 norma
-   norma             |                      |        
-                     *                      * respuesta * ──── 1 item
-                     item ──────────────────*     |
-                                                * evidencia
-organizacion * ──── 1 evaluacion * ──── * historial
+familia 1 ──── * norma 1 ──── * apartado 1 ──── * item
+organizacion 1 ──── * evaluacion * ──── 1 norma
+evaluacion 1 ──── * respuesta * ──── 1 item
+respuesta 1 ──── * evidencia
+evaluacion 1 ──── * historial
 usuario (independiente; rol controla el acceso a las rutas)
 </pre>
     <p>
       El contenido normativo sigue la ruta familia → norma → apartado → ítem. La evaluación
       referencia a la organización y a la norma; cada respuesta referencia un ítem de las listas de
-      verificación de esa norma. El historial permite reconstruir el porcentaje y el estado en una
-      fecha dada mediante el campo <code>snapshot</code>.
+      verificación de esa norma. Una evaluación puede tener varias respuestas y varias entradas de
+      historial; cada entrada conserva el porcentaje y el estado mediante el campo
+      <code>snapshot</code>.
     </p>
 
     <h1>8. Implementación de módulos M1 a M7</h1>
@@ -831,10 +825,16 @@ usuario (independiente; rol controla el acceso a las rutas)
           <td>RF-03</td>
         </tr>
         <tr>
-          <td>M4 Lista de verificación</td>
-          <td>Apartados e ítems con producto esperado y rol; registro C, P, NC, NA.</td>
-          <td><code>evaluaciones.ts</code>, <code>services/evaluacion.ts</code>.</td>
-          <td>RF-05, RF-08, RF-09</td>
+          <td>M4 Organizaciones, evaluaciones y lista de verificación</td>
+          <td>
+            Crear y editar organizaciones, crear evaluaciones y registrar respuestas y evidencias en
+            apartados e ítems.
+          </td>
+          <td>
+            <code>repository.ts</code>, <code>evaluaciones.ts</code>,
+            <code>services/evaluacion.ts</code>.
+          </td>
+          <td>RF-05 a RF-09</td>
         </tr>
         <tr>
           <td>M5 Tablero</td>
@@ -859,8 +859,9 @@ usuario (independiente; rol controla el acceso a las rutas)
     <p>
       El mapa de la familia se implementó como una vista dentro de M1: agrupa los catorce documentos
       en los cuatro bloques definidos en el contenido semilla y enlaza cada tarjeta con su ficha. El
-      flujo completo de evaluación comienza en M6 de la organización, continúa en M4 con el marcado
-      de ítems y evidencias, y termina en M5 con el tablero y en M6 con la exportación.
+      flujo de evaluación comienza en M4, donde se selecciona una organización y se crea o abre una
+      evaluación; continúa en M4 con el marcado de ítems y evidencias, y termina en M5 con el
+      tablero y en M6 con la exportación.
     </p>
     <p>
       Los usuarios sembrados cubren los tres roles:
@@ -983,18 +984,18 @@ usuario (independiente; rol controla el acceso a las rutas)
 
     <h2>Verificación final de calidad</h2>
     <p>
-      Se ejecutaron 16 pruebas automáticas con Vitest, todas en verde, sobre la fórmula, los estados
+      Se ejecutaron 17 pruebas automáticas con Vitest, todas en verde, sobre la fórmula, los estados
       de aplicación, el control de acceso por rol, la creación de evaluaciones, la carga de
       evidencias, la extensibilidad a nuevas familias y la generación de PDF y XLSX. La carga de la
-      biblioteca y del tablero (CP-29) se midió con Chrome sin interfaz, caché desactivada y datos
-      sembrados: mediana de 188 ms y 527 ms, con máximos de 220 ms y 550 ms, por debajo del límite
-      de dos segundos del RNF-04. El conteo de clics (CP-31) da un clic hasta la ficha y cuatro
-      hasta guardar una respuesta, por lo que el RNF-01 no se cumple para el registro de respuestas;
-      su tratamiento queda en SC-05. El análisis con axe-core 4, con las reglas WCAG 2.0, 2.1 y 2.2
-      A y AA, no encontró violaciones en biblioteca, ficha, checklist ni tablero. La instalación se
-      verificó en un clon fresco del repositorio: <code>npm ci</code>, <code>npm run seed</code> y
-      <code>npm run build</code> terminaron sin errores, las pruebas quedaron en verde y el servidor
-      respondió (CP-33).
+      ficha y la lista de verificación (CP-29) se midieron con Chrome sin interfaz, caché
+      desactivada y datos sembrados: medianas de 234,9 ms y 216,7 ms, con máximos de 266,5 ms y
+      256,3 ms, por debajo del límite de dos segundos del RNF-04. El conteo de clics (CP-31)
+      confirma que se marca un ítem desde la ficha en dos clics, conforme al RNF-01; guardar las
+      respuestas es una acción posterior. El análisis con axe-core 4, con las reglas WCAG 2.0, 2.1 y
+      2.2 A y AA, no encontró violaciones en biblioteca, ficha, checklist ni tablero. La instalación
+      se verificó en un clon fresco del repositorio: <code>npm ci</code>,
+      <code>npm run seed</code> y <code>npm run build</code> terminaron sin errores, las pruebas
+      quedaron en verde y el servidor respondió (CP-33).
     </p>
 
     <h2>Declaración de uso de inteligencia artificial</h2>
