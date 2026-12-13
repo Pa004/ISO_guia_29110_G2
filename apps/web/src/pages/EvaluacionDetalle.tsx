@@ -4,6 +4,7 @@ import { Check, Save } from 'lucide-react'
 import {
   ANSWER_LABELS,
   ANSWER_VALUES,
+  describirRoles,
   STATUS_INTERPRETATIONS,
   STATUS_LABELS,
   type AnswerValue,
@@ -305,7 +306,8 @@ export function EvaluacionDetalle() {
                         {item.enunciado}
                       </p>
                       <p className="mt-1 text-xs text-ink-soft">
-                        Evidencia esperada: {item.productoEsperado} · Rol: {item.rolResponsable}
+                        Evidencia esperada: {item.productoEsperado} · Rol:{' '}
+                        {describirRoles(item.rolResponsable)}
                       </p>
                       <div
                         className="mt-3 flex flex-wrap gap-1"

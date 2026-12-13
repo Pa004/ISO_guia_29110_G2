@@ -1,4 +1,10 @@
-import { STATUS_LABELS, ANSWER_LABELS, type Brecha, type ResumenCalculo } from '@iso/shared'
+import {
+  STATUS_LABELS,
+  ANSWER_LABELS,
+  describirRoles,
+  type Brecha,
+  type ResumenCalculo,
+} from '@iso/shared'
 import ExcelJS from 'exceljs'
 import { jsPDF } from 'jspdf'
 import { autoTable } from 'jspdf-autotable'
@@ -25,6 +31,7 @@ export interface ReporteData {
     codigo: string
     apartado: string
     enunciado: string
+    rol: string
     valor: string
     responsable: string
     fecha: string
@@ -64,6 +71,7 @@ export function construirReporte(evaluacionId: number, resumen: ResumenCalculo):
         codigo: item.codigo,
         apartado: apartado.codigo,
         enunciado: item.enunciado,
+        rol: describirRoles(item.rolResponsable),
         valor: respuesta ? ANSWER_LABELS[respuesta.valor] : 'Sin evaluar',
         responsable: respuesta?.responsable ?? '',
         fecha: respuesta?.fecha ?? '',
@@ -127,10 +135,11 @@ export function generarPdf(reporte: ReporteData): Buffer {
   doc.text('Detalle de la lista de verificacion', 14, y1)
   autoTable(doc, {
     startY: y1 + 4,
-    head: [['Codigo', 'Item', 'Respuesta', 'Responsable', 'Fecha', 'Evidencia']],
+    head: [['Codigo', 'Item', 'Rol', 'Respuesta', 'Responsable', 'Fecha', 'Evidencia']],
     body: reporte.items.map((item) => [
       item.codigo,
       safeText(item.enunciado),
+      safeText(item.rol),
       safeText(item.valor),
       safeText(item.responsable),
       item.fecha,
@@ -139,7 +148,7 @@ export function generarPdf(reporte: ReporteData): Buffer {
     theme: 'striped',
     styles: { fontSize: 7, cellPadding: 1.5 },
     headStyles: { fillColor: [28, 37, 51] },
-    columnStyles: { 1: { cellWidth: 70 }, 5: { cellWidth: 32 } },
+    columnStyles: { 1: { cellWidth: 58 }, 2: { cellWidth: 26 }, 6: { cellWidth: 28 } },
   })
 
   const y2 = finalY(doc) + 10
@@ -206,6 +215,7 @@ export async function generarXlsx(reporte: ReporteData): Promise<Buffer> {
     { header: 'Apartado', width: 14 },
     { header: 'Codigo', width: 14 },
     { header: 'Item a verificar', width: 70 },
+    { header: 'Rol', width: 34 },
     { header: 'Respuesta', width: 22 },
     { header: 'Responsable', width: 20 },
     { header: 'Fecha', width: 14 },
@@ -217,6 +227,7 @@ export async function generarXlsx(reporte: ReporteData): Promise<Buffer> {
       item.apartado,
       item.codigo,
       item.enunciado,
+      item.rol,
       item.valor,
       item.responsable,
       item.fecha,

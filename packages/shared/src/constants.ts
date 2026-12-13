@@ -36,6 +36,38 @@ export const STATUS_INTERPRETATIONS: Record<ApplicationStatus, string> = {
   'no-aplicable': 'Ningún ítem de la norma aplica al contexto evaluado.',
 }
 
+// Roles del Perfil Básico (ISO/IEC 29110-5-1-2) que se asignan a los ítems de verificación.
+export const BASIC_PROFILE_ROLES = ['GP', 'LT', 'CL', 'AN', 'DIS', 'PR', 'ET'] as const
+export type BasicProfileRole = (typeof BASIC_PROFILE_ROLES)[number]
+
+export const BASIC_PROFILE_ROLE_LABELS: Record<BasicProfileRole, string> = {
+  GP: 'Gestor del proyecto',
+  LT: 'Líder técnico',
+  CL: 'Cliente',
+  AN: 'Analista',
+  DIS: 'Diseñador',
+  PR: 'Programador',
+  ET: 'Equipo de trabajo',
+}
+
+export function separarRoles(texto: string): string[] {
+  return texto
+    .split(',')
+    .map((rol) => rol.trim())
+    .filter(Boolean)
+}
+
+// Las siglas desconocidas se conservan para que otras familias definan sus propios roles.
+export function describirRoles(texto: string): string {
+  return separarRoles(texto)
+    .map((rol) =>
+      rol in BASIC_PROFILE_ROLE_LABELS
+        ? `${rol} (${BASIC_PROFILE_ROLE_LABELS[rol as BasicProfileRole]})`
+        : rol,
+    )
+    .join(', ')
+}
+
 export const ROLES = ['administrador', 'evaluador', 'consultor'] as const
 export type Role = (typeof ROLES)[number]
 

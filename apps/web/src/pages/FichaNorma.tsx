@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowUpRight, ExternalLink } from 'lucide-react'
-import { ACCESS_LABELS, GROUP_LABELS, type Norma } from '@iso/shared'
+import { ACCESS_LABELS, describirRoles, GROUP_LABELS, type Norma } from '@iso/shared'
 import { api } from '../lib/api'
 import { EmptyState, ErrorMessage } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -153,7 +153,9 @@ export function FichaNorma() {
                     >
                       <span className="font-medium text-accent">{item.codigo}</span>
                       <span>{item.enunciado}</span>
-                      <span className="text-xs text-ink-soft">{item.rolResponsable}</span>
+                      <span className="text-xs text-ink-soft">
+                        {describirRoles(item.rolResponsable)}
+                      </span>
                     </li>
                   ))}
                 </ul>

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import {
   ACCESS_TYPES,
+  BASIC_PROFILE_ROLE_LABELS,
+  BASIC_PROFILE_ROLES,
   DOCUMENT_GROUPS,
   ROLES,
   type Familia,
@@ -614,11 +616,19 @@ export function Admin() {
             <input
               aria-label="Rol responsable"
               className="field"
-              placeholder="Rol"
+              placeholder="Rol (GP, LT, CL…)"
+              list="roles-perfil-basico"
               value={item.rolResponsable}
               onChange={(event) => setItem({ ...item, rolResponsable: event.target.value })}
               required
             />
+            <datalist id="roles-perfil-basico">
+              {BASIC_PROFILE_ROLES.map((rol) => (
+                <option key={rol} value={rol}>
+                  {BASIC_PROFILE_ROLE_LABELS[rol]}
+                </option>
+              ))}
+            </datalist>
             <button type="submit" className="button-primary sm:col-span-2">
               Registrar ítem
             </button>
