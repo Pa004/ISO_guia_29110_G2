@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Role } from '@iso/shared'
-import { api } from '../lib/api'
+import { ApiError, api } from '../lib/api'
 
 interface SessionUser {
   id: number
@@ -24,13 +24,32 @@ const AuthContext = createContext<AuthValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null)
   const [loading, setLoading] = useState(true)
+  const [serviceUnavailable, setServiceUnavailable] = useState(false)
+  const requestIdRef = useRef(0)
+
+  const checkSession = useCallback(async () => {
+    const requestId = ++requestIdRef.current
+    setLoading(true)
+    setServiceUnavailable(false)
+    try {
+      const session = await api<SessionUser>('/api/auth/me')
+      if (requestId !== requestIdRef.current) return
+      setUser(session)
+    } catch (cause: unknown) {
+      if (requestId !== requestIdRef.current) return
+      if (cause instanceof ApiError && cause.status === 401) {
+        setUser(null)
+      } else {
+        setServiceUnavailable(true)
+      }
+    } finally {
+      if (requestId === requestIdRef.current) setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    api<SessionUser>('/api/auth/me')
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false))
-  }, [])
+    void checkSession()
+  }, [checkSession])
 
   const login = useCallback(async (correo: string, contrasena: string) => {
     const session = await api<SessionUser>('/api/auth/login', {
@@ -57,7 +76,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, loading, login, logout],
   )
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={value}>
+      {serviceUnavailable ? (
+        <main className="flex min-h-dvh items-center justify-center px-6 py-12">
+          <section className="card w-full max-w-md space-y-4" role="alert">
+            <p className="label-caps text-accent">Estado del servicio</p>
+            <h1 className="text-3xl">Servicio no disponible</h1>
+            <p className="text-sm text-ink-soft">
+              No fue posible verificar tu sesión debido a un fallo de conexión o a que el servidor
+              no está disponible en este momento.
+            </p>
+            <button type="button" className="button-primary" onClick={() => void checkSession()}>
+              Reintentar
+            </button>
+          </section>
+        </main>
+      ) : (
+        children
+      )}
+    </AuthContext.Provider>
+  )
 }
 
 export function useAuth(): AuthValue {
