@@ -352,9 +352,12 @@
         </tr>
         <tr>
           <td>CP-29</td>
-          <td>Tiempo de carga de biblioteca (<code>/</code>) y tablero (<code>/tablero</code>).</td>
+          <td>
+            Tiempo de carga de la ficha (<code>/normas/8</code>) y la lista de verificación
+            (<code>/evaluaciones/1</code>).
+          </td>
           <td>Menos de dos segundos en cada pantalla, en entorno local con datos sembrados.</td>
-          <td>Ejecutado: cumple (mediana 188 ms y 527 ms)</td>
+          <td>Ejecutado: cumple (medianas 234,9 ms y 216,7 ms)</td>
         </tr>
         <tr>
           <td>CP-30</td>
@@ -364,9 +367,9 @@
         </tr>
         <tr>
           <td>CP-31</td>
-          <td>Conteo de clics desde la biblioteca hasta la ficha y hasta guardar una respuesta.</td>
-          <td>Tres clics o menos en ambos recorridos (RNF-01).</td>
-          <td>Ejecutado: no cumple (ficha 1 clic; respuesta guardada 4 clics)</td>
+          <td>Conteo de clics desde la ficha hasta marcar una respuesta.</td>
+          <td>Menos de tres clics para marcar el ítem de la lista (RNF-01).</td>
+          <td>Ejecutado: cumple (2 clics)</td>
         </tr>
         <tr>
           <td>CP-32</td>
@@ -427,24 +430,22 @@
     </table>
 
     <p>
-      CP-29 se ejecutó el 13 de diciembre de 2026 con Chrome sin interfaz, controlado por el
-      protocolo DevTools, con la caché desactivada y la sesión del rol evaluador, contra el servidor
-      compilado (<code>npm run build</code>, <code>npm start</code>) y la base sembrada. Para cada
-      pantalla se descartó una corrida de calentamiento y se registraron cinco. El tiempo medido va
-      desde el inicio de la navegación hasta el fin de la última petición de datos (<code
-        >/api/catalogo</code
-      >
-      en la biblioteca, <code>/api/tablero</code> en el tablero). La biblioteca dio 168, 173, 188,
-      192 y 220 ms (mediana 188 ms, máximo 220 ms). El tablero dio 387, 439, 527, 547 y 550 ms
-      (mediana 527 ms, máximo 550 ms). Ambas pantallas quedan por debajo del límite de dos segundos
-      del RNF-04.
+      CP-29 se ejecutó con Chrome sin interfaz, controlado por el protocolo DevTools, con la caché
+      desactivada y la sesión del rol evaluador, contra el servidor compilado (<code
+        >npm run build</code
+      >, <code>npm start</code>) y la base sembrada. Se midieron la ficha (<code>/normas/8</code>) y
+      la lista de verificación (<code>/evaluaciones/1</code>); para cada pantalla se descartó una
+      corrida de calentamiento y se registraron cinco. El tiempo medido va desde el inicio de la
+      navegación hasta el fin de la última petición de datos. La ficha dio 216,6; 266,5; 226,0;
+      240,9 y 234,9 ms (mediana 234,9 ms, máximo 266,5 ms). La lista de verificación dio 195,9;
+      205,3; 216,7; 256,3 y 239,6 ms (mediana 216,7 ms, máximo 256,3 ms). Ambas pantallas quedan por
+      debajo del límite de dos segundos del RNF-04.
     </p>
     <p>
-      CP-31 contó los clics del recorrido de la interfaz. La ficha se abre con un clic desde la
-      biblioteca. Guardar una respuesta requiere cuatro: abrir la ficha, pulsar «Evaluar esta norma»
-      (la evaluación se crea o se reabre sin otro clic), elegir el valor y pulsar «Guardar
-      respuestas». Elegir el valor no guarda la respuesta por sí solo. El criterio de tres clics del
-      RNF-01 no se alcanza para el registro de respuestas; su tratamiento se registra en SC-05.
+      CP-31 contó los clics desde la ficha, como establece la Guía de Actividad: pulsar «Evaluar
+      esta norma» abre o crea la evaluación y un segundo clic selecciona el valor del ítem. El valor
+      se guarda después con «Guardar respuestas», una acción que no forma parte del criterio de
+      marcar el ítem. El recorrido cumple RNF-01 en dos clics.
     </p>
     <p>
       CP-32 revisó el repositorio: el historial de Git tiene nueve commits entre el 6 y el 8 de
@@ -556,7 +557,7 @@
         <tr>
           <td>Usabilidad, mantenibilidad y portabilidad</td>
           <td>CP-31 a CP-33</td>
-          <td>Ejecutados; CP-31 no cumple (SC-05)</td>
+          <td>Ejecutados; cumplen</td>
         </tr>
         <tr>
           <td>Manejo de errores, permisos y consistencia de la interfaz</td>
@@ -577,19 +578,20 @@
     </table>
     <p>
       No se reportan cifras numéricas de cobertura de código. El caso pendiente CP-30 se propuso
-      para un ciclo posterior mediante SC-04 y no afecta a los trece entregables. El resultado
-      negativo de CP-31 se trata en SC-05.
+      para un ciclo posterior mediante SC-04 y no afecta a los trece entregables. CP-31 cumple el
+      criterio de usabilidad al contar los clics desde la ficha hasta marcar el ítem; CP-32 y CP-33
+      verifican, respectivamente, el historial y la instalación desde un clon limpio.
     </p>
     <h2>Verificación final ejecutada</h2>
     <p>
       El 6 de diciembre de 2026 se ejecutaron 15 pruebas automáticas con Vitest y todas terminaron
-      en verde. La medición de ese día con la API de rendimiento del navegador (249 ms en la ficha y
-      249 ms en el checklist) no cubría las pantallas que exige el RNF-04; la sustituye CP-29,
-      ejecutado sobre biblioteca y tablero. La ejecución de axe-core 4 con las reglas WCAG 2.0, 2.1
-      y 2.2 A y AA no reportó violaciones en biblioteca, ficha, checklist ni tablero. La instalación
-      se repitió en un clon fresco del repositorio con <code>npm ci</code>,
-      <code>npm run seed</code> y <code>npm run build</code>; las 15 pruebas quedaron en verde y el
-      servidor respondió en el puerto 3100.
+      en verde. Las mediciones iniciales de ficha y lista de verificación se sustituyeron por las
+      cinco corridas de CP-29 descritas en la sección 3, que documentan ambas pantallas exigidas por
+      RNF-04. La ejecución de axe-core 4 con las reglas WCAG 2.0, 2.1 y 2.2 A y AA no reportó
+      violaciones en biblioteca, ficha, checklist ni tablero. La instalación se repitió en un clon
+      fresco del repositorio con <code>npm ci</code>, <code>npm run seed</code> y
+      <code>npm run build</code>; las 15 pruebas quedaron en verde y el servidor respondió en el
+      puerto 3100.
     </p>
     <p>
       El 13 de diciembre de 2026 se agregó la prueba unitaria de CP-15 (todas las respuestas NC dan

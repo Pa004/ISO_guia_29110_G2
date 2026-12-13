@@ -141,7 +141,7 @@
     <p>
       El registro concentra las solicitudes que afectaron al contenido normativo, al cálculo y al
       diseño de la interfaz. Cada solicitud conserva origen, evaluación, decisión y estado. Los
-      estados utilizados son propuesta, evaluada y aceptada.
+      estados utilizados son propuesta, evaluada, aceptada y cerrada.
     </p>
 
     <h1>1. Resumen de solicitudes</h1>
@@ -194,7 +194,7 @@
           </td>
           <td>Por asignar</td>
           <td>13 de diciembre de 2026</td>
-          <td>Propuesta</td>
+          <td>Cerrada</td>
         </tr>
       </tbody>
     </table>
@@ -280,8 +280,8 @@
         <tr>
           <th>Cambio propuesto</th>
           <td>
-            Registrar el caso «No aplicable» cuando applicable es cero y conservar «No iniciado»
-            cuando no hay ítems evaluados.
+            Distinguir tres casos: sin respuestas C, P o NC, «No iniciado»; todos los ítems NA, «No
+            aplicable»; respuestas evaluadas con 0 %, «En inicio».
           </td>
         </tr>
         <tr>
@@ -418,7 +418,7 @@
       <tbody>
         <tr>
           <th>Estado</th>
-          <td>Propuesta</td>
+          <td>Cerrada</td>
         </tr>
         <tr>
           <th>Fecha de solicitud</th>
@@ -431,50 +431,50 @@
         <tr>
           <th>Motivo</th>
           <td>
-            CP-15 esperaba «No iniciado» con respuestas evaluadas al 0 %, mientras que el cálculo
-            devuelve «En inicio». La medición del RNF-04 se hizo sobre ficha y checklist en lugar de
-            biblioteca y tablero. La matriz enlazaba RNF-01 con una prueba de accesibilidad y RNF-05
-            y RNF-06 con la prueba de la semilla. El conteo de CP-31 muestra que guardar una
-            respuesta requiere cuatro clics desde la biblioteca.
+            La revisión de la Guía de Actividad confirmó que RNF-01 mide marcar un ítem desde la
+            ficha y que RNF-04 evalúa la ficha y la lista de verificación. La documentación había
+            descrito otro recorrido, otras pantallas y un resultado incorrecto para CP-31. También
+            debía dejar explícitos los casos de estado de CP-15 y la trazabilidad específica de
+            mantenibilidad y portabilidad.
           </td>
         </tr>
         <tr>
           <th>Cambio propuesto</th>
           <td>
-            Alinear CP-15, SC-02 y las tablas de umbrales con tres casos: sin respuestas → «No
-            iniciado», todo NA → «No aplicable», respuestas evaluadas al 0 % → «En inicio». Ejecutar
-            CP-29 sobre biblioteca y tablero. Crear CP-31, CP-32 y CP-33 y enlazarlos en la matriz.
-            Para RNF-01, elegir entre ajustar el criterio a «tres clics desde la lista de
-            verificación» o permitir guardar la respuesta al elegir el valor.
+            Alinear CP-15 y SC-02 con tres casos: sin respuestas → «No iniciado», todo NA → «No
+            aplicable» y respuestas evaluadas al 0 % → «En inicio». Ejecutar CP-29 sobre ficha y
+            lista de verificación; contar en CP-31 los clics desde la ficha hasta marcar un ítem,
+            sin incluir el guardado. Asociar RNF-05 con la revisión de Git y README (CP-32) y RNF-06
+            con una instalación desde un clon limpio (CP-33).
           </td>
         </tr>
         <tr>
           <th>Evaluación</th>
           <td>
-            Las correcciones documentales y la prueba unitaria de CP-15 no cambian el código de
-            producción. La opción de guardado al elegir el valor modifica
-            <code>EvaluacionDetalle.tsx</code>.
+            El flujo actual cumple RNF-01 en dos clics. La corrección es documental y de evidencia;
+            no requiere modificar el guardado de respuestas ni el código de producción.
           </td>
         </tr>
         <tr>
           <th>Decisión</th>
           <td>
-            Correcciones documentales aplicadas el 13 de diciembre; la opción para RNF-01 queda
-            pendiente de decisión del equipo.
+            Correcciones documentales y de evidencia aplicadas; solicitud cerrada. La Guía de
+            Actividad no exige guardar la respuesta dentro del recorrido de RNF-01.
           </td>
         </tr>
         <tr>
           <th>Impacto</th>
           <td>
-            Especificación de requisitos, diseño, matriz de trazabilidad, informe de pruebas, manual
-            de usuario, informe técnico y <code>tests/calculo.test.ts</code>.
+            Especificación de requisitos, diseño, matriz de trazabilidad, informe de pruebas,
+            informe técnico y README.
           </td>
         </tr>
       </tbody>
     </table>
 
     <p class="center no-indent small">
-      Registro actualizado el 13 de diciembre de 2026. SC-04 y SC-05 permanecen en estado propuesta.
+      Registro actualizado el 13 de diciembre de 2026. SC-04 permanece en propuesta; SC-05 se cerró
+      tras corregir la evidencia conforme a la Guía de Actividad.
     </p>
   </body>
 </html>

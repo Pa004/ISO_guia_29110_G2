@@ -73,9 +73,9 @@ npm test
 npm run lint
 ```
 
-Las 16 pruebas cubren la fórmula `(C + 0,5·P)/(T − NA)·100`, los cinco estados, el caso «No aplicable», el control de acceso por rol, el guardado de respuestas, la carga de evidencias, el registro de familias y la generación de PDF/XLSX.
+Las 17 pruebas cubren la fórmula `(C + 0,5·P)/(T − NA)·100`, los cinco estados, el caso «No aplicable», el control de acceso por rol, el guardado de respuestas, la carga de evidencias, el registro de familias y la generación de PDF/XLSX.
 
-Verificado el 2026-12-13: carga de biblioteca y tablero con mediana de 188 ms y 527 ms (CP-29); el 2026-12-06: cero violaciones de axe-core con reglas WCAG 2.0/2.1/2.2 A y AA en biblioteca, ficha, checklist y tablero, e instalación reproducible en un clon fresco (`npm ci`, `npm run seed`, `npm run build`, servidor activo en el puerto 3100). `docs/presentacion.pdf` y `docs/guion_demo.pdf` contienen la exposición y el guion de 10 minutos.
+Verificado el 2026-12-13: carga de ficha y lista de verificación con medianas de 234,9 ms y 216,7 ms (CP-29); el 2026-12-06: cero violaciones de axe-core con reglas WCAG 2.0/2.1/2.2 A y AA en biblioteca, ficha, checklist y tablero, e instalación reproducible en un clon fresco (`npm ci`, `npm run seed`, `npm run build`, servidor activo en el puerto 3100). `docs/presentacion.pdf` y `docs/guion_demo.pdf` contienen la exposición y el guion de 10 minutos.
 
 ## Notas
 
