@@ -9,21 +9,30 @@ export function Reportes() {
   const [organizaciones, setOrganizaciones] = useState<Organizacion[]>([])
   const [normas, setNormas] = useState<Norma[]>([])
   const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
+    let vigente = true
     Promise.all([
       api<Evaluacion[]>('/api/evaluaciones'),
       api<Organizacion[]>('/api/organizaciones'),
       api<{ normas: Norma[] }>('/api/catalogo'),
     ])
       .then(([evals, orgs, catalogo]) => {
+        if (!vigente) return
         setEvaluaciones(evals)
         setOrganizaciones(orgs)
         setNormas(catalogo.normas)
       })
-      .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : 'Error al cargar'),
-      )
+      .catch((cause: unknown) => {
+        if (vigente) setError(cause instanceof Error ? cause.message : 'Error al cargar')
+      })
+      .finally(() => {
+        if (vigente) setCargando(false)
+      })
+    return () => {
+      vigente = false
+    }
   }, [])
 
   if (error) return <ErrorMessage message={error} />
@@ -32,7 +41,11 @@ export function Reportes() {
     <>
       <PageHeader eyebrow="M6 · Reportes" title="Exportar resultados" />
 
-      {evaluaciones.length === 0 ? (
+      {cargando ? (
+        <p className="text-ink-soft" role="status">
+          Cargando reportes…
+        </p>
+      ) : evaluaciones.length === 0 ? (
         <EmptyState message="No hay evaluaciones para exportar." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
