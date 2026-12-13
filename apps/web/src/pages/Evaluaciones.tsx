@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Plus } from 'lucide-react'
 import type { Evaluacion, Norma, Organizacion } from '@iso/shared'
 import { STATUS_LABELS } from '@iso/shared'
@@ -28,6 +28,9 @@ export function Evaluaciones() {
   const [organizacionId, setOrganizacionId] = useState('')
   const [normaId, setNormaId] = useState('')
   const [evaluador, setEvaluador] = useState('')
+  const [creandoEvaluacion, setCreandoEvaluacion] = useState(false)
+  const [errorEvaluacion, setErrorEvaluacion] = useState('')
+  const navigate = useNavigate()
 
   const cargar = () => {
     Promise.all([
@@ -119,6 +122,9 @@ export function Evaluaciones() {
 
   const crearEvaluacion = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (!canWrite || creandoEvaluacion) return
+    setCreandoEvaluacion(true)
+    setErrorEvaluacion('')
     try {
       const creada = await api<{ id: number }>('/api/evaluaciones', {
         method: 'POST',
@@ -128,9 +134,12 @@ export function Evaluaciones() {
           evaluador,
         }),
       })
-      window.location.href = `/evaluaciones/${creada.id}`
+      navigate(`/evaluaciones/${creada.id}`)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo crear la evaluación')
+      // El error se muestra junto al formulario y los datos ingresados se conservan.
+      setErrorEvaluacion(cause instanceof Error ? cause.message : 'No se pudo crear la evaluación')
+    } finally {
+      setCreandoEvaluacion(false)
     }
   }
 
@@ -260,65 +269,71 @@ export function Evaluaciones() {
           )}
         </section>
 
-        <section className="card" aria-labelledby="nueva-eval">
-          <h2 id="nueva-eval" className="mb-5 text-2xl">
-            Nueva evaluación
-          </h2>
-          <form onSubmit={crearEvaluacion} className="space-y-4">
-            <div>
-              <label className="label-caps mb-1 block" htmlFor="eval-org">
-                Organización
-              </label>
-              <select
-                id="eval-org"
-                className="field"
-                value={organizacionId}
-                onChange={(event) => setOrganizacionId(event.target.value)}
-                required
-              >
-                {datos.organizaciones.map((organizacion) => (
-                  <option key={organizacion.id} value={organizacion.id}>
-                    {organizacion.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label-caps mb-1 block" htmlFor="eval-norma">
-                Norma
-              </label>
-              <select
-                id="eval-norma"
-                className="field"
-                value={normaId}
-                onChange={(event) => setNormaId(event.target.value)}
-                required
-              >
-                {datos.normas.map((norma) => (
-                  <option key={norma.id} value={norma.id}>
-                    {norma.codigo} · {norma.tituloResumido}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label-caps mb-1 block" htmlFor="eval-evaluador">
-                Evaluador
-              </label>
-              <input
-                id="eval-evaluador"
-                className="field"
-                value={evaluador}
-                onChange={(event) => setEvaluador(event.target.value)}
-                placeholder="Nombre del evaluador"
-                required
-              />
-            </div>
-            <button type="submit" className="button-primary">
-              Crear evaluación <ArrowUpRight size={16} aria-hidden="true" />
-            </button>
-          </form>
-        </section>
+        {canWrite && (
+          <section className="card" aria-labelledby="nueva-eval">
+            <h2 id="nueva-eval" className="mb-5 text-2xl">
+              Nueva evaluación
+            </h2>
+            <form onSubmit={crearEvaluacion} className="space-y-4">
+              <fieldset className="space-y-4" disabled={creandoEvaluacion}>
+                <div>
+                  <label className="label-caps mb-1 block" htmlFor="eval-org">
+                    Organización
+                  </label>
+                  <select
+                    id="eval-org"
+                    className="field"
+                    value={organizacionId}
+                    onChange={(event) => setOrganizacionId(event.target.value)}
+                    required
+                  >
+                    {datos.organizaciones.map((organizacion) => (
+                      <option key={organizacion.id} value={organizacion.id}>
+                        {organizacion.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label-caps mb-1 block" htmlFor="eval-norma">
+                    Norma
+                  </label>
+                  <select
+                    id="eval-norma"
+                    className="field"
+                    value={normaId}
+                    onChange={(event) => setNormaId(event.target.value)}
+                    required
+                  >
+                    {datos.normas.map((norma) => (
+                      <option key={norma.id} value={norma.id}>
+                        {norma.codigo} · {norma.tituloResumido}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label-caps mb-1 block" htmlFor="eval-evaluador">
+                    Evaluador
+                  </label>
+                  <input
+                    id="eval-evaluador"
+                    className="field"
+                    value={evaluador}
+                    onChange={(event) => setEvaluador(event.target.value)}
+                    placeholder="Nombre del evaluador"
+                    required
+                  />
+                </div>
+                <button type="submit" className="button-primary">
+                  {creandoEvaluacion ? 'Creando…' : 'Crear evaluación'}{' '}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </button>
+              </fieldset>
+              {errorEvaluacion && <ErrorMessage message={errorEvaluacion} />}
+            </form>
+          </section>
+        )}
       </div>
 
       <section className="mt-12" aria-labelledby="historial-eval">

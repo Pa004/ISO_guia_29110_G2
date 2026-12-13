@@ -365,4 +365,74 @@ describe('API del sistema ISO-Guía 29110', () => {
     })
     expect(invalida.statusCode).toBe(400)
   })
+
+  it('exige confirmación para borrar una norma con evaluaciones asociadas', async () => {
+    const admin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { correo: 'admin@isoguia.local', contrasena: 'Admin1234' },
+    })
+    const cookie = cookieOf(admin)
+
+    const norma = await app.inject({
+      method: 'POST',
+      url: '/api/admin/normas',
+      headers: { cookie },
+      payload: {
+        familiaId: 1,
+        codigo: 'BORRADO-1',
+        titulo: 'Norma para probar el borrado',
+        tituloResumido: 'Borrado',
+        edicion: '2026',
+        anio: 2026,
+        tipo: 'Guía',
+        grupo: 'guias',
+        audiencia: 'VSE',
+        proposito: 'Registro de prueba del borrado confirmado.',
+        introduccion: 'Norma registrada para comprobar que el borrado pide confirmación.',
+        fuentes: ['ISO/IEC (Registro interno).'],
+        contenidoPrincipal: ['Contenido por registrar.'],
+        perfilesRelacionados: [],
+        normasVinculadas: [],
+        enlaceOficial: 'https://www.iso.org/',
+        acceso: 'pago',
+        orden: 98,
+      },
+    })
+    const normaId = norma.json<{ id: number }>().id
+    const evaluacion = await app.inject({
+      method: 'POST',
+      url: '/api/evaluaciones',
+      headers: { cookie },
+      payload: { organizacionId: 1, normaId, evaluador: 'Evaluador de prueba' },
+    })
+    expect(evaluacion.statusCode).toBe(201)
+
+    const impacto = await app.inject({
+      method: 'GET',
+      url: `/api/admin/normas/${normaId}/impacto`,
+      headers: { cookie },
+    })
+    expect(impacto.json<{ evaluaciones: number }>().evaluaciones).toBe(1)
+
+    const sinConfirmar = await app.inject({
+      method: 'DELETE',
+      url: `/api/admin/normas/${normaId}`,
+      headers: { cookie },
+    })
+    expect(sinConfirmar.statusCode).toBe(409)
+
+    const confirmado = await app.inject({
+      method: 'DELETE',
+      url: `/api/admin/normas/${normaId}?confirmar=true`,
+      headers: { cookie },
+    })
+    expect(confirmado.statusCode).toBe(200)
+    const despues = await app.inject({
+      method: 'GET',
+      url: `/api/admin/normas/${normaId}/impacto`,
+      headers: { cookie },
+    })
+    expect(despues.statusCode).toBe(404)
+  })
 })

@@ -11,12 +11,29 @@ import {
 import { api } from '../lib/api'
 import { ErrorMessage, PageHeader } from '../components/ui'
 
+interface ImpactoNorma {
+  apartados: number
+  items: number
+  evaluaciones: number
+  respuestas: number
+  evidencias: number
+  historial: number
+}
+
+interface BorradoPendiente {
+  url: string
+  titulo: string
+  detalle: string[]
+}
+
 export function Admin() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [normas, setNormas] = useState<Norma[]>([])
   const [familias, setFamilias] = useState<Familia[]>([])
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
+  const [pendiente, setPendiente] = useState<BorradoPendiente | null>(null)
+  const [borrando, setBorrando] = useState(false)
 
   const [usuario, setUsuario] = useState({
     nombre: '',
@@ -69,25 +86,58 @@ export function Admin() {
 
   useEffect(cargar, [])
 
-  const enviar = async (url: string, body: unknown, mensaje: string) => {
+  const enviar = async (url: string, body: unknown, mensaje: string): Promise<boolean> => {
     setError('')
     setOk('')
     try {
       await api(url, { method: 'POST', body: JSON.stringify(body) })
       setOk(mensaje)
       cargar()
+      return true
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo completar la acción')
+      return false
     }
   }
 
-  const borrar = async (url: string) => {
+  const pedirBorrado = (url: string, titulo: string, detalle: string[]) => {
+    setError('')
+    setOk('')
+    setPendiente({ url, titulo, detalle })
+  }
+
+  const pedirBorradoNorma = async (normaItem: Norma) => {
+    setError('')
+    setOk('')
+    try {
+      const impacto = await api<ImpactoNorma>(`/api/admin/normas/${normaItem.id}/impacto`)
+      setPendiente({
+        url: `/api/admin/normas/${normaItem.id}?confirmar=true`,
+        titulo: `Eliminar la norma ${normaItem.codigo}`,
+        detalle: [
+          `${impacto.apartados} apartados y ${impacto.items} ítems de verificación`,
+          `${impacto.evaluaciones} evaluaciones con ${impacto.respuestas} respuestas`,
+          `${impacto.evidencias} evidencias y ${impacto.historial} registros de historial`,
+        ],
+      })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo consultar el impacto')
+    }
+  }
+
+  const confirmarBorrado = async () => {
+    if (!pendiente || borrando) return
+    setBorrando(true)
     setError('')
     try {
-      await api(url, { method: 'DELETE' })
+      await api(pendiente.url, { method: 'DELETE' })
+      setOk(`${pendiente.titulo}: completado`)
+      setPendiente(null)
       cargar()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo eliminar')
+    } finally {
+      setBorrando(false)
     }
   }
 
@@ -95,6 +145,7 @@ export function Admin() {
     normaItem.apartados.map((apartadoItem) => ({
       id: apartadoItem.id,
       etiqueta: `${normaItem.codigo} · ${apartadoItem.codigo} ${apartadoItem.nombre}`,
+      items: apartadoItem.items.length,
     })),
   )
 
@@ -107,6 +158,50 @@ export function Admin() {
           {ok}
         </p>
       )}
+      {pendiente && (
+        <section
+          className="card mb-6 border-danger/60"
+          role="alertdialog"
+          aria-labelledby="borrado-titulo"
+          aria-describedby="borrado-detalle"
+        >
+          <h2 id="borrado-titulo" className="mb-2 text-2xl">
+            {pendiente.titulo}
+          </h2>
+          <div id="borrado-detalle" className="text-sm">
+            {pendiente.detalle.length > 0 && (
+              <>
+                <p className="mb-2">También se eliminarán de forma permanente:</p>
+                <ul className="mb-3 list-disc pl-5">
+                  {pendiente.detalle.map((linea) => (
+                    <li key={linea}>{linea}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <p className="text-ink-soft">Esta acción no se puede deshacer.</p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="button-primary"
+              onClick={confirmarBorrado}
+              disabled={borrando}
+            >
+              Eliminar definitivamente
+            </button>
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => setPendiente(null)}
+              disabled={borrando}
+              autoFocus
+            >
+              Cancelar
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card" aria-labelledby="usuarios-admin">
@@ -115,10 +210,10 @@ export function Admin() {
           </h2>
           <form
             className="space-y-3"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault()
-              enviar('/api/admin/usuarios', usuario, 'Usuario creado')
-              setUsuario({ nombre: '', correo: '', contrasena: '', rol: 'consultor' })
+              if (await enviar('/api/admin/usuarios', usuario, 'Usuario creado'))
+                setUsuario({ nombre: '', correo: '', contrasena: '', rol: 'consultor' })
             }}
           >
             <input
@@ -174,7 +269,13 @@ export function Admin() {
                   type="button"
                   aria-label={`Eliminar usuario ${item.nombre}`}
                   className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
-                  onClick={() => borrar(`/api/admin/usuarios/${item.id}`)}
+                  onClick={() =>
+                    pedirBorrado(
+                      `/api/admin/usuarios/${item.id}`,
+                      `Eliminar el usuario ${item.nombre}`,
+                      [],
+                    )
+                  }
                 >
                   <Trash2 size={15} />
                 </button>
@@ -193,10 +294,10 @@ export function Admin() {
           </p>
           <form
             className="space-y-3"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault()
-              enviar('/api/admin/familias', familia, 'Familia registrada')
-              setFamilia({ codigo: '', nombre: '', descripcion: '' })
+              if (await enviar('/api/admin/familias', familia, 'Familia registrada'))
+                setFamilia({ codigo: '', nombre: '', descripcion: '' })
             }}
           >
             <input
@@ -353,7 +454,7 @@ export function Admin() {
                   type="button"
                   aria-label={`Eliminar norma ${item.codigo}`}
                   className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
-                  onClick={() => borrar(`/api/admin/normas/${item.id}`)}
+                  onClick={() => pedirBorradoNorma(item)}
                 >
                   <Trash2 size={15} />
                 </button>
@@ -489,7 +590,15 @@ export function Admin() {
                   type="button"
                   aria-label={`Eliminar apartado ${entry.etiqueta}`}
                   className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-danger"
-                  onClick={() => borrar(`/api/admin/apartados/${entry.id}`)}
+                  onClick={() =>
+                    pedirBorrado(
+                      `/api/admin/apartados/${entry.id}`,
+                      `Eliminar el apartado ${entry.etiqueta}`,
+                      [
+                        `${entry.items} ítems de verificación y las respuestas y evidencias registradas sobre ellos`,
+                      ],
+                    )
+                  }
                 >
                   <Trash2 size={14} />
                 </button>

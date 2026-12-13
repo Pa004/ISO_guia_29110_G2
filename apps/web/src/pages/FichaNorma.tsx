@@ -4,9 +4,11 @@ import { ArrowUpRight, ExternalLink } from 'lucide-react'
 import { ACCESS_LABELS, GROUP_LABELS, type Norma } from '@iso/shared'
 import { api } from '../lib/api'
 import { EmptyState, ErrorMessage } from '../components/ui'
+import { useAuth } from '../context/AuthContext'
 
 export function FichaNorma() {
   const { id } = useParams()
+  const { canWrite } = useAuth()
   const [norma, setNorma] = useState<Norma | null>(null)
   const [error, setError] = useState('')
 
@@ -71,9 +73,15 @@ export function FichaNorma() {
           <p className="mt-2 text-xs leading-relaxed text-ink-soft">
             Enlace a la ficha oficial. El sistema no almacena copias de documentos protegidos.
           </p>
-          <Link className="button-primary mt-4 w-full" to={`/evaluaciones/nueva/${norma.id}`}>
-            Evaluar esta norma <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+          {canWrite ? (
+            <Link className="button-primary mt-4 w-full" to={`/evaluaciones/nueva/${norma.id}`}>
+              Evaluar esta norma <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link className="button-secondary mt-4 w-full" to="/evaluaciones">
+              Ver evaluaciones registradas <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          )}
         </aside>
       </div>
 

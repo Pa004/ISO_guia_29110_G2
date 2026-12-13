@@ -16,6 +16,7 @@ import {
   guardarApartado,
   guardarItem,
   guardarNorma,
+  impactoNorma,
   listarUsuarios,
 } from '../db/repository.js'
 import { HttpError, requireRole } from '../plugins/auth.js'
@@ -71,10 +72,33 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     return reply.code(201).send({ id })
   })
 
-  app.delete<{ Params: { id: string } }>('/api/admin/normas/:id', soloAdmin, async (request) => {
-    if (!eliminarNorma(Number(request.params.id))) throw new HttpError(404, 'Norma no encontrada')
-    return { ok: true }
-  })
+  app.get<{ Params: { id: string } }>(
+    '/api/admin/normas/:id/impacto',
+    soloAdmin,
+    async (request) => {
+      const impacto = impactoNorma(Number(request.params.id))
+      if (!impacto) throw new HttpError(404, 'Norma no encontrada')
+      return impacto
+    },
+  )
+
+  app.delete<{ Params: { id: string }; Querystring: { confirmar?: string } }>(
+    '/api/admin/normas/:id',
+    soloAdmin,
+    async (request) => {
+      const id = Number(request.params.id)
+      const impacto = impactoNorma(id)
+      if (!impacto) throw new HttpError(404, 'Norma no encontrada')
+      // El borrado arrastra evaluaciones por ON DELETE CASCADE: exige confirmación explícita.
+      if (impacto.evaluaciones > 0 && request.query.confirmar !== 'true')
+        throw new HttpError(
+          409,
+          `La norma tiene ${impacto.evaluaciones} evaluaciones asociadas; confirma el borrado`,
+        )
+      eliminarNorma(id)
+      return { ok: true }
+    },
+  )
 
   app.post('/api/admin/apartados', soloAdmin, async (request, reply) => {
     const id = guardarApartado(apartadoAdminSchema.parse(request.body))

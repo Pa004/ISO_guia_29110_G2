@@ -13,8 +13,15 @@ import { Reportes } from './pages/Reportes'
 import { Admin } from './pages/Admin'
 import { Route, Routes } from 'react-router-dom'
 
-function Protected({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth()
+// La API valida los permisos; estas guardas solo evitan mostrar pantallas que el rol no puede usar.
+function Protected({
+  children,
+  requires,
+}: {
+  children: ReactNode
+  requires?: 'escritura' | 'administrador'
+}) {
+  const { user, loading, canWrite, isAdmin } = useAuth()
   if (loading)
     return (
       <div className="p-10 text-ink-soft" role="status">
@@ -22,6 +29,8 @@ function Protected({ children }: { children: ReactNode }) {
       </div>
     )
   if (!user) return <Navigate to="/login" replace />
+  if (requires === 'administrador' && !isAdmin) return <Navigate to="/" replace />
+  if (requires === 'escritura' && !canWrite) return <Navigate to="/evaluaciones" replace />
   return <Layout>{children}</Layout>
 }
 
@@ -64,7 +73,7 @@ export function App() {
       <Route
         path="/evaluaciones/nueva/:normaId"
         element={
-          <Protected>
+          <Protected requires="escritura">
             <NuevaEvaluacion />
           </Protected>
         }
@@ -96,7 +105,7 @@ export function App() {
       <Route
         path="/admin"
         element={
-          <Protected>
+          <Protected requires="administrador">
             <Admin />
           </Protected>
         }

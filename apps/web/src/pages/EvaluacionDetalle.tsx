@@ -179,6 +179,7 @@ export function EvaluacionDetalle() {
     setBusy(true)
     setErrorOperacion('')
     setGuardado('')
+    let respuestasGuardadas = false
     try {
       const respuestas = items.flatMap((item) => {
         const fila = filas[item.id]
@@ -199,6 +200,7 @@ export function EvaluacionDetalle() {
         method: 'PUT',
         body: JSON.stringify({ respuestas }),
       })
+      respuestasGuardadas = true
       if (finalizar) {
         await api(`/api/evaluaciones/${id}/finalizar`, { method: 'POST' })
       }
@@ -209,7 +211,13 @@ export function EvaluacionDetalle() {
         finalizar ? 'Evaluación finalizada y registrada en el historial.' : 'Respuestas guardadas.',
       )
     } catch (cause) {
-      setErrorOperacion(cause instanceof Error ? cause.message : 'No se pudo guardar')
+      // Las filas editadas no se tocan: el usuario corrige y reintenta sobre su borrador.
+      const motivo = cause instanceof Error ? cause.message : 'Error desconocido'
+      setErrorOperacion(
+        respuestasGuardadas
+          ? `Las respuestas se guardaron, pero no se pudo completar la operación: ${motivo}`
+          : `No se pudo guardar: ${motivo}. Tus cambios siguen en pantalla; corrígelos y vuelve a intentarlo.`,
+      )
     } finally {
       setBusy(false)
     }
@@ -267,11 +275,6 @@ export function EvaluacionDetalle() {
         <p className="mb-4 text-sm text-ink" role="status">
           {guardado}
         </p>
-      )}
-      {errorOperacion && (
-        <div className="mb-4">
-          <ErrorMessage message={errorOperacion} />
-        </div>
       )}
       {!canWrite && (
         <p className="mb-4 text-sm text-ink-soft" role="status">
@@ -496,7 +499,12 @@ export function EvaluacionDetalle() {
       </div>
 
       {canWrite && (
-        <div className="sticky bottom-4 mt-8 flex flex-wrap gap-3 rounded-editorial border border-line bg-paper/95 p-4 backdrop-blur">
+        <div className="sticky bottom-4 mt-8 flex flex-wrap items-center gap-3 rounded-editorial border border-line bg-paper/95 p-4 backdrop-blur">
+          {errorOperacion && (
+            <div className="w-full">
+              <ErrorMessage message={errorOperacion} />
+            </div>
+          )}
           <button
             type="button"
             className="button-secondary"

@@ -196,6 +196,34 @@ export function guardarNorma(codigo: string, familiaId: number, values: SQLInput
   return Number(result.lastInsertRowid)
 }
 
+export interface ImpactoNorma {
+  apartados: number
+  items: number
+  evaluaciones: number
+  respuestas: number
+  evidencias: number
+  historial: number
+}
+
+// Registros que el borrado en cascada eliminaría junto con la norma.
+export function impactoNorma(id: number): ImpactoNorma | undefined {
+  if (!get<{ id: number }>('SELECT id FROM norma WHERE id = ?', [id])) return undefined
+  return get<ImpactoNorma>(
+    `SELECT
+       (SELECT COUNT(*) FROM apartado WHERE norma_id = ?1) AS apartados,
+       (SELECT COUNT(*) FROM item i JOIN apartado a ON a.id = i.apartado_id
+         WHERE a.norma_id = ?1) AS items,
+       (SELECT COUNT(*) FROM evaluacion WHERE norma_id = ?1) AS evaluaciones,
+       (SELECT COUNT(*) FROM respuesta r JOIN evaluacion e ON e.id = r.evaluacion_id
+         WHERE e.norma_id = ?1) AS respuestas,
+       (SELECT COUNT(*) FROM evidencia ev JOIN respuesta r ON r.id = ev.respuesta_id
+         JOIN evaluacion e ON e.id = r.evaluacion_id WHERE e.norma_id = ?1) AS evidencias,
+       (SELECT COUNT(*) FROM historial h JOIN evaluacion e ON e.id = h.evaluacion_id
+         WHERE e.norma_id = ?1) AS historial`,
+    [id],
+  )
+}
+
 export function eliminarNorma(id: number): boolean {
   const result = getDb().prepare('DELETE FROM norma WHERE id = ?').run(id)
   return result.changes > 0
