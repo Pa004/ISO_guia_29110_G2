@@ -187,6 +187,15 @@
           <td>30 de noviembre de 2026</td>
           <td>Propuesta</td>
         </tr>
+        <tr>
+          <td>SC-05</td>
+          <td>
+            Corregir CP-15, CP-29 y la trazabilidad de RNF-01, RNF-05 y RNF-06; tratar RNF-01.
+          </td>
+          <td>Por asignar</td>
+          <td>13 de diciembre de 2026</td>
+          <td>Propuesta</td>
+        </tr>
       </tbody>
     </table>
 
@@ -289,8 +298,10 @@
         <tr>
           <th>Implementación</th>
           <td>
-            Función <code>resolveStatus</code> con precedencia: sin evaluados → no iniciado; sin
-            aplicables → no aplicable; después los umbrales por porcentaje.
+            Función <code>resolveStatus</code> con este orden: todos los ítems NA (aplicable cero) →
+            no aplicable; ninguna respuesta C, P o NC → no iniciado; respuestas evaluadas → umbrales
+            por porcentaje. Un 0 % con respuestas evaluadas, por ejemplo todas NC, da «En inicio»
+            (CP-15).
           </td>
         </tr>
         <tr>
@@ -402,8 +413,68 @@
       </tbody>
     </table>
 
+    <h1>6. SC-05 — Correcciones de verificación y recorrido de RNF-01</h1>
+    <table>
+      <tbody>
+        <tr>
+          <th>Estado</th>
+          <td>Propuesta</td>
+        </tr>
+        <tr>
+          <th>Fecha de solicitud</th>
+          <td>13 de diciembre de 2026</td>
+        </tr>
+        <tr>
+          <th>Solicitante</th>
+          <td>Por asignar</td>
+        </tr>
+        <tr>
+          <th>Motivo</th>
+          <td>
+            CP-15 esperaba «No iniciado» con respuestas evaluadas al 0 %, mientras que el cálculo
+            devuelve «En inicio». La medición del RNF-04 se hizo sobre ficha y checklist en lugar de
+            biblioteca y tablero. La matriz enlazaba RNF-01 con una prueba de accesibilidad y RNF-05
+            y RNF-06 con la prueba de la semilla. El conteo de CP-31 muestra que guardar una
+            respuesta requiere cuatro clics desde la biblioteca.
+          </td>
+        </tr>
+        <tr>
+          <th>Cambio propuesto</th>
+          <td>
+            Alinear CP-15, SC-02 y las tablas de umbrales con tres casos: sin respuestas → «No
+            iniciado», todo NA → «No aplicable», respuestas evaluadas al 0 % → «En inicio». Ejecutar
+            CP-29 sobre biblioteca y tablero. Crear CP-31, CP-32 y CP-33 y enlazarlos en la matriz.
+            Para RNF-01, elegir entre ajustar el criterio a «tres clics desde la lista de
+            verificación» o permitir guardar la respuesta al elegir el valor.
+          </td>
+        </tr>
+        <tr>
+          <th>Evaluación</th>
+          <td>
+            Las correcciones documentales y la prueba unitaria de CP-15 no cambian el código de
+            producción. La opción de guardado al elegir el valor modifica
+            <code>EvaluacionDetalle.tsx</code>.
+          </td>
+        </tr>
+        <tr>
+          <th>Decisión</th>
+          <td>
+            Correcciones documentales aplicadas el 13 de diciembre; la opción para RNF-01 queda
+            pendiente de decisión del equipo.
+          </td>
+        </tr>
+        <tr>
+          <th>Impacto</th>
+          <td>
+            Especificación de requisitos, diseño, matriz de trazabilidad, informe de pruebas, manual
+            de usuario, informe técnico y <code>tests/calculo.test.ts</code>.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
     <p class="center no-indent small">
-      Registro cerrado el 30 de noviembre de 2026. SC-04 permanece en estado propuesta.
+      Registro actualizado el 13 de diciembre de 2026. SC-04 y SC-05 permanecen en estado propuesta.
     </p>
   </body>
 </html>

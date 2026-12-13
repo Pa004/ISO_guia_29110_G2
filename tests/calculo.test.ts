@@ -33,6 +33,12 @@ describe('cálculo del porcentaje de cumplimiento', () => {
     expect(resumen.estado).toBe('no-aplicable')
   })
 
+  it('reporta en inicio cuando hay ítems evaluados con 0%', () => {
+    const resumen = calcularResumen(['NC', 'NC', null])
+    expect(resumen.porcentaje).toBe(0)
+    expect(resumen.estado).toBe('en-inicio')
+  })
+
   it('cuenta los ítems sin evaluar en el denominador', () => {
     const resumen = calcularResumen(['C', null, null, null])
     expect(resumen.porcentaje).toBe(25)

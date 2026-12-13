@@ -383,10 +383,10 @@
       La aplicación se evalúa sobre ítems verificables. Cada ítem admite cuatro valores: conforme
       (C), parcial (P), no conforme (NC) y no aplicable (NA). El porcentaje de cumplimiento se
       calcula sobre los ítems aplicables, excluidos los NA. Un valor parcial aporta la mitad de un
-      conforme. El redondeo se aplica a un decimal y el estado resultante se asigna por umbrales: 0
-      % no iniciado, 1 % a 39 % en inicio, 40 % a 79 % en progreso, 80 % a 99 % casi conforme y 100
-      % conforme. Cuando no hay ítems evaluados o todos son NA, el sistema registra el caso
-      adicional documentado.
+      conforme. El redondeo se aplica a un decimal. Si todos los ítems son NA, el estado es no
+      aplicable; si no hay respuestas C, P o NC, el estado es no iniciado. Con respuestas evaluadas,
+      el estado se asigna por umbrales: 0 % a 39,9 % en inicio, 40 % a 79,9 % en progreso, 80 % a
+      99,9 % casi conforme y 100 % conforme.
     </p>
 
     <h1>4. Requisitos</h1>
@@ -893,6 +893,7 @@ usuario (independiente; rol controla el acceso a las rutas)
       <li>Caso con un NA sobre dos ítems: el denominador excluye el NA antes del cálculo.</li>
       <li>Caso con todos los ítems en NA: applicable cero, porcentaje 0 y estado no aplicable.</li>
       <li>Caso sin ítems evaluados: estado no iniciado, con independencia del número de ítems.</li>
+      <li>Caso con ítems evaluados, todos NC: porcentaje 0 % y estado en inicio.</li>
       <li>Casos de frontera de umbral: 0 %, 40 %, 80 % y 100 %, con el estado correspondiente.</li>
     </ul>
     <h2>9.2. Pruebas de API</h2>
@@ -982,15 +983,18 @@ usuario (independiente; rol controla el acceso a las rutas)
 
     <h2>Verificación final de calidad</h2>
     <p>
-      Se ejecutaron 15 pruebas automáticas con Vitest, todas en verde, sobre la fórmula, los estados
+      Se ejecutaron 16 pruebas automáticas con Vitest, todas en verde, sobre la fórmula, los estados
       de aplicación, el control de acceso por rol, la creación de evaluaciones, la carga de
       evidencias, la extensibilidad a nuevas familias y la generación de PDF y XLSX. La carga de la
-      ficha y del checklist se midió con la API de rendimiento del navegador: 249 ms en cada caso,
-      por debajo del límite de dos segundos del RNF-04. El análisis con axe-core 4, con las reglas
-      WCAG 2.0, 2.1 y 2.2 A y AA, no encontró violaciones en biblioteca, ficha, checklist ni
-      tablero. La instalación se verificó en un clon fresco del repositorio: <code>npm ci</code>,
-      <code>npm run seed</code> y <code>npm run build</code> terminaron sin errores, las 15 pruebas
-      quedaron en verde y el servidor respondió en el puerto 3100.
+      biblioteca y del tablero (CP-29) se midió con Chrome sin interfaz, caché desactivada y datos
+      sembrados: mediana de 188 ms y 527 ms, con máximos de 220 ms y 550 ms, por debajo del límite
+      de dos segundos del RNF-04. El conteo de clics (CP-31) da un clic hasta la ficha y cuatro
+      hasta guardar una respuesta, por lo que el RNF-01 no se cumple para el registro de respuestas;
+      su tratamiento queda en SC-05. El análisis con axe-core 4, con las reglas WCAG 2.0, 2.1 y 2.2
+      A y AA, no encontró violaciones en biblioteca, ficha, checklist ni tablero. La instalación se
+      verificó en un clon fresco del repositorio: <code>npm ci</code>, <code>npm run seed</code> y
+      <code>npm run build</code> terminaron sin errores, las pruebas quedaron en verde y el servidor
+      respondió (CP-33).
     </p>
 
     <h2>Declaración de uso de inteligencia artificial</h2>

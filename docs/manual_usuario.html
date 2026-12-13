@@ -354,7 +354,9 @@
     <p>
       El valor NA no reduce el porcentaje: se excluye del total aplicable. Si todos los ítems se
       marcan como NA, el tablero muestra el caso «No aplicable». Si ningún ítem tiene valor, el
-      estado es «No iniciado». Los ítems pendientes siguen contando en el total aplicable.
+      estado es «No iniciado». Si hay respuestas y el porcentaje es 0 %, por ejemplo con todos los
+      ítems en NC, el estado es «En inicio». Los ítems pendientes siguen contando en el total
+      aplicable.
     </p>
     <p class="small">
       Figura 6. Captura de pantalla — Lista de verificación: acordeón de apartados; cada fila
@@ -380,19 +382,19 @@
       </thead>
       <tbody>
         <tr>
-          <td>0 % sin ítems evaluados</td>
+          <td>Sin respuestas C, P o NC registradas</td>
           <td>No iniciado</td>
         </tr>
         <tr>
-          <td>1 % a 39 %</td>
+          <td>0 % a 39,9 % con ítems evaluados</td>
           <td>En inicio</td>
         </tr>
         <tr>
-          <td>40 % a 79 %</td>
+          <td>40 % a 79,9 %</td>
           <td>En progreso</td>
         </tr>
         <tr>
-          <td>80 % a 99 %</td>
+          <td>80 % a 99,9 %</td>
           <td>Casi conforme</td>
         </tr>
         <tr>
@@ -400,7 +402,7 @@
           <td>Conforme</td>
         </tr>
         <tr>
-          <td>Sin ítems aplicables</td>
+          <td>Todos los ítems marcados como NA</td>
           <td>No aplicable</td>
         </tr>
       </tbody>

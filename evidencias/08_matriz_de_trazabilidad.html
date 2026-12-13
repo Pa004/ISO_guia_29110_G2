@@ -140,7 +140,7 @@
     </p>
     <p>
       La matriz relaciona cada requisito con el módulo que lo implementa, el archivo o componente
-      responsable y el caso de prueba que lo verifica. Los casos CP-01 a CP-30 se describen en la
+      responsable y el caso de prueba que lo verifica. Los casos CP-01 a CP-37 se describen en la
       evidencia 09. Las vistas de <code>apps/web</code> se identifican por su nombre funcional.
     </p>
 
@@ -201,14 +201,20 @@
         <tr>
           <td>RF-07</td>
           <td>M4 Evaluaciones</td>
-          <td><code>apps/api/src/services/evaluacion.ts</code>; vista Evaluación</td>
-          <td>CP-07</td>
+          <td>
+            <code>apps/api/src/services/evaluacion.ts</code>; vista Evaluaciones
+            (<code>Evaluaciones.tsx</code>)
+          </td>
+          <td>CP-07, CP-34</td>
         </tr>
         <tr>
           <td>RF-08</td>
           <td>M4 Respuestas</td>
-          <td><code>services/evaluacion.ts</code>; <code>packages/shared/src/schemas.ts</code></td>
-          <td>CP-08</td>
+          <td>
+            <code>services/evaluacion.ts</code>; <code>packages/shared/src/schemas.ts</code>;
+            <code>EvaluacionDetalle.tsx</code>
+          </td>
+          <td>CP-08, CP-34</td>
         </tr>
         <tr>
           <td>RF-09</td>
@@ -231,8 +237,8 @@
         <tr>
           <td>RF-12</td>
           <td>M5 Tablero</td>
-          <td>Vista Tablero (<code>apps/web</code>); <code>calc.ts</code></td>
-          <td>CP-21</td>
+          <td>Vista Tablero (<code>Tablero.tsx</code>); <code>calc.ts</code></td>
+          <td>CP-21, CP-37</td>
         </tr>
         <tr>
           <td>RF-13</td>
@@ -249,8 +255,11 @@
         <tr>
           <td>RF-15</td>
           <td>M7 Administración</td>
-          <td><code>routes/admin.ts</code>, <code>plugins/auth.ts</code>, <code>seed.ts</code></td>
-          <td>CP-25 a CP-27</td>
+          <td>
+            <code>routes/admin.ts</code>, <code>plugins/auth.ts</code>, <code>seed.ts</code>,
+            <code>Admin.tsx</code>
+          </td>
+          <td>CP-25 a CP-27, CP-36</td>
         </tr>
       </tbody>
     </table>
@@ -274,8 +283,11 @@
         <tr>
           <td>RNF-01 Usabilidad</td>
           <td>M1, M4</td>
-          <td>Navegación de <code>apps/web</code></td>
-          <td>CP-28</td>
+          <td>
+            Navegación de <code>apps/web</code>: <code>FichaNorma.tsx</code>,
+            <code>NuevaEvaluacion.tsx</code>, <code>EvaluacionDetalle.tsx</code>
+          </td>
+          <td>CP-31</td>
         </tr>
         <tr>
           <td>RNF-02 Persistencia</td>
@@ -286,26 +298,35 @@
         <tr>
           <td>RNF-03 Seguridad</td>
           <td>M7</td>
-          <td><code>services/auth.ts</code>, <code>plugins/auth.ts</code>, tabla usuario</td>
-          <td>CP-25, CP-26</td>
+          <td>
+            <code>services/auth.ts</code>, <code>plugins/auth.ts</code>, tabla usuario; guardas de
+            ruta en <code>App.tsx</code>
+          </td>
+          <td>CP-25, CP-26, CP-35</td>
         </tr>
         <tr>
           <td>RNF-04 Rendimiento</td>
           <td>M1, M5</td>
-          <td><code>routes/catalogo.ts</code>, <code>calc.ts</code>, índices SQL</td>
+          <td>
+            <code>routes/catalogo.ts</code>, <code>routes/evaluaciones.ts</code> (tablero),
+            <code>calc.ts</code>, índices SQL
+          </td>
           <td>CP-29</td>
         </tr>
         <tr>
           <td>RNF-05 Mantenibilidad</td>
           <td>Proyecto</td>
-          <td><code>README.md</code>, <code>package.json</code>, <code>eslint.config.js</code></td>
-          <td>CP-27</td>
+          <td>
+            Historial de Git, <code>README.md</code>, <code>package.json</code>,
+            <code>eslint.config.js</code>
+          </td>
+          <td>CP-32</td>
         </tr>
         <tr>
           <td>RNF-06 Portabilidad</td>
           <td>Documentación</td>
           <td><code>docs/manual_tecnico.html</code></td>
-          <td>CP-27</td>
+          <td>CP-33</td>
         </tr>
         <tr>
           <td>RNF-07 Accesibilidad</td>
@@ -334,13 +355,13 @@
           <td>M1 Biblioteca y mapa</td>
           <td>RF-01, RF-04</td>
           <td>RNF-01, RNF-04, RNF-07</td>
-          <td>CP-01, CP-04, CP-28, CP-29</td>
+          <td>CP-01, CP-04, CP-28, CP-29, CP-31</td>
         </tr>
         <tr>
           <td>M2 Ficha</td>
           <td>RF-02</td>
           <td>RNF-01</td>
-          <td>CP-02, CP-03</td>
+          <td>CP-02, CP-03, CP-31</td>
         </tr>
         <tr>
           <td>M3 Acceso al documento</td>
@@ -351,14 +372,14 @@
         <tr>
           <td>M4 Lista de verificación</td>
           <td>RF-05 a RF-09</td>
-          <td>RNF-02</td>
-          <td>CP-05 a CP-09</td>
+          <td>RNF-01, RNF-02</td>
+          <td>CP-05 a CP-09, CP-31, CP-34</td>
         </tr>
         <tr>
           <td>M5 Tablero</td>
           <td>RF-10 a RF-13</td>
           <td>RNF-04</td>
-          <td>CP-10 a CP-22, CP-29</td>
+          <td>CP-10 a CP-22, CP-29, CP-37</td>
         </tr>
         <tr>
           <td>M6 Reportes</td>
@@ -370,7 +391,7 @@
           <td>M7 Administración</td>
           <td>RF-15</td>
           <td>RNF-03, RNF-05, RNF-06</td>
-          <td>CP-25 a CP-27</td>
+          <td>CP-25 a CP-27, CP-32, CP-33, CP-35, CP-36</td>
         </tr>
       </tbody>
     </table>

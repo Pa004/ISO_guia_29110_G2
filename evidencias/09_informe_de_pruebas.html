@@ -203,8 +203,10 @@
         </tr>
         <tr>
           <td>CP-15</td>
-          <td>Porcentaje 0 % con ítems evaluados.</td>
-          <td>Estado no iniciado.</td>
+          <td>Ítems evaluados, todos NC: porcentaje 0 %.</td>
+          <td>
+            Estado en inicio; hay respuestas registradas, por lo que no corresponde «No iniciado».
+          </td>
           <td>Ejecutado</td>
         </tr>
         <tr>
@@ -233,8 +235,8 @@
         </tr>
         <tr>
           <td>CP-20</td>
-          <td>Ítems NA y ningún ítem evaluado.</td>
-          <td>Precedencia de no iniciado sobre no aplicable.</td>
+          <td>Ítems NA junto a ítems sin responder; ningún ítem evaluado.</td>
+          <td>Aplicable mayor que cero; estado no iniciado.</td>
           <td>Ejecutado</td>
         </tr>
       </tbody>
@@ -350,9 +352,9 @@
         </tr>
         <tr>
           <td>CP-29</td>
-          <td>Tiempo de carga de biblioteca y tablero.</td>
-          <td>Menos de dos segundos en entorno local con datos sembrados.</td>
-          <td>Por ejecutar</td>
+          <td>Tiempo de carga de biblioteca (<code>/</code>) y tablero (<code>/tablero</code>).</td>
+          <td>Menos de dos segundos en cada pantalla, en entorno local con datos sembrados.</td>
+          <td>Ejecutado: cumple (mediana 188 ms y 527 ms)</td>
         </tr>
         <tr>
           <td>CP-30</td>
@@ -360,8 +362,121 @@
           <td>Recorridos repetibles de inicio de sesión, filtros, respuestas y exportación.</td>
           <td>Por ejecutar</td>
         </tr>
+        <tr>
+          <td>CP-31</td>
+          <td>Conteo de clics desde la biblioteca hasta la ficha y hasta guardar una respuesta.</td>
+          <td>Tres clics o menos en ambos recorridos (RNF-01).</td>
+          <td>Ejecutado: no cumple (ficha 1 clic; respuesta guardada 4 clics)</td>
+        </tr>
+        <tr>
+          <td>CP-32</td>
+          <td>Revisión del historial de Git y del README.</td>
+          <td>
+            Historial con commits y README con instalación, comandos y variables de entorno
+            (RNF-05).
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-33</td>
+          <td>Instalación desde un clon limpio siguiendo el manual técnico.</td>
+          <td>
+            <code>npm ci</code>, <code>npm run seed</code>, <code>npm run build</code> y
+            <code>npm test</code> sin errores; servidor activo (RNF-06).
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-34</td>
+          <td>Error del servidor al crear una evaluación y al guardar respuestas.</td>
+          <td>
+            El error aparece junto al formulario; los datos y los valores editados se conservan y se
+            puede reintentar.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-35</td>
+          <td>Rol consultor frente a acciones de escritura y a Administración.</td>
+          <td>
+            No ve «Nueva evaluación», el registro de organizaciones ni «Evaluar esta norma»;
+            <code>/admin</code> y <code>/evaluaciones/nueva</code> redirigen; la API mantiene el
+            rechazo 403.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-36</td>
+          <td>Borrado de una norma con evaluaciones asociadas.</td>
+          <td>
+            La papelera abre una confirmación con los registros afectados; la API responde 409 sin
+            <code>confirmar=true</code> y solo borra con confirmación.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-37</td>
+          <td>Cambio de organización en el tablero con respuesta lenta del servidor.</td>
+          <td>
+            Se muestra un estado de carga, no quedan resultados de la organización anterior y se
+            descartan las respuestas tardías.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
       </tbody>
     </table>
+
+    <p>
+      CP-29 se ejecutó el 13 de diciembre de 2026 con Chrome sin interfaz, controlado por el
+      protocolo DevTools, con la caché desactivada y la sesión del rol evaluador, contra el servidor
+      compilado (<code>npm run build</code>, <code>npm start</code>) y la base sembrada. Para cada
+      pantalla se descartó una corrida de calentamiento y se registraron cinco. El tiempo medido va
+      desde el inicio de la navegación hasta el fin de la última petición de datos (<code
+        >/api/catalogo</code
+      >
+      en la biblioteca, <code>/api/tablero</code> en el tablero). La biblioteca dio 168, 173, 188,
+      192 y 220 ms (mediana 188 ms, máximo 220 ms). El tablero dio 387, 439, 527, 547 y 550 ms
+      (mediana 527 ms, máximo 550 ms). Ambas pantallas quedan por debajo del límite de dos segundos
+      del RNF-04.
+    </p>
+    <p>
+      CP-31 contó los clics del recorrido de la interfaz. La ficha se abre con un clic desde la
+      biblioteca. Guardar una respuesta requiere cuatro: abrir la ficha, pulsar «Evaluar esta norma»
+      (la evaluación se crea o se reabre sin otro clic), elegir el valor y pulsar «Guardar
+      respuestas». Elegir el valor no guarda la respuesta por sí solo. El criterio de tres clics del
+      RNF-01 no se alcanza para el registro de respuestas; su tratamiento se registra en SC-05.
+    </p>
+    <p>
+      CP-32 revisó el repositorio: el historial de Git tiene nueve commits entre el 6 y el 8 de
+      diciembre de 2026, y el README documenta requisitos previos, instalación, comandos de
+      desarrollo, producción y pruebas, y las variables <code>PORT</code>, <code>DB_PATH</code> y
+      <code>SESSION_SECRET</code>. CP-33 clonó el repositorio en un directorio vacío (commit
+      <code>f87b87c</code>) y siguió el manual técnico: <code>npm ci</code>,
+      <code>npm run seed</code>, <code>npm run build</code> y <code>npm test</code> terminaron sin
+      errores, con 15 pruebas en verde, y el servidor respondió en <code>/api/health</code>.
+    </p>
+    <p>
+      CP-34 a CP-37 verifican las correcciones de la interfaz del 13 de diciembre de 2026. Se
+      ejecutaron ese día con Chrome sin interfaz, controlado por el protocolo DevTools, contra el
+      servidor compilado. Los errores del servidor, la respuesta lenta del tablero y una segunda
+      organización se simularon interceptando las peticiones, sin escribir en la base de datos. En
+      CP-34 se forzó un error 400 al crear una evaluación y al guardar respuestas: el mensaje
+      apareció dentro del formulario de creación y en la barra de guardado, el nombre del evaluador
+      y el valor marcado se conservaron, y no se guardó ningún cambio. En CP-35 el rol consultor fue
+      redirigido desde <code>/admin</code> a la biblioteca y desde
+      <code>/evaluaciones/nueva/8</code> a <code>/evaluaciones</code>, y la ficha le ofreció «Ver
+      evaluaciones registradas»; el rechazo 403 de la API ya lo cubren CP-25 y CP-26.
+    </p>
+    <p>
+      En CP-36 la confirmación para 29110-5-1-2 indicó 2 apartados y 28 ítems, 1 evaluación con 28
+      respuestas, 0 evidencias y 1 registro de historial; se canceló y la norma se conservó. Una
+      prueba automática de API en <code>tests/api.test.ts</code> comprueba el recuento de
+      evaluaciones afectadas, la respuesta 409 sin confirmación y el borrado con confirmación. El
+      archivado de normas para conservar el historial no se implementó. En CP-37 la respuesta del
+      tablero para la nueva organización se retuvo: la pantalla mostró «Cargando resultados» y
+      ninguna de las 14 filas anteriores; al liberarla, la fila de 29110-5-1-2 pasó de 83,3 % a 0 %
+      y «No iniciado», que corresponde a la organización seleccionada.
+    </p>
 
     <h1>4. Casos de acceso por rol y contenido</h1>
     <table>
@@ -434,30 +549,57 @@
           <td>Ejecutados</td>
         </tr>
         <tr>
+          <td>Rendimiento</td>
+          <td>CP-29</td>
+          <td>Ejecutado; cumple</td>
+        </tr>
+        <tr>
+          <td>Usabilidad, mantenibilidad y portabilidad</td>
+          <td>CP-31 a CP-33</td>
+          <td>Ejecutados; CP-31 no cumple (SC-05)</td>
+        </tr>
+        <tr>
+          <td>Manejo de errores, permisos y consistencia de la interfaz</td>
+          <td>CP-34 a CP-37</td>
+          <td>Ejecutados; cumplen</td>
+        </tr>
+        <tr>
           <td>Roles y semilla</td>
           <td>CP-25 a CP-27</td>
           <td>Ejecutados</td>
         </tr>
         <tr>
-          <td>Rendimiento con carga y E2E automatizada</td>
-          <td>CP-29 y CP-30</td>
+          <td>E2E automatizada</td>
+          <td>CP-30</td>
           <td>Por ejecutar</td>
         </tr>
       </tbody>
     </table>
     <p>
-      No se reportan cifras numéricas de cobertura de código. Los casos pendientes se propusieron
-      para un ciclo posterior mediante SC-04 y no afectan a los trece entregables.
+      No se reportan cifras numéricas de cobertura de código. El caso pendiente CP-30 se propuso
+      para un ciclo posterior mediante SC-04 y no afecta a los trece entregables. El resultado
+      negativo de CP-31 se trata en SC-05.
     </p>
     <h2>Verificación final ejecutada</h2>
     <p>
       El 6 de diciembre de 2026 se ejecutaron 15 pruebas automáticas con Vitest y todas terminaron
-      en verde. La medición con la API de rendimiento del navegador dio 249 ms para la ficha de
-      norma y 249 ms para el checklist, por debajo del umbral de dos segundos del RNF-04. La
-      ejecución de axe-core 4 con las reglas WCAG 2.0, 2.1 y 2.2 A y AA no reportó violaciones en
-      biblioteca, ficha, checklist ni tablero. La instalación se repitió en un clon fresco del
-      repositorio con <code>npm ci</code>, <code>npm run seed</code> y <code>npm run build</code>;
-      las 15 pruebas quedaron en verde y el servidor respondió en el puerto 3100.
+      en verde. La medición de ese día con la API de rendimiento del navegador (249 ms en la ficha y
+      249 ms en el checklist) no cubría las pantallas que exige el RNF-04; la sustituye CP-29,
+      ejecutado sobre biblioteca y tablero. La ejecución de axe-core 4 con las reglas WCAG 2.0, 2.1
+      y 2.2 A y AA no reportó violaciones en biblioteca, ficha, checklist ni tablero. La instalación
+      se repitió en un clon fresco del repositorio con <code>npm ci</code>,
+      <code>npm run seed</code> y <code>npm run build</code>; las 15 pruebas quedaron en verde y el
+      servidor respondió en el puerto 3100.
+    </p>
+    <p>
+      El 13 de diciembre de 2026 se agregó la prueba unitaria de CP-15 (todas las respuestas NC dan
+      0 % y estado «En inicio») y se ejecutaron 16 pruebas automáticas, todas en verde. Ese día se
+      ejecutaron también CP-29, CP-31, CP-32 y CP-33 con los resultados descritos en la sección 3.
+    </p>
+    <p>
+      Tras las correcciones de la interfaz se agregó la prueba automática de CP-36 y se ejecutaron
+      17 pruebas, todas en verde; <code>npm run lint</code> terminó sin observaciones y se
+      ejecutaron CP-34 a CP-37.
     </p>
   </body>
 </html>
