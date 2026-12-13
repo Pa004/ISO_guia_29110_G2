@@ -22,10 +22,21 @@ const links = [
   { to: '/admin', label: 'Administración', icon: Settings, adminOnly: true },
 ]
 
+function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
+  if (!container) return []
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => getComputedStyle(element).display !== 'none')
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const asideRef = useRef<HTMLElement>(null)
+  const wasOpenRef = useRef(false)
   const { user, logout, isAdmin } = useAuth()
   const navigate = useNavigate()
 
@@ -37,16 +48,52 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!open) return
+    if (isDesktop) {
+      if (open) setOpen(false)
+      wasOpenRef.current = false
+      return
+    }
+    if (open) {
+      wasOpenRef.current = true
+      const focusables = getFocusableElements(asideRef.current)
+      ;(focusables[0] ?? asideRef.current)?.focus()
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      toggleRef.current?.focus()
+    }
+  }, [open, isDesktop])
+
+  useEffect(() => {
+    if (!open || isDesktop) return
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault()
         setOpen(false)
-        toggleRef.current?.focus()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusables = getFocusableElements(asideRef.current)
+      if (focusables.length === 0) {
+        event.preventDefault()
+        asideRef.current?.focus()
+        return
+      }
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      const active = document.activeElement
+      if (event.shiftKey) {
+        if (active === first || !asideRef.current?.contains(active)) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (active === last || !asideRef.current?.contains(active)) {
+        event.preventDefault()
+        first.focus()
       }
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [open])
+  }, [open, isDesktop])
 
   const handleLogout = async () => {
     await logout()
@@ -80,17 +127,24 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh">
       <a
         href="#contenido-principal"
+        inert={open && !isDesktop}
+        aria-hidden={open && !isDesktop}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-editorial focus:bg-paper focus:px-4 focus:py-2"
       >
         Saltar al contenido principal
       </a>
-      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur md:hidden">
+      <header
+        inert={open && !isDesktop}
+        aria-hidden={open && !isDesktop}
+        className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur md:hidden"
+      >
         <button
           ref={toggleRef}
           type="button"
           className="inline-flex min-h-11 items-center gap-2 px-2"
           aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={open}
+          aria-controls="menu-navegacion"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? <X size={20} /> : <Menu size={20} />}
@@ -100,15 +154,31 @@ export function Layout({ children }: { children: ReactNode }) {
       </header>
 
       <aside
+        id="menu-navegacion"
+        ref={asideRef}
+        tabIndex={-1}
+        role={!isDesktop && open ? 'dialog' : undefined}
+        aria-modal={!isDesktop && open ? true : undefined}
+        aria-label={!isDesktop && open ? 'Menú de navegación' : undefined}
         inert={!open && !isDesktop}
         aria-hidden={!open && !isDesktop}
         className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-paper px-5 py-6 transition-transform md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="mb-10 border-b border-line pb-6">
-          <p className="font-display text-2xl leading-none">ISO‑Guía</p>
-          <p className="mt-1 text-xs tracking-[0.3em] text-accent">29110</p>
+        <div className="mb-10 flex items-start justify-between gap-2 border-b border-line pb-6">
+          <div>
+            <p className="font-display text-2xl leading-none">ISO‑Guía</p>
+            <p className="mt-1 text-xs tracking-[0.3em] text-accent">29110</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Cerrar menú"
+            className="inline-flex size-11 items-center justify-center text-ink-soft hover:text-ink md:hidden"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
         </div>
         {nav}
         <div className="mt-auto border-t border-line pt-5">
@@ -137,6 +207,8 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <main
         id="contenido-principal"
+        inert={open && !isDesktop}
+        aria-hidden={open && !isDesktop}
         className="min-h-dvh px-4 pt-20 pb-16 md:ml-64 md:px-10 md:pt-10"
       >
         <div className="mx-auto max-w-6xl">{children}</div>
