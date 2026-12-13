@@ -235,13 +235,14 @@ export function guardarApartado(input: {
   nombre: string
   orden: number
 }): number {
-  const result = getDb()
+  const row = getDb()
     .prepare(
       `INSERT INTO apartado (norma_id, codigo, nombre, orden) VALUES (?, ?, ?, ?)
-       ON CONFLICT(norma_id, codigo) DO UPDATE SET nombre=excluded.nombre, orden=excluded.orden`,
+       ON CONFLICT(norma_id, codigo) DO UPDATE SET nombre=excluded.nombre, orden=excluded.orden
+       RETURNING id`,
     )
-    .run(input.normaId, input.codigo, input.nombre, input.orden)
-  return Number(result.lastInsertRowid)
+    .get(input.normaId, input.codigo, input.nombre, input.orden) as { id: number }
+  return row.id
 }
 
 export function eliminarApartado(id: number): boolean {
@@ -256,23 +257,24 @@ export function guardarItem(input: {
   rolResponsable: string
   orden: number
 }): number {
-  const result = getDb()
+  const row = getDb()
     .prepare(
       `INSERT INTO item (apartado_id, codigo, enunciado, producto_esperado, rol_responsable, orden)
        VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT(apartado_id, codigo) DO UPDATE SET enunciado=excluded.enunciado,
          producto_esperado=excluded.producto_esperado, rol_responsable=excluded.rol_responsable,
-         orden=excluded.orden`,
+         orden=excluded.orden
+       RETURNING id`,
     )
-    .run(
+    .get(
       input.apartadoId,
       input.codigo,
       input.enunciado,
       input.productoEsperado,
       input.rolResponsable,
       input.orden,
-    )
-  return Number(result.lastInsertRowid)
+    ) as { id: number }
+  return row.id
 }
 
 export function eliminarItem(id: number): boolean {
