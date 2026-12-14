@@ -173,7 +173,9 @@
     <p>
       Abra la dirección de la interfaz. El formulario presenta los campos de correo y contraseña
       vacíos. Use la cuenta asignada por la persona responsable del entorno. Para una instalación de
-      prueba local, consulte la configuración de <code>apps/api/src/seed.ts</code>.
+      prueba local, consulte la configuración de <code>apps/api/src/seed.ts</code>. Sin iniciar
+      sesión solo es pública la información general de las normas; las organizaciones, evaluaciones,
+      evidencias y reportes exigen una cuenta.
     </p>
     <table>
       <caption>
@@ -188,25 +190,29 @@
       <tbody>
         <tr>
           <td>Administrador</td>
-          <td>Gestiona usuarios, contenido y evaluaciones.</td>
+          <td>Todo lo del evaluador, más la gestión de usuarios y del contenido normativo.</td>
         </tr>
         <tr>
           <td>Evaluador</td>
-          <td>Crea evaluaciones, registra respuestas y evidencias.</td>
+          <td>Registra organizaciones y evaluaciones, responde ítems y adjunta evidencias.</td>
         </tr>
         <tr>
           <td>Consultor</td>
-          <td>Consulta biblioteca, fichas, tableros y reportes.</td>
+          <td>
+            Consulta biblioteca, evaluaciones y tablero, y descarga reportes; no modifica datos.
+          </td>
         </tr>
       </tbody>
     </table>
     <ol>
       <li>Escriba el correo y la contraseña en el formulario de inicio de sesión.</li>
       <li>
-        Seleccione <strong>Ingresar</strong>. La sesión queda identificada con el rol asignado.
+        Seleccione <strong>Ingresar</strong>. El menú lateral muestra su nombre y su rol en la parte
+        inferior.
       </li>
       <li>
-        Para cambiar de cuenta, cierre la sesión desde el menú superior e ingrese con otra cuenta.
+        Para cambiar de cuenta, pulse <strong>Cerrar sesión</strong> al pie del menú lateral. En un
+        teléfono, abra antes el menú con el botón de la barra superior.
       </li>
     </ol>
     <p class="small">
@@ -216,39 +222,37 @@
 
     <h1>3. Biblioteca y mapa de la familia</h1>
     <p>
-      Después de ingresar, la biblioteca muestra los 14 documentos de la familia ISO/IEC 29110. Cada
-      tarjeta presenta el código, el título resumido, el año y una etiqueta de acceso. Los filtros
-      se aplican sobre tres campos: grupo, tipo y modalidad de acceso.
+      Después de ingresar, la biblioteca muestra los 14 documentos de la familia ISO/IEC 29110. El
+      buscador del encabezado filtra por palabra clave y los botones Todas, Visión general,
+      Perfiles, Evaluación y certificación, y Guías filtran por grupo. Los filtros y las pestañas
+      permanecen visibles al desplazarse por la página.
     </p>
     <ol>
-      <li>Abra <strong>Biblioteca</strong> desde la navegación principal.</li>
+      <li>Abra <strong>Biblioteca</strong> desde el menú lateral.</li>
+      <li>Escriba una palabra en el buscador o elija un grupo para reducir la lista.</li>
       <li>
-        Seleccione un grupo —visión general, perfiles, evaluación y certificación, o guías— para
-        reducir la lista.
+        Use la pestaña <strong>Mapa de la familia</strong> para ver los documentos agrupados por
+        tipo o la pestaña <strong>Índice general</strong> para verlos como tarjetas con su propósito
+        y su modalidad de acceso. La vista elegida se conserva al volver desde una ficha.
       </li>
-      <li>
-        Filtre por tipo (Norma, Informe técnico, Guía o Especificación) o por acceso (gratuito, pago
-        o institucional).
-      </li>
-      <li>
-        Abra <strong>Mapa</strong> para ver los documentos agrupados y seguir un enlace hasta la
-        ficha correspondiente.
-      </li>
+      <li>Pulse cualquier norma del mapa o del índice para abrir su ficha.</li>
     </ol>
     <p class="small">
-      Figura 2. Captura de pantalla — Vista de biblioteca: barra de filtros en la parte superior,
-      rejilla de catorce tarjetas con código, título, año y etiqueta de acceso.
+      Figura 2. Captura de pantalla — Biblioteca: buscador, botones de grupo y pestañas Mapa de la
+      familia e Índice general.
     </p>
     <p class="small">
-      Figura 3. Captura de pantalla — Mapa de la familia: cuatro columnas por grupo con los códigos
-      de documento enlazados a su ficha.
+      Figura 3. Captura de pantalla — Mapa de la familia: cada grupo con un conector en árbol hacia
+      cajas que muestran el código y el título completo de cada norma.
     </p>
 
     <h1>4. Ficha de norma y acceso al documento</h1>
     <p>
-      La ficha reúne la información descriptiva del documento: título oficial, edición, año, tipo,
-      audiencia, propósito, introducción, fuentes en formato APA 7, perfiles relacionados y normas
-      vinculadas. En la parte inferior se encuentra el botón de acceso al documento.
+      La ficha muestra el código, el título resumido y el título oficial. Debajo, la franja
+      <strong>Ficha rápida</strong> reúne la audiencia, el tipo de acceso, el número de ítems de
+      verificación, la edición y el tipo de documento, junto con los botones de acción. Más abajo se
+      encuentran la introducción, el contenido principal, las relaciones con otras normas, la lista
+      de verificación y las fuentes consultadas.
     </p>
     <table>
       <caption>
@@ -264,130 +268,247 @@
       <tbody>
         <tr>
           <td>Gratuito</td>
-          <td>Etiqueta «Gratuito» y nota sobre el carrito con importe CHF 0.</td>
+          <td>Etiqueta «Acceso gratuito».</td>
           <td>Ficha oficial del documento en el sitio de ISO.</td>
         </tr>
         <tr>
           <td>Pago</td>
-          <td>Etiqueta «De pago» y aviso de que la adquisición se realiza en el sitio oficial.</td>
+          <td>Etiqueta «Documento de pago».</td>
           <td>Ficha oficial con opciones de compra.</td>
         </tr>
         <tr>
           <td>Institucional</td>
-          <td>Etiqueta «Institucional» y nota sobre acceso mediante la entidad suscrita.</td>
-          <td>Ficha oficial del documento.</td>
+          <td>Etiqueta «Copia institucional».</td>
+          <td>Copia que la universidad haya adquirido o ficha oficial.</td>
         </tr>
       </tbody>
     </table>
     <p>
-      La verificación del 6 de diciembre de 2026 confirmó acceso gratuito para 1-1, 1-2, 5-1-1,
-      5-1-2, 5-4, 5-6-1 y 5-6-2. El sitio oficial no ofrece un PDF directo: el documento se agrega
-      al carrito con importe CHF 0. Las ediciones vigentes de 5-1-1 y 5-1-2 son de 2025. La
-      aplicación no redistribuye copias; el botón solo abre la ficha oficial.
+      El botón <strong>Descargar o consultar norma</strong> abre la ficha oficial; la aplicación no
+      almacena ni redistribuye copias. El botón <strong>Evaluar esta norma</strong> lleva a la lista
+      de verificación; el consultor ve en su lugar <strong>Ver evaluaciones registradas</strong>.
     </p>
     <p class="small">
-      Figura 4. Captura de pantalla — Ficha de 29110-5-1-2: encabezado con título y edición 2025,
-      bloques de propósito e introducción, lista de fuentes y botón «Acceder al documento oficial»
-      con etiqueta «Gratuito».
+      Figura 4. Captura de pantalla — Ficha de 29110-1-1: encabezado, franja de ficha rápida con los
+      botones a la derecha, introducción con el contenido principal y las relaciones al costado.
     </p>
 
     <div class="page-break"></div>
 
     <h1>5. Organización y evaluación</h1>
     <p>
-      Una evaluación siempre pertenece a una organización y a una norma. Si aún no existe la
-      organización, créela primero.
+      Una evaluación siempre pertenece a una organización y a una norma. Los registros se hacen en
+      ventanas que se abren sobre la página; se cierran con <strong>Cancelar</strong>, con la
+      <strong>×</strong>, con la tecla Esc o pulsando fuera de la ventana.
     </p>
-    <h2>5.1. Crear una organización</h2>
+    <h2>5.1. Registrar o editar una organización</h2>
     <ol>
       <li>
-        Abra <strong>Organizaciones</strong> y seleccione <strong>Nueva organización</strong>.
+        Abra <strong>Evaluaciones</strong>. La tarjeta Organizaciones muestra un selector con todas
+        las organizaciones en orden alfabético y los datos de la elegida.
       </li>
-      <li>Escriba el nombre, el número de personas y el perfil objetivo.</li>
-      <li>Guarde el registro. La organización queda disponible para nuevas evaluaciones.</li>
+      <li>
+        Pulse <strong>Registrar organización</strong>, escriba el nombre, el número de personas y el
+        perfil objetivo, y pulse <strong>Registrar organización</strong> en la ventana.
+      </li>
+      <li>
+        Para corregir datos, elija la organización en el selector y pulse
+        <strong>Editar</strong>. Las evaluaciones asociadas se conservan.
+      </li>
     </ol>
-    <p>
-      Para editar una organización existente, seleccione <strong>Editar</strong> junto a su nombre,
-      actualice los campos y guarde. Las evaluaciones asociadas se conservan.
-    </p>
     <p>
       El conjunto de prueba incluye la organización MicroTec, con seis personas y perfil Básico.
     </p>
-    <h2>5.2. Iniciar una evaluación desde la ficha</h2>
+    <h2>5.2. Crear una evaluación</h2>
     <ol>
       <li>
-        Abra la ficha de la norma y seleccione <strong>Evaluar esta norma</strong>. El sistema abre
-        la lista de verificación de la evaluación existente o crea una nueva.
+        Pulse <strong>Nueva evaluación</strong> sobre la tabla de evaluaciones. La ventana propone
+        la organización elegida en el selector.
       </li>
       <li>
-        Este botón usa automáticamente la primera organización disponible, la fecha actual y el
-        nombre del usuario con sesión iniciada. No presenta un formulario para elegir esos datos.
+        Elija la norma, escriba el nombre del evaluador y pulse <strong>Crear evaluación</strong>.
+      </li>
+      <li>
+        Si esa organización ya tiene una evaluación de la misma norma, el sistema no la duplica:
+        muestra el aviso «Esta evaluación ya está registrada» con su fecha y su porcentaje, y ofrece
+        <strong>Abrir la existente</strong> o <strong>Crear una nueva de todas formas</strong>.
       </li>
     </ol>
-    <p class="small">
-      Figura 5. Captura de pantalla — Inicio de evaluación desde la ficha de una norma mediante el
-      botón «Evaluar esta norma».
-    </p>
-    <h2>5.3. Crear una evaluación desde Evaluaciones</h2>
-    <ol>
-      <li>Abra <strong>Evaluaciones</strong> y seleccione <strong>Nueva evaluación</strong>.</li>
-      <li>Elija la organización y la norma en los selectores.</li>
-      <li>Escriba el nombre del evaluador y seleccione <strong>Crear evaluación</strong>.</li>
-    </ol>
+    <h2>5.3. Iniciar una evaluación desde la ficha</h2>
     <p>
-      La fecha se asigna automáticamente. Al crearla, el sistema abre la lista de verificación de
-      esa evaluación.
+      En la ficha de una norma, <strong>Evaluar esta norma</strong> abre la evaluación existente de
+      esa norma o crea una nueva. Este atajo usa la primera organización registrada; para evaluar
+      otra organización use la ventana de la sección 5.2.
     </p>
 
     <h1>6. Lista de verificación, respuestas y evidencias</h1>
     <p>
-      La lista de verificación muestra los apartados de la norma y, dentro de cada apartado, sus
-      ítems. Cada ítem incluye el enunciado verificable, el producto esperado y el rol responsable.
+      La parte superior resume el porcentaje, el estado y el conteo de respuestas. Debajo, cada
+      apartado de la norma (por ejemplo GP o IS) es un acordeón: su cabecera muestra los ítems
+      respondidos, una barra con el porcentaje del apartado y su estado. Al entrar se abre el primer
+      apartado con ítems pendientes.
     </p>
     <ol>
-      <li>Abra la evaluación desde el tablero o desde la ficha de la norma.</li>
+      <li>Abra la evaluación desde la tabla de Evaluaciones o desde la ficha de la norma.</li>
       <li>
-        Los ítems nuevos muestran «Sin responder». Seleccione un valor para los ítems que evalúe:
+        En cada ítem se muestran el enunciado, la evidencia esperada y los roles responsables del
+        Perfil Básico con su nombre (por ejemplo «GP Gestor del proyecto»). Seleccione un valor:
         <ul>
-          <li><strong>C (conforme):</strong> el producto esperado existe y cumple el enunciado.</li>
-          <li><strong>P (parcial):</strong> existe un avance, pero faltan ajustes o evidencia.</li>
-          <li><strong>NC (no conforme):</strong> el producto esperado no está presente.</li>
+          <li><strong>Cumple:</strong> el producto esperado existe y cumple el enunciado.</li>
           <li>
-            <strong>NA (no aplicable):</strong> el ítem no corresponde al contexto evaluado; se
-            excluye del denominador.
+            <strong>Cumple parcialmente:</strong> existe un avance, pero faltan ajustes o evidencia.
+          </li>
+          <li><strong>No cumple:</strong> el producto esperado no está presente.</li>
+          <li>
+            <strong>No aplica:</strong> el ítem no corresponde al contexto evaluado; se excluye del
+            denominador.
           </li>
         </ul>
+        El botón elegido y el borde del ítem toman el color de la respuesta: verde, ámbar, rojo o
+        gris.
       </li>
       <li>
-        Después de seleccionar la respuesta, puede adjuntar varios archivos o usar
-        <strong>Añadir enlace</strong> para incorporar una dirección con su descripción. Use
-        <strong>Quitar</strong>
-        junto a una evidencia para retirarla al guardar.
+        Pulse <strong>Detalles y evidencias</strong> para registrar responsable, fecha y
+        observación. Desde ahí use <strong>Agregar enlace</strong> (se abre una ventana) o
+        <strong>Adjuntar archivo</strong> (PDF, imagen o documento de hasta 5 MB). La papelera junto
+        a una evidencia la retira al guardar.
       </li>
-      <li>Pulse <strong>Guardar respuestas</strong>. Los ítems sin responder quedan pendientes.</li>
+      <li>
+        La barra inferior indica «Tienes cambios sin guardar» o «Todo guardado». Pulse
+        <strong>Guardar respuestas</strong> para guardar el avance o
+        <strong>Finalizar y registrar</strong> para guardar y dejar una entrada en el historial.
+      </li>
     </ol>
     <p>
-      El valor NA no reduce el porcentaje: se excluye del total aplicable. Si todos los ítems se
-      marcan como NA, el tablero muestra el caso «No aplicable». Si ningún ítem tiene valor, el
-      estado es «No iniciado». Si hay respuestas y el porcentaje es 0 %, por ejemplo con todos los
-      ítems en NC, el estado es «En inicio». Los ítems pendientes siguen contando en el total
-      aplicable.
+      El valor No aplica no reduce el porcentaje: se excluye del total aplicable. Si todos los ítems
+      se marcan como No aplica, el estado es «No aplicable». Si ningún ítem tiene valor, el estado
+      es «No iniciado». Si hay respuestas y el porcentaje es 0 %, por ejemplo con todos los ítems en
+      No cumple, el estado es «En inicio». Los ítems pendientes siguen contando en el total
+      aplicable. Si el guardado falla, el mensaje aparece junto a los botones y los cambios siguen
+      en pantalla para corregirlos y reintentar.
     </p>
     <p class="small">
-      Figura 6. Captura de pantalla — Lista de verificación: acordeón de apartados; cada fila
-      muestra código, enunciado, producto esperado, rol y cuatro botones de valor C, P, NC y NA, con
-      campo de observación y área de evidencias.
+      Figura 5. Captura de pantalla — Lista de verificación: acordeón por apartado; cada ítem en una
+      tarjeta con cuatro botones de color, línea de resumen y el enlace «Detalles y evidencias».
+    </p>
+
+    <h2>6.1. Asistente de evaluación con IA</h2>
+    <p>
+      El asistente propone la respuesta de cada ítem a partir de sus evidencias, por ejemplo en la
+      reevaluación anual. Es un sistema experto de reglas que se ejecuta en el servidor de la
+      aplicación: no envía datos a servicios externos. La IA solo propone; la respuesta queda
+      registrada únicamente cuando el evaluador la acepta y guarda.
+    </p>
+    <ol>
+      <li>
+        Adjunte las evidencias de los ítems en <strong>Detalles y evidencias</strong>. Este enlace
+        está disponible aunque el ítem todavía no tenga respuesta.
+      </li>
+      <li>
+        Pulse <strong>Proponer respuestas con IA</strong> en la franja «Asistente de evaluación». La
+        ventana explica qué se analiza. Elija <strong>Solo sin respuesta</strong> o
+        <strong>Todos los ítems</strong>, marque la casilla que confirma que revisará cada propuesta
+        y pulse <strong>Analizar</strong>.
+      </li>
+      <li>
+        Cada ítem analizado muestra un borde punteado y la etiqueta «Propuesta de la IA» con su
+        valor y su confianza (alta, media o baja). El botón propuesto aparece marcado con línea
+        punteada.
+      </li>
+      <li>
+        Pulse <strong>¿Por qué?</strong> para abrir el panel lateral con la justificación: el
+        puntaje sobre 100, un resumen, cada criterio con su resultado, la frase de la evidencia que
+        lo respalda y el archivo de origen, y la lista de fuentes analizadas.
+      </li>
+      <li>
+        Pulse <strong>Aceptar</strong> para usar la propuesta, <strong>Descartar</strong> para
+        ignorarla o elija otra respuesta con los botones de valor. Después pulse
+        <strong>Guardar respuestas</strong>.
+      </li>
+    </ol>
+    <table>
+      <caption>
+        Tabla 3. Criterios del asistente
+      </caption>
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th>Puntos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>La evidencia contiene el producto esperado del ítem</td>
+          <td>40</td>
+        </tr>
+        <tr>
+          <td>La evidencia trata lo que pide el enunciado</td>
+          <td>25</td>
+        </tr>
+        <tr>
+          <td>Hay revisión, aprobación o aceptación, cuando el ítem la exige</td>
+          <td>20</td>
+        </tr>
+        <tr>
+          <td>Se menciona el rol responsable del Perfil Básico</td>
+          <td>10</td>
+        </tr>
+        <tr>
+          <td>La evidencia tiene fecha</td>
+          <td>5</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Con 80 puntos o más propone Cumple; de 40 a 79, Cumple parcialmente; con menos de 40, No
+      cumple. Nunca propone Cumple si falta la aprobación que exige el ítem o si la evidencia la
+      indica como pendiente. Un ítem sin evidencias recibe No cumple, y si la observación dice «no
+      aplica» propone No aplica.
+    </p>
+    <p>
+      El asistente lee el texto de archivos PDF, Word (.docx), Excel (.xlsx) y texto (.txt). De las
+      imágenes, los PDF escaneados y los enlaces solo usa el nombre o la descripción; en ese caso lo
+      indica en el panel y baja la confianza. Como compara palabras clave, una evidencia redactada
+      con otros términos puede recibir una propuesta más baja de lo real: revise siempre la
+      justificación.
+    </p>
+    <p>
+      Mientras queden propuestas sin revisar, <strong>Finalizar y registrar</strong> permanece
+      deshabilitado y la barra inferior indica cuántas faltan. Al guardar, el ítem muestra «IA
+      aprobada por» y el nombre de quien la aceptó, o «La IA propuso» y el valor original si el
+      evaluador eligió otra respuesta. Ese enlace vuelve a abrir la justificación.
+    </p>
+    <p class="small">
+      Figura 6. Captura de pantalla — Panel lateral «Justificación de la IA» para GP.1.1: propuesta
+      Cumple parcialmente con 72 de 100 puntos, criterios con marcas de verificación y cita de la
+      evidencia, y los botones Descartar y Aceptar.
     </p>
 
     <h1>7. Tablero y brechas</h1>
     <p>
-      El tablero resume la evaluación con el porcentaje de cumplimiento, el estado, la distribución
-      de respuestas y la lista de brechas. El porcentaje se calcula como ((C + 0,5·P)/(T − NA))·100
-      y se redondea a un decimal.
+      El tablero muestra el avance de la organización elegida en el selector superior. Todos los
+      porcentajes se calculan con la fórmula ((C + 0,5·P)/(T − NA))·100, redondeada a un decimal.
     </p>
+    <ul>
+      <li>
+        <strong>Cumplimiento de la organización:</strong> porcentaje global sobre todos los ítems de
+        las normas que la organización ya empezó a evaluar; las evaluaciones sin respuestas no
+        cuentan. Junto a él se muestran las normas evaluadas y los ítems evaluados.
+      </li>
+      <li><strong>Cumplimiento por norma:</strong> gráfico de barras con una barra por norma.</li>
+      <li><strong>Distribución de estados:</strong> cuántas normas hay en cada estado.</li>
+      <li>
+        <strong>Cumplimiento por proceso:</strong> avance de cada apartado (por ejemplo GP e IS) de
+        las normas evaluadas.
+      </li>
+      <li>
+        <strong>Detalle por norma:</strong> tabla de 10 filas por página con buscador por código,
+        título, grupo o estado.
+      </li>
+    </ul>
     <table>
       <caption>
-        Tabla 3. Estados mostrados en el tablero
+        Tabla 4. Estados de aplicación
       </caption>
       <thead>
         <tr>
@@ -423,36 +544,33 @@
       </tbody>
     </table>
     <p>
-      La sección de brechas enumera únicamente los ítems marcados como P o NC. Para cada uno muestra
-      la observación y una acción sugerida: cerrar ajustes y adjuntar la evidencia faltante en el
-      caso P; planificar la implementación y asignar responsable en el caso NC.
+      Las brechas de cada evaluación aparecen al final de su lista de verificación: solo los ítems
+      marcados como Cumple parcialmente o No cumple, con la acción sugerida para cerrarlos.
     </p>
     <p class="small">
-      Figura 7. Captura de pantalla — Tablero: indicador circular con el porcentaje, etiqueta de
-      estado, barras de distribución C/P/NC/NA y tabla de brechas con acción sugerida.
+      Figura 7. Captura de pantalla — Tablero de MicroTec: 83,3 % Casi conforme, 1 de 14 normas
+      evaluadas, gráficos y tabla de cumplimiento por proceso con GP 100 % e IS 70 %.
     </p>
 
     <h1>8. Exportación de reportes</h1>
     <ol>
-      <li>Abra la evaluación y seleccione <strong>Exportar</strong>.</li>
+      <li>Abra <strong>Reportes</strong> desde el menú lateral.</li>
       <li>
-        Elija <strong>PDF</strong> para un informe listo para imprimir o <strong>XLSX</strong> para
-        un archivo editable.
+        Cada tarjeta corresponde a una evaluación. Pulse <strong>PDF</strong> para un informe listo
+        para imprimir o <strong>XLSX</strong> para una hoja de cálculo editable.
       </li>
       <li>
-        Descargue el archivo generado. El reporte incluye la organización, la norma, la fecha, el
-        evaluador, el porcentaje, el estado y el detalle de respuestas con observaciones.
+        El reporte incluye la organización, la norma, la fecha, el evaluador, el porcentaje y el
+        estado, el cumplimiento global de la organización, el cumplimiento por proceso, el detalle
+        de ítems con su rol, respuesta, responsable, fecha y evidencias, y las brechas con su acción
+        de mejora.
       </li>
     </ol>
-    <p>
-      Los reportes se generan en el servidor con jsPDF, jspdf-autotable y ExcelJS. El consultor
-      puede exportar; para modificar respuestas se requiere el rol evaluador o administrador.
-    </p>
 
     <h1>9. Roles y permisos</h1>
     <table>
       <caption>
-        Tabla 4. Operaciones disponibles por rol
+        Tabla 5. Operaciones disponibles por rol
       </caption>
       <thead>
         <tr>
@@ -470,7 +588,13 @@
           <td>Sí</td>
         </tr>
         <tr>
-          <td>Crear organizaciones y evaluaciones</td>
+          <td>Consultar evaluaciones, evidencias y tablero</td>
+          <td>Sí</td>
+          <td>Sí</td>
+          <td>Sí, en modo consulta</td>
+        </tr>
+        <tr>
+          <td>Registrar organizaciones y evaluaciones</td>
           <td>Sí</td>
           <td>Sí</td>
           <td>No</td>
@@ -482,19 +606,19 @@
           <td>No</td>
         </tr>
         <tr>
+          <td>Pedir y aprobar propuestas del asistente de IA</td>
+          <td>Sí</td>
+          <td>Sí</td>
+          <td>No; ve la justificación de las ya aprobadas</td>
+        </tr>
+        <tr>
           <td>Exportar reportes</td>
           <td>Sí</td>
           <td>Sí</td>
           <td>Sí</td>
         </tr>
         <tr>
-          <td>Administrar usuarios y roles</td>
-          <td>Sí</td>
-          <td>No</td>
-          <td>No</td>
-        </tr>
-        <tr>
-          <td>Aplicar contenido semilla</td>
+          <td>Gestionar usuarios y contenido normativo</td>
           <td>Sí</td>
           <td>No</td>
           <td>No</td>
@@ -502,9 +626,64 @@
       </tbody>
     </table>
     <p>
-      Si una operación no está permitida, la interfaz muestra un aviso de acceso denegado. Para
-      obtener permisos, solicite al administrador el cambio de rol. Las contraseñas se almacenan
-      cifradas con sal; ninguna vista muestra el valor almacenado.
+      La interfaz solo muestra las acciones permitidas para el rol: el consultor no ve los botones
+      de registro y su lista de verificación indica «Estás en modo consulta». La API rechaza
+      cualquier operación no permitida aunque se intente fuera de la interfaz. Las contraseñas se
+      almacenan cifradas con sal; ninguna vista muestra el valor almacenado.
+    </p>
+
+    <h1>10. Administración</h1>
+    <p>
+      Solo el administrador ve <strong>Administración</strong> en el menú. La página tiene dos
+      pestañas.
+    </p>
+    <h2>10.1. Usuarios</h2>
+    <p>
+      La tabla muestra nombre, correo y rol, con buscador y 10 filas por página.
+      <strong>Nuevo usuario</strong> abre una ventana con nombre y apellido, correo, contraseña de
+      al menos 8 caracteres con letras y números, y rol. El lápiz edita un usuario (la contraseña
+      vacía conserva la actual) y la papelera lo elimina tras una confirmación. La propia cuenta no
+      se puede eliminar ni cambiar de rol.
+    </p>
+    <h2>10.2. Contenido normativo</h2>
+    <ol>
+      <li>
+        Elija la familia en el selector; con <strong>Nueva familia</strong> se registra otra, por
+        ejemplo ISO 9001, sin modificar el código.
+      </li>
+      <li>
+        La tabla de normas tiene buscador y tres acciones por fila: el ojo abre sus apartados e
+        ítems, el lápiz edita la ficha y la papelera la elimina. <strong>Nueva norma</strong> abre
+        la ventana con todos los datos de la ficha.
+      </li>
+      <li>
+        En el detalle de una norma, cada apartado es un acordeón con su tabla de ítems.
+        <strong>Agregar apartado</strong> y <strong>Agregar ítem</strong> abren su ventana; el lápiz
+        y la papelera editan o eliminan.
+      </li>
+      <li>
+        Antes de eliminar una norma, la confirmación indica cuántos apartados, ítems, evaluaciones,
+        respuestas, evidencias y registros de historial se perderían.
+      </li>
+    </ol>
+    <p>
+      Los formularios avisan debajo de cada campo si un dato está mal escrito y no se envían hasta
+      corregirlo. Por ejemplo: un organismo inexistente en el código de familia («IDO 9001»), una
+      norma cuyo código no empieza por el número de su familia, un enlace que no es del sitio
+      oficial, una edición que no coincide con el año, un ítem cuyo código no empieza por el de su
+      apartado o un rol que no pertenece al Perfil Básico. Los códigos se pasan a mayúsculas
+      automáticamente.
+    </p>
+
+    <h1>11. Tutorial guiado</h1>
+    <p>
+      Pulse <strong>Tutorial de esta sección</strong> en el menú lateral (o
+      <strong>Tutorial</strong> en la barra superior del teléfono). La pantalla se oscurece, la
+      parte que se explica se ilumina y una tarjeta indica qué hacer. Use
+      <strong>Siguiente</strong> y <strong>Anterior</strong>, o las flechas del teclado, y
+      <strong>Saltar tutorial</strong> o Esc para salir. Cada sección tiene su propio recorrido y
+      los pasos se adaptan al rol: el consultor recibe una guía de consulta y el evaluador una guía
+      para registrar.
     </p>
   </body>
 </html>

@@ -140,7 +140,7 @@
     </p>
     <p>
       La matriz relaciona cada requisito con el módulo que lo implementa, el archivo o componente
-      responsable y el caso de prueba que lo verifica. Los casos CP-01 a CP-37 se describen en la
+      responsable y el caso de prueba que lo verifica. Los casos CP-01 a CP-50 se describen en la
       evidencia 09. Las vistas de <code>apps/web</code> se identifican por su nombre funcional.
     </p>
 
@@ -212,9 +212,11 @@
           <td>M4 Respuestas</td>
           <td>
             <code>services/evaluacion.ts</code>; <code>packages/shared/src/schemas.ts</code>;
-            <code>EvaluacionDetalle.tsx</code>
+            <code>EvaluacionDetalle.tsx</code>; asistente de IA
+            (<code>packages/shared/src/asistente.ts</code>, <code>services/extraccion.ts</code>,
+            <code>Asistente.tsx</code>)
           </td>
-          <td>CP-08, CP-34</td>
+          <td>CP-08, CP-34, CP-47 a CP-50</td>
         </tr>
         <tr>
           <td>RF-09</td>
@@ -225,8 +227,12 @@
         <tr>
           <td>RF-10</td>
           <td>M5 Tablero</td>
-          <td><code>packages/shared/src/calc.ts</code> (<code>calcularResumen</code>)</td>
-          <td>CP-10 a CP-14</td>
+          <td>
+            <code>packages/shared/src/calc.ts</code> (<code>calcularResumen</code>);
+            <code>services/evaluacion.ts</code> (<code>resumenPorProceso</code>,
+            <code>resumenOrganizacion</code>)
+          </td>
+          <td>CP-10 a CP-14, CP-44</td>
         </tr>
         <tr>
           <td>RF-11</td>
@@ -238,7 +244,7 @@
           <td>RF-12</td>
           <td>M5 Tablero</td>
           <td>Vista Tablero (<code>Tablero.tsx</code>); <code>calc.ts</code></td>
-          <td>CP-21, CP-37</td>
+          <td>CP-21, CP-37, CP-44</td>
         </tr>
         <tr>
           <td>RF-13</td>
@@ -257,9 +263,15 @@
           <td>M7 Administración</td>
           <td>
             <code>routes/admin.ts</code>, <code>plugins/auth.ts</code>, <code>seed.ts</code>,
-            <code>Admin.tsx</code>
+            <code>Admin.tsx</code>, <code>packages/shared/src/validacion.ts</code>
           </td>
-          <td>CP-25 a CP-27, CP-36</td>
+          <td>CP-25 a CP-27, CP-36, CP-38, CP-39</td>
+        </tr>
+        <tr>
+          <td>RF-16</td>
+          <td>M4 Historial</td>
+          <td><code>services/evaluacion.ts</code> (<code>finalizar</code>); tabla historial</td>
+          <td>CP-46</td>
         </tr>
       </tbody>
     </table>
@@ -285,9 +297,10 @@
           <td>M2, M4</td>
           <td>
             Navegación de <code>apps/web</code>: <code>FichaNorma.tsx</code>,
-            <code>NuevaEvaluacion.tsx</code>, <code>EvaluacionDetalle.tsx</code>
+            <code>NuevaEvaluacion.tsx</code>, <code>EvaluacionDetalle.tsx</code>,
+            <code>Modal.tsx</code>, <code>Tutorial.tsx</code>
           </td>
-          <td>CP-31</td>
+          <td>CP-31, CP-40, CP-41, CP-45</td>
         </tr>
         <tr>
           <td>RNF-02 Persistencia</td>
@@ -300,9 +313,9 @@
           <td>M7</td>
           <td>
             <code>services/auth.ts</code>, <code>plugins/auth.ts</code>, tabla usuario; guardas de
-            ruta en <code>App.tsx</code>
+            ruta en <code>App.tsx</code>; sesión exigida en lecturas y evidencias
           </td>
-          <td>CP-25, CP-26, CP-35</td>
+          <td>CP-25, CP-26, CP-35, CP-42, CP-43, CP-49</td>
         </tr>
         <tr>
           <td>RNF-04 Rendimiento</td>
@@ -371,15 +384,15 @@
         </tr>
         <tr>
           <td>M4 Lista de verificación</td>
-          <td>RF-05 a RF-09</td>
+          <td>RF-05 a RF-09, RF-16</td>
           <td>RNF-01, RNF-02, RNF-04</td>
-          <td>CP-05 a CP-09, CP-29, CP-31, CP-34</td>
+          <td>CP-05 a CP-09, CP-29, CP-31, CP-34, CP-40, CP-45 a CP-50</td>
         </tr>
         <tr>
           <td>M5 Tablero</td>
           <td>RF-10 a RF-13</td>
           <td>—</td>
-          <td>CP-10 a CP-22, CP-37</td>
+          <td>CP-10 a CP-22, CP-37, CP-44</td>
         </tr>
         <tr>
           <td>M6 Reportes</td>
@@ -391,14 +404,110 @@
           <td>M7 Administración</td>
           <td>RF-15</td>
           <td>RNF-03, RNF-05, RNF-06</td>
-          <td>CP-25 a CP-27, CP-32, CP-33, CP-35, CP-36</td>
+          <td>CP-25 a CP-27, CP-32, CP-33, CP-35, CP-36, CP-38, CP-39, CP-43</td>
         </tr>
       </tbody>
     </table>
     <p>
-      La matriz muestra que los quince requisitos funcionales y los siete no funcionales tienen
+      La matriz muestra que los dieciséis requisitos funcionales y los siete no funcionales tienen
       destino en al menos un módulo, un archivo o componente y un caso de prueba. No se declara
       porcentaje de cobertura de código: la matriz mide trazabilidad, no cobertura.
     </p>
+
+    <h1>4. Correspondencia con la guía de la actividad</h1>
+    <p>
+      La especificación numera los requisitos según el orden de los módulos del sistema. La Tabla 4
+      indica qué requisito del proyecto cubre cada requisito de la Tabla 2 de la guía. RF-07 del
+      proyecto (crear evaluaciones) es el paso previo a RF-07 y RF-08 de la guía.
+    </p>
+    <table>
+      <caption>
+        Tabla 4. Requisitos de la guía y requisitos del proyecto
+      </caption>
+      <thead>
+        <tr>
+          <th>Guía</th>
+          <th>Requisito de la guía</th>
+          <th>Proyecto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RF-01</td>
+          <td>Listar las partes agrupadas por tipo de documento</td>
+          <td>RF-01</td>
+        </tr>
+        <tr>
+          <td>RF-02</td>
+          <td>Introducción redactada por el equipo y fuentes consultadas</td>
+          <td>RF-02</td>
+        </tr>
+        <tr>
+          <td>RF-03</td>
+          <td>Mapa gráfico de la familia que lleva a cada ficha</td>
+          <td>RF-04</td>
+        </tr>
+        <tr>
+          <td>RF-04</td>
+          <td>Botón para descargar o consultar el documento oficial</td>
+          <td>RF-03</td>
+        </tr>
+        <tr>
+          <td>RF-05</td>
+          <td>Registrar organizaciones con tamaño y perfil objetivo</td>
+          <td>RF-06</td>
+        </tr>
+        <tr>
+          <td>RF-06</td>
+          <td>Lista de verificación por proceso, actividad y tarea</td>
+          <td>RF-05</td>
+        </tr>
+        <tr>
+          <td>RF-07</td>
+          <td>Marcar Cumple, Cumple parcialmente, No cumple o No aplica</td>
+          <td>RF-08</td>
+        </tr>
+        <tr>
+          <td>RF-08</td>
+          <td>Evidencias, observaciones, responsable y fecha</td>
+          <td>RF-09</td>
+        </tr>
+        <tr>
+          <td>RF-09</td>
+          <td>Porcentaje por norma, por proceso y por organización</td>
+          <td>RF-10</td>
+        </tr>
+        <tr>
+          <td>RF-10</td>
+          <td>Estado de aplicación según la Tabla 4</td>
+          <td>RF-11</td>
+        </tr>
+        <tr>
+          <td>RF-11</td>
+          <td>Tablero con indicadores y gráficos</td>
+          <td>RF-12</td>
+        </tr>
+        <tr>
+          <td>RF-12</td>
+          <td>Brechas con su acción de mejora</td>
+          <td>RF-13</td>
+        </tr>
+        <tr>
+          <td>RF-13</td>
+          <td>Exportar reportes a PDF u hoja de cálculo</td>
+          <td>RF-14</td>
+        </tr>
+        <tr>
+          <td>RF-14</td>
+          <td>Historial de evaluaciones</td>
+          <td>RF-16</td>
+        </tr>
+        <tr>
+          <td>RF-15</td>
+          <td>Administrar normas, apartados, ítems y usuarios por rol</td>
+          <td>RF-15</td>
+        </tr>
+      </tbody>
+    </table>
   </body>
 </html>

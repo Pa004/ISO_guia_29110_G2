@@ -234,10 +234,13 @@
         </tr>
         <tr>
           <td>RF-10</td>
-          <td>Calcular el porcentaje de cumplimiento.</td>
+          <td>Calcular el porcentaje de cumplimiento por norma, por proceso y por organización.</td>
           <td>Alta</td>
-          <td>Aplica ((C + 0,5·P)/(T − NA))·100, excluye NA y redondea a un decimal.</td>
-          <td>M5 / CP-10 a CP-14</td>
+          <td>
+            Aplica ((C + 0,5·P)/(T − NA))·100, excluye NA y redondea a un decimal; la misma fórmula
+            se aplica a cada apartado y a todos los ítems evaluados de la organización.
+          </td>
+          <td>M5 / CP-10 a CP-14, CP-44</td>
         </tr>
         <tr>
           <td>RF-11</td>
@@ -269,15 +272,33 @@
         </tr>
         <tr>
           <td>RF-15</td>
-          <td>Administrar usuarios, roles y contenido semilla.</td>
+          <td>Administrar normas, apartados, ítems y usuarios con control de acceso por rol.</td>
           <td>Media</td>
-          <td>Los tres roles restringen operaciones; el seed se aplica sin recompilar.</td>
-          <td>M7 / CP-25 a CP-27</td>
+          <td>
+            Solo el administrador registra, edita y elimina contenido y usuarios; la API valida los
+            datos; el seed se aplica sin recompilar.
+          </td>
+          <td>M7 / CP-25 a CP-27, CP-38, CP-39</td>
+        </tr>
+        <tr>
+          <td>RF-16</td>
+          <td>Guardar el historial de evaluaciones para comparar el avance en el tiempo.</td>
+          <td>Media</td>
+          <td>
+            «Finalizar y registrar» guarda fecha, porcentaje y estado; la lista de verificación
+            muestra el historial.
+          </td>
+          <td>M4 / CP-46</td>
         </tr>
       </tbody>
     </table>
 
     <div class="page-break"></div>
+
+    <p>
+      La numeración sigue el orden de los módulos del sistema. La correspondencia con la Tabla 2 de
+      la guía de la actividad está en la evidencia 08, Tabla 4.
+    </p>
 
     <h1>2. Requisitos no funcionales</h1>
     <table>

@@ -426,6 +426,143 @@
           </td>
           <td>Ejecutado: cumple</td>
         </tr>
+        <tr>
+          <td>CP-38</td>
+          <td>
+            Datos mal escritos en Administración: organismo «IDO 9001», norma con código de otra
+            familia, enlace no oficial, edición distinta del año, ítem con prefijo ajeno, rol fuera
+            del Perfil Básico, nombre con números.
+          </td>
+          <td>
+            El formulario avisa bajo el campo y no envía; la API responde 400 con el mismo mensaje;
+            los códigos se normalizan a mayúsculas.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-39</td>
+          <td>
+            Edición de usuarios, normas, apartados e ítems; registro con un código o correo ya
+            existente.
+          </td>
+          <td>
+            La edición se aplica por id; un código repetido responde 409 y no sobrescribe; el
+            administrador no puede quitarse su rol.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-40</td>
+          <td>
+            Formularios de registro y edición en ventana modal (usuarios, familia, norma, apartado,
+            ítem, organización, evaluación y enlace de evidencia).
+          </td>
+          <td>
+            Cada formulario se abre en una ventana; se cierra con Cancelar, ×, Esc o clic fuera; el
+            foco va al primer campo y vuelve al botón que la abrió.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-41</td>
+          <td>Tutorial guiado en cada sección para administrador, evaluador y consultor.</td>
+          <td>
+            Cada paso encuentra su elemento, la página no recibe clics durante el recorrido, Esc lo
+            cierra y los textos se adaptan al rol.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-42</td>
+          <td>Cierre de sesión desde la interfaz.</td>
+          <td>
+            Lleva a /login y la sesión queda cerrada (401); un JSON vacío responde 400 y no 500.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-43</td>
+          <td>
+            Lectura sin sesión y matriz de permisos de 23 rutas para anónimo, consultor, evaluador y
+            administrador.
+          </td>
+          <td>
+            Sin sesión: 401 en organizaciones, evaluaciones, tablero, reportes y archivos de
+            evidencia; escrituras según el rol; recursos inexistentes responden 404.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-44</td>
+          <td>
+            Cumplimiento por proceso y por organización (RF-09 de la guía) en tablero y reportes.
+          </td>
+          <td>
+            Con datos controlados: VSE.1 100 %, VSE.2 0 % «En inicio» y organización 50 %; una norma
+            sin respuestas no cuenta.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-45</td>
+          <td>
+            Lista de verificación con acordeón por apartado y registro de una evaluación ya
+            existente.
+          </td>
+          <td>
+            Un apartado abierto a la vez con su avance; detalles plegados por ítem; aviso de cambios
+            sin guardar; la evaluación repetida ofrece abrir la existente.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-46</td>
+          <td>Historial de evaluaciones (RF-14 de la guía).</td>
+          <td>
+            «Finalizar y registrar» deja una entrada con fecha, porcentaje y estado que la lista de
+            verificación muestra.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-47</td>
+          <td>Motor de reglas del asistente con evidencias controladas para el ítem PER.1.1.</td>
+          <td>
+            Sin evidencias propone No cumple (confianza alta); con plan, contenido, aprobación, rol
+            y fecha propone Cumple; «pendiente de aprobación» limita a Cumple parcialmente;
+            evidencia ajena da No cumple; «no aplica» en la observación da No aplica.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-48</td>
+          <td>Lectura de texto de las evidencias: PDF comprimido, DOCX (ZIP), TXT e imágenes.</td>
+          <td>
+            Se extrae el texto de PDF y DOCX sin dependencias externas; una imagen se marca «solo el
+            nombre» y baja la confianza.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-49</td>
+          <td>Endpoint de propuestas: permisos, rutas de archivo y rastro de auditoría.</td>
+          <td>
+            El evaluador recibe la propuesta; el consultor, 403; una ruta fuera de data/evidencias
+            no se lee; pedir propuestas no guarda respuestas; al guardar quedan origen «ia», la
+            propuesta y quién la revisó.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
+        <tr>
+          <td>CP-50</td>
+          <td>Flujo del asistente en la lista de verificación con la cuenta del evaluador.</td>
+          <td>
+            La ventana exige confirmar la revisión; las propuestas quedan pendientes; «Finalizar y
+            registrar» se bloquea; «¿Por qué?» abre el panel lateral con criterios y citas; Aceptar
+            aplica el valor.
+          </td>
+          <td>Ejecutado: cumple</td>
+        </tr>
       </tbody>
     </table>
 
@@ -477,6 +614,28 @@
       tablero para la nueva organización se retuvo: la pantalla mostró «Cargando resultados» y
       ninguna de las 14 filas anteriores; al liberarla, la fila de 29110-5-1-2 pasó de 83,3 % a 0 %
       y «No iniciado», que corresponde a la organización seleccionada.
+    </p>
+    <p>
+      CP-38 a CP-46 se ejecutaron el 13 de diciembre de 2026. CP-38, CP-39, CP-42, CP-43, CP-44 y
+      CP-46 tienen pruebas automáticas en <code>tests/api.test.ts</code> y
+      <code>tests/cliente.test.ts</code>. CP-40, CP-41 y CP-45 se ejecutaron en Chrome sin interfaz,
+      controlado por el protocolo DevTools, con las tres cuentas de prueba; las ventanas se cerraron
+      sin guardar y se comprobó que no hubo ninguna petición de escritura. En CP-41 el recorrido
+      completo tuvo 43 pasos para el administrador, 35 para el evaluador y 34 para el consultor.
+      CP-43 se ejecutó contra el servidor compilado: las 23 rutas respondieron 401 sin sesión, salvo
+      el catálogo y las fichas, que son públicos; el consultor recibió 403 en toda escritura y el
+      evaluador en Administración. Con los datos de ejemplo, el tablero de MicroTec muestra 83,3 %
+      para la organización, GP 100 % e IS 70 %, valores que coinciden con la fórmula de la guía.
+    </p>
+    <p>
+      CP-47 a CP-50 verifican el asistente de evaluación con IA, agregado el 14 de diciembre de
+      2026. CP-47 y CP-48 son pruebas automáticas en <code>tests/asistente.test.ts</code> y CP-49
+      está en <code>tests/api.test.ts</code>. CP-50 se ejecutó en Chrome sin interfaz sobre la
+      evaluación de MicroTec: se agregó un enlace de evidencia solo en pantalla, se analizaron los
+      28 ítems y el asistente propuso 1 Cumple parcialmente y 27 No cumple, porque los demás ítems
+      no tenían evidencias. Para GP.1.1 el panel mostró 72 de 100 puntos, 5 de 6 criterios cumplidos
+      y la cita del texto de la evidencia. La única petición de escritura fue el análisis; no se
+      guardó ninguna respuesta.
     </p>
 
     <h1>4. Casos de acceso por rol y contenido</h1>
@@ -565,6 +724,16 @@
           <td>Ejecutados; cumplen</td>
         </tr>
         <tr>
+          <td>Validación, administración, ventanas, tutorial, seguridad, RF-09 e historial</td>
+          <td>CP-38 a CP-46</td>
+          <td>Ejecutados; cumplen</td>
+        </tr>
+        <tr>
+          <td>Asistente de evaluación con IA</td>
+          <td>CP-47 a CP-50</td>
+          <td>Ejecutados; cumplen</td>
+        </tr>
+        <tr>
           <td>Roles y semilla</td>
           <td>CP-25 a CP-27</td>
           <td>Ejecutados</td>
@@ -602,6 +771,15 @@
       Tras las correcciones de la interfaz se agregó la prueba automática de CP-36 y se ejecutaron
       17 pruebas, todas en verde; <code>npm run lint</code> terminó sin observaciones y se
       ejecutaron CP-34 a CP-37.
+    </p>
+    <p>
+      Después de las mejoras de validación, administración, ventanas, tutorial, seguridad de
+      lectura, RF-09 e historial se ejecutaron 27 pruebas automáticas, todas en verde, y
+      <code>npm run lint</code> terminó sin observaciones.
+    </p>
+    <p>
+      Con el asistente de evaluación con IA se ejecutaron 34 pruebas automáticas, todas en verde, y
+      <code>npm run lint</code> terminó sin observaciones.
     </p>
   </body>
 </html>
