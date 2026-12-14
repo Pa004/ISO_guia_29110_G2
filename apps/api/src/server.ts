@@ -1,3 +1,5 @@
+// Arma la aplicación Fastify: errores en JSON, sesión, rutas de la API, evidencias protegidas
+// y la interfaz compilada. buildServer() también lo usan las pruebas con app.inject.
 import { existsSync } from 'node:fs'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
@@ -7,7 +9,7 @@ import fastifyStatic from '@fastify/static'
 import swagger from '@fastify/swagger'
 import { ZodError } from 'zod'
 import { config } from './config.js'
-import { HttpError } from './plugins/auth.js'
+import { HttpError, requireUser } from './plugins/auth.js'
 import { authRoutes } from './routes/auth.js'
 import { catalogoRoutes } from './routes/catalogo.js'
 import { evaluacionRoutes } from './routes/evaluaciones.js'
@@ -18,13 +20,21 @@ import { evidenciaRoutes } from './routes/evidencias.js'
 export async function buildServer() {
   const app = Fastify({ logger: true })
 
+  // Todas las respuestas de error tienen la forma { error: mensaje } que muestra la interfaz.
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof HttpError) {
       return reply.code(error.status).send({ error: error.message })
     }
     if (error instanceof ZodError) {
-      return reply.code(400).send({ error: 'Datos inválidos', issues: error.issues })
+      const mensajes = [...new Set(error.issues.map((issue) => issue.message))]
+      return reply
+        .code(400)
+        .send({ error: mensajes.join(' · ') || 'Datos inválidos', issues: error.issues })
     }
+    // Errores de la petición que detecta Fastify (cuerpo vacío, JSON mal formado…): no son 500.
+    const estado = (error as { statusCode?: number }).statusCode
+    if (estado && estado >= 400 && estado < 500)
+      return reply.code(estado).send({ error: (error as Error).message })
     app.log.error(error)
     return reply.code(500).send({ error: 'Error interno del servidor' })
   })
@@ -60,16 +70,23 @@ export async function buildServer() {
   await app.register(adminRoutes)
   await app.register(evidenciaRoutes)
 
-  await app.register(fastifyStatic, {
-    root: config.uploadsDir,
-    prefix: '/api/evidencias/',
-    decorateReply: false,
+  // Los archivos de evidencia solo se descargan con sesión iniciada.
+  await app.register(async (evidencias) => {
+    evidencias.addHook('onRequest', async (request) => {
+      requireUser(request)
+    })
+    await evidencias.register(fastifyStatic, {
+      root: config.uploadsDir,
+      prefix: '/api/evidencias/',
+      decorateReply: false,
+    })
   })
 
   app.get('/api/health', async () => ({ status: 'ok' }))
 
   if (existsSync(config.webDist)) {
     await app.register(fastifyStatic, { root: config.webDist, wildcard: false })
+    // Cualquier ruta desconocida devuelve la interfaz: el enrutador de React decide qué mostrar.
     app.setNotFoundHandler((_request, reply) => reply.sendFile('index.html'))
   }
 

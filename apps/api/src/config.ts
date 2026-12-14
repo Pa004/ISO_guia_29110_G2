@@ -1,3 +1,4 @@
+// Configuración por variables de entorno (.env en la raíz) con valores seguros para desarrollo.
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { loadEnvFile } from 'node:process'

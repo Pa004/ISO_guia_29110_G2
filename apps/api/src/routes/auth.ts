@@ -1,3 +1,4 @@
+// Inicio y cierre de sesión. La sesión guarda solo el id, el nombre y el rol del usuario.
 import type { FastifyInstance } from 'fastify'
 import { loginSchema } from '@iso/shared'
 import { obtenerUsuarioPorCorreo } from '../db/repository.js'

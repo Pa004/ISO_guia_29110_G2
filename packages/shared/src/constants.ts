@@ -1,3 +1,4 @@
+// Valores fijos compartidos por la API y la interfaz: respuestas, estados, roles, accesos y grupos.
 export const ANSWER_VALUES = ['C', 'P', 'NC', 'NA'] as const
 export type AnswerValue = (typeof ANSWER_VALUES)[number]
 

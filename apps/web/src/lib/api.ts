@@ -1,3 +1,4 @@
+// Cliente HTTP de la interfaz: envía la cookie de sesión y convierte los errores en ApiError con el mensaje del servidor.
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -12,8 +13,9 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     credentials: 'same-origin',
     ...init,
+    // Solo se declara JSON cuando hay cuerpo: Fastify rechaza un JSON vacío (cerrar sesión, finalizar).
     headers: {
-      ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(typeof init?.body === 'string' ? { 'Content-Type': 'application/json' } : {}),
       ...init?.headers,
     },
   })

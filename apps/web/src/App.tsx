@@ -1,3 +1,4 @@
+// Rutas de la interfaz. Protected exige sesión y, cuando se indica, el rol necesario para la página.
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'

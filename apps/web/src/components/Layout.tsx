@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
   ClipboardCheck,
   FileBarChart,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -13,6 +14,8 @@ import {
 } from 'lucide-react'
 import { ROLE_LABELS } from '@iso/shared'
 import { useAuth } from '../context/AuthContext'
+import { Tutorial } from './Tutorial'
+import { guiaDeRuta } from './tutorialPasos'
 
 const links = [
   { to: '/', label: 'Biblioteca', icon: BookOpen },
@@ -95,6 +98,16 @@ export function Layout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', handleKey)
   }, [open, isDesktop])
 
+  // El tutorial guía la sección abierta; se cierra al cambiar de página.
+  const location = useLocation()
+  const guia = guiaDeRuta(location.pathname, location.search, user?.rol)
+  const [tutorial, setTutorial] = useState(false)
+  useEffect(() => setTutorial(false), [location.pathname])
+  const iniciarTutorial = () => {
+    setOpen(false)
+    setTutorial(true)
+  }
+
   const handleLogout = async () => {
     await logout()
     navigate('/login')
@@ -150,7 +163,15 @@ export function Layout({ children }: { children: ReactNode }) {
           {open ? <X size={20} /> : <Menu size={20} />}
           <span className="font-display text-xl">ISO‑Guía 29110</span>
         </button>
-        <span className="label-caps">{user?.nombre}</span>
+        <button
+          type="button"
+          onClick={iniciarTutorial}
+          disabled={!guia}
+          aria-label="Ver el tutorial de esta sección"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-editorial border border-line px-3 text-sm disabled:opacity-40"
+        >
+          <GraduationCap size={18} aria-hidden="true" /> Tutorial
+        </button>
       </header>
 
       <aside
@@ -181,9 +202,23 @@ export function Layout({ children }: { children: ReactNode }) {
           </button>
         </div>
         {nav}
+        {isDesktop && (
+          <button
+            type="button"
+            data-tour="tutorial"
+            onClick={iniciarTutorial}
+            disabled={!guia}
+            className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-editorial border border-accent/40 bg-accent-wash px-3 text-sm font-medium text-ink hover:border-accent disabled:opacity-40"
+          >
+            <GraduationCap size={17} aria-hidden="true" className="text-accent" />
+            Tutorial de esta sección
+          </button>
+        )}
         <div className="mt-auto border-t border-line pt-5">
           <p className="text-sm font-medium">{user?.nombre}</p>
-          <p className="label-caps mt-1">{user ? ROLE_LABELS[user.rol] : ''}</p>
+          <p data-tour="rol" className="label-caps mt-1">
+            {user ? ROLE_LABELS[user.rol] : ''}
+          </p>
           <button
             type="button"
             onClick={handleLogout}
@@ -213,6 +248,15 @@ export function Layout({ children }: { children: ReactNode }) {
       >
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
+
+      {tutorial && guia && (
+        <Tutorial
+          key={location.pathname + location.search}
+          titulo={guia.titulo}
+          pasos={guia.pasos}
+          onCerrar={() => setTutorial(false)}
+        />
+      )}
     </div>
   )
 }

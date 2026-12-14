@@ -1,3 +1,4 @@
+// M1 · Biblioteca: buscador, filtros y dos vistas de la familia (mapa e índice general).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'

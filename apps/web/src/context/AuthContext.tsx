@@ -1,3 +1,4 @@
+// Sesión del usuario en la interfaz y permisos derivados del rol: canWrite (evaluar) e isAdmin.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Role } from '@iso/shared'

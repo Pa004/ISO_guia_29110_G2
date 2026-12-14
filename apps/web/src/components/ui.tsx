@@ -1,3 +1,4 @@
+// Componentes visuales pequeños compartidos por las páginas.
 import type { ReactNode } from 'react'
 import { APPLICATION_STATUSES, STATUS_LABELS, type ApplicationStatus } from '@iso/shared'
 

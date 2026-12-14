@@ -1,3 +1,5 @@
+// Carga inicial: la familia ISO/IEC 29110 desde content/familias, los usuarios de prueba y la
+// organización de ejemplo MicroTec. Se puede ejecutar varias veces sin duplicar registros.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { FamiliaSeed } from '@iso/shared'

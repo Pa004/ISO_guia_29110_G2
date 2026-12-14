@@ -1,3 +1,4 @@
+// Atajo desde la ficha: abre la evaluación existente de la norma o crea una para la primera organización.
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { Evaluacion, Organizacion } from '@iso/shared'

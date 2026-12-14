@@ -71,6 +71,26 @@
   }
 }
 
+/* Tutorial: cuatro paneles oscurecen la página y el halo hace brillar el elemento del paso. */
+.tutorial-velo {
+  background: oklch(0.18 0.02 250 / 0.66);
+}
+
+.tutorial-foco {
+  box-shadow:
+    0 0 0 3px var(--color-accent),
+    0 0 22px 6px oklch(0.57 0.19 38 / 0.6);
+  animation: tutorial-brillo 1.8s ease-in-out infinite;
+}
+
+@keyframes tutorial-brillo {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--color-accent),
+      0 0 34px 12px oklch(0.57 0.19 38 / 0.85);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -78,5 +98,22 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Panel lateral de la justificación de la IA: entra desde la derecha. */
+.panel-lateral[open] {
+  animation: panel-entrada 180ms ease-out;
+}
+
+@keyframes panel-entrada {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-lateral[open] {
+    animation: none;
   }
 }

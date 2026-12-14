@@ -1,4 +1,6 @@
+// Tipos del dominio compartidos por la API y la interfaz (modelo de datos de la Tabla 5 de la guía).
 import type { AnswerValue, ApplicationStatus } from './constants.js'
+import type { PropuestaIA } from './asistente.js'
 
 export interface Familia {
   id: number
@@ -75,7 +77,13 @@ export interface Respuesta {
   observacion: string
   responsable: string
   fecha: string
+  // Origen de la respuesta: «ia» si el evaluador aceptó la propuesta del asistente.
+  origen: OrigenRespuesta
+  propuesta: PropuestaIA | null
+  revisadoPor: string
 }
+
+export type OrigenRespuesta = 'manual' | 'ia'
 
 export interface Evidencia {
   id: number
@@ -103,6 +111,24 @@ export interface ResumenCalculo {
   noAplica: number
   porcentaje: number
   estado: ApplicationStatus
+}
+
+// Cumplimiento de un proceso (apartado) de una norma, p. ej. GP o IS (RF-09).
+export interface ResumenProceso {
+  normaId: number
+  normaCodigo: string
+  apartadoId: number
+  codigo: string
+  nombre: string
+  resumen: ResumenCalculo
+}
+
+// Cumplimiento global de una organización sobre las normas que ya empezó a evaluar (RF-09).
+export interface ResumenOrganizacion {
+  resumen: ResumenCalculo
+  normasEvaluadas: number
+  normasTotales: number
+  procesos: ResumenProceso[]
 }
 
 export interface Brecha {

@@ -1,3 +1,5 @@
+// Carga de evidencias (RF-08), solo para administrador y evaluador. La descarga de los archivos
+// exige sesión y se configura en server.ts.
 import '@fastify/multipart'
 import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
@@ -6,6 +8,7 @@ import type { FastifyInstance } from 'fastify'
 import { config } from '../config.js'
 import { HttpError, requireRole } from '../plugins/auth.js'
 
+// Lista blanca: la extensión y el tipo MIME deben coincidir, así se rechazan ejecutables renombrados.
 const ALLOWED_TYPES = new Map<string, string>([
   ['.pdf', 'application/pdf'],
   ['.png', 'image/png'],
@@ -30,6 +33,7 @@ export async function evidenciaRoutes(app: FastifyInstance): Promise<void> {
       }
 
       const buffer = await file.toBuffer()
+      // Nombre aleatorio: evita colisiones y que se pueda adivinar la ruta de otra evidencia.
       const storedName = `${randomUUID()}${extension}`
       writeFileSync(join(config.uploadsDir, storedName), buffer)
 

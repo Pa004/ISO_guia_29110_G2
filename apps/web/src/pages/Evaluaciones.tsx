@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+// M4 · Organizaciones y evaluaciones; los registros se hacen en ventanas modales.
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Plus } from 'lucide-react'
+import { ArrowUpRight, Pencil, Plus } from 'lucide-react'
 import type { Evaluacion, Norma, Organizacion } from '@iso/shared'
 import { STATUS_LABELS } from '@iso/shared'
 import { api } from '../lib/api'
 import { EmptyState, ErrorMessage, PageHeader, StatusBadge } from '../components/ui'
+import { Modal } from '../components/Modal'
 import { useAuth } from '../context/AuthContext'
 
 interface Datos {
@@ -24,12 +26,15 @@ export function Evaluaciones() {
   const [guardandoOrganizacion, setGuardandoOrganizacion] = useState(false)
   const [errorOrganizacion, setErrorOrganizacion] = useState('')
   const [avisoOrganizacion, setAvisoOrganizacion] = useState('')
-  const nombreRef = useRef<HTMLInputElement>(null)
+  const [consultadaId, setConsultadaId] = useState('')
+  const [modalOrganizacion, setModalOrganizacion] = useState(false)
+  const [modalEvaluacion, setModalEvaluacion] = useState(false)
   const [organizacionId, setOrganizacionId] = useState('')
   const [normaId, setNormaId] = useState('')
   const [evaluador, setEvaluador] = useState('')
   const [creandoEvaluacion, setCreandoEvaluacion] = useState(false)
   const [errorEvaluacion, setErrorEvaluacion] = useState('')
+  const [evaluacionExistente, setEvaluacionExistente] = useState<Evaluacion | null>(null)
   const navigate = useNavigate()
 
   const cargar = () => {
@@ -58,6 +63,13 @@ export function Evaluaciones() {
 
   useEffect(cargar, [])
 
+  const organizacionesOrdenadas = [...(datos?.organizaciones ?? [])].sort((a, b) =>
+    a.nombre.localeCompare(b.nombre, 'es'),
+  )
+  const organizacionConsultada =
+    organizacionesOrdenadas.find((item) => String(item.id) === consultadaId) ??
+    organizacionesOrdenadas[0]
+
   const editarOrganizacion = (organizacion: Organizacion) => {
     setEditandoId(organizacion.id)
     setNombre(organizacion.nombre)
@@ -65,10 +77,31 @@ export function Evaluaciones() {
     setPerfil(organizacion.perfilObjetivo)
     setErrorOrganizacion('')
     setAvisoOrganizacion('')
-    nombreRef.current?.focus()
+    setModalOrganizacion(true)
+  }
+
+  const abrirRegistroOrganizacion = () => {
+    cerrarEdicion()
+    setAvisoOrganizacion('')
+    setModalOrganizacion(true)
+  }
+
+  // La nueva evaluación parte de la organización elegida en el combo.
+  const abrirNuevaEvaluacion = () => {
+    if (organizacionConsultada) setOrganizacionId(String(organizacionConsultada.id))
+    setEvaluacionExistente(null)
+    setErrorEvaluacion('')
+    setModalEvaluacion(true)
+  }
+
+  const cerrarNuevaEvaluacion = () => {
+    setModalEvaluacion(false)
+    setEvaluacionExistente(null)
+    setErrorEvaluacion('')
   }
 
   const cerrarEdicion = () => {
+    setModalOrganizacion(false)
     setEditandoId(null)
     setNombre('')
     setPersonas('6')
@@ -108,8 +141,8 @@ export function Evaluaciones() {
           },
       )
       setOrganizacionId((actual) => actual || String(guardada.id))
-      if (creando) setNombre('')
-      else cerrarEdicion()
+      setConsultadaId(String(guardada.id))
+      cerrarEdicion()
       setAvisoOrganizacion(creando ? 'Organización registrada.' : 'Organización actualizada.')
     } catch (cause) {
       setErrorOrganizacion(
@@ -120,9 +153,27 @@ export function Evaluaciones() {
     }
   }
 
-  const crearEvaluacion = async (event: React.FormEvent) => {
+  const crearEvaluacion = (event: React.FormEvent) => {
     event.preventDefault()
+    if (!canWrite || creandoEvaluacion || !datos) return
+    // Si ya hay una evaluación de esa organización y norma, se ofrece abrirla en vez de duplicarla.
+    const previa = datos.evaluaciones
+      .filter(
+        (item) =>
+          item.organizacionId === Number(organizacionId) && item.normaId === Number(normaId),
+      )
+      .sort((a, b) => b.id - a.id)[0]
+    if (previa) {
+      setErrorEvaluacion('')
+      setEvaluacionExistente(previa)
+      return
+    }
+    void registrarEvaluacion()
+  }
+
+  const registrarEvaluacion = async () => {
     if (!canWrite || creandoEvaluacion) return
+    setEvaluacionExistente(null)
     setCreandoEvaluacion(true)
     setErrorEvaluacion('')
     try {
@@ -155,191 +206,293 @@ export function Evaluaciones() {
     <>
       <PageHeader eyebrow="M4 · Evaluaciones" title="Organizaciones y evaluaciones" />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card" aria-labelledby="organizaciones">
-          <h2 id="organizaciones" className="mb-5 text-2xl">
+      <section className="card mb-10" aria-labelledby="organizaciones">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="organizaciones" className="text-2xl">
             Organizaciones
           </h2>
-          {datos.organizaciones.length === 0 ? (
-            <p className="text-sm text-ink-soft">Aún no hay organizaciones registradas.</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {datos.organizaciones.map((organizacion) => (
-                <li key={organizacion.id} className="flex items-center justify-between gap-3 py-2">
-                  <div className="min-w-0 break-words text-sm">
-                    <p className="font-medium">{organizacion.nombre}</p>
-                    <p className="text-xs text-ink-soft">
-                      {organizacion.numeroPersonas} personas · {organizacion.perfilObjetivo}
-                    </p>
-                  </div>
-                  {canWrite && (
-                    <button
-                      type="button"
-                      className="shrink-0 px-2 text-sm text-ink-soft hover:text-accent disabled:opacity-50"
-                      aria-label={`Editar organización ${organizacion.nombre}`}
-                      disabled={guardandoOrganizacion}
-                      onClick={() => editarOrganizacion(organizacion)}
-                    >
-                      Editar
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
           {canWrite && (
-            <form onSubmit={guardarOrganizacion} className="mt-5 border-t border-line pt-5">
-              <h3 className="mb-4 text-xl">
-                {editandoId === null ? 'Registrar organización' : 'Editar organización'}
-              </h3>
-              <fieldset className="space-y-4" disabled={guardandoOrganizacion}>
+            <button
+              type="button"
+              data-tour="registrar-organizacion"
+              className="button-secondary"
+              onClick={abrirRegistroOrganizacion}
+            >
+              <Plus size={16} aria-hidden="true" /> Registrar organización
+            </button>
+          )}
+        </div>
+        {avisoOrganizacion && (
+          <p
+            className="mb-4 rounded-editorial border border-success/50 bg-success/10 p-3 text-sm text-ink"
+            role="status"
+          >
+            {avisoOrganizacion}
+          </p>
+        )}
+        {datos.organizaciones.length === 0 ? (
+          <p className="text-sm text-ink-soft">Aún no hay organizaciones registradas.</p>
+        ) : (
+          <div className="grid items-end gap-3 md:grid-cols-[minmax(0,22rem)_1fr]">
+            <div>
+              <label className="label-caps mb-1 block" htmlFor="org-consulta">
+                Organización registrada ({datos.organizaciones.length})
+              </label>
+              {/* Un combo en lugar de una lista: la tarjeta no crece con cada organización. */}
+              <select
+                id="org-consulta"
+                className="field"
+                value={organizacionConsultada?.id ?? ''}
+                onChange={(event) => setConsultadaId(event.target.value)}
+              >
+                {organizacionesOrdenadas.map((organizacion) => (
+                  <option key={organizacion.id} value={organizacion.id}>
+                    {organizacion.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {organizacionConsultada && (
+              <div className="flex min-h-11 items-center justify-between gap-3 rounded-editorial bg-paper-deep px-3 text-sm">
+                <p className="min-w-0 break-words text-ink-soft">
+                  {organizacionConsultada.numeroPersonas} personas · perfil{' '}
+                  {organizacionConsultada.perfilObjetivo}
+                </p>
+                {canWrite && (
+                  <button
+                    type="button"
+                    className="inline-flex shrink-0 items-center gap-1 px-2 text-sm font-medium text-ink hover:text-accent"
+                    aria-label={`Editar organización ${organizacionConsultada.nombre}`}
+                    onClick={() => editarOrganizacion(organizacionConsultada)}
+                  >
+                    <Pencil size={14} aria-hidden="true" /> Editar
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {modalOrganizacion && (
+        <Modal
+          titulo={editandoId === null ? 'Registrar organización' : 'Editar organización'}
+          descripcion="Empresa o proyecto que se evaluará contra las normas."
+          onCerrar={cerrarEdicion}
+        >
+          <form onSubmit={guardarOrganizacion}>
+            <fieldset className="space-y-4" disabled={guardandoOrganizacion}>
+              <div>
+                <label className="label-caps mb-1 block" htmlFor="org-nombre">
+                  Nombre
+                </label>
+                <input
+                  id="org-nombre"
+                  className="field"
+                  value={nombre}
+                  onChange={(event) => setNombre(event.target.value)}
+                  minLength={2}
+                  maxLength={120}
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label-caps mb-1 block" htmlFor="org-nombre">
-                    Nombre
+                  <label className="label-caps mb-1 block" htmlFor="org-personas">
+                    Personas
                   </label>
                   <input
-                    id="org-nombre"
-                    ref={nombreRef}
+                    id="org-personas"
+                    type="number"
+                    min="1"
+                    max="10000"
                     className="field"
-                    value={nombre}
-                    onChange={(event) => setNombre(event.target.value)}
+                    value={personas}
+                    onChange={(event) => setPersonas(event.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="label-caps mb-1 block" htmlFor="org-perfil">
+                    Perfil objetivo
+                  </label>
+                  <input
+                    id="org-perfil"
+                    className="field"
+                    value={perfil}
+                    onChange={(event) => setPerfil(event.target.value)}
                     minLength={2}
                     maxLength={120}
                     required
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="label-caps mb-1 block" htmlFor="org-personas">
-                      Personas
-                    </label>
-                    <input
-                      id="org-personas"
-                      type="number"
-                      min="1"
-                      max="10000"
-                      className="field"
-                      value={personas}
-                      onChange={(event) => setPersonas(event.target.value)}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="label-caps mb-1 block" htmlFor="org-perfil">
-                      Perfil objetivo
-                    </label>
-                    <input
-                      id="org-perfil"
-                      className="field"
-                      value={perfil}
-                      onChange={(event) => setPerfil(event.target.value)}
-                      minLength={2}
-                      maxLength={120}
-                      required
-                    />
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <button type="submit" className="button-secondary">
-                    {editandoId === null && <Plus size={16} aria-hidden="true" />}
-                    {editandoId === null ? 'Registrar' : 'Guardar cambios'}
-                  </button>
-                  {editandoId !== null && (
-                    <button
-                      type="button"
-                      onClick={cerrarEdicion}
-                      className="px-2 text-sm text-ink-soft"
-                    >
-                      Cancelar
-                    </button>
-                  )}
-                </div>
-              </fieldset>
-              {errorOrganizacion && (
-                <div className="mt-3">
-                  <ErrorMessage message={errorOrganizacion} />
-                </div>
-              )}
-              {avisoOrganizacion && (
-                <p className="mt-3 text-sm text-ink-soft" role="status">
-                  {avisoOrganizacion}
-                </p>
-              )}
-            </form>
-          )}
-        </section>
-
-        {canWrite && (
-          <section className="card" aria-labelledby="nueva-eval">
-            <h2 id="nueva-eval" className="mb-5 text-2xl">
-              Nueva evaluación
-            </h2>
-            <form onSubmit={crearEvaluacion} className="space-y-4">
-              <fieldset className="space-y-4" disabled={creandoEvaluacion}>
-                <div>
-                  <label className="label-caps mb-1 block" htmlFor="eval-org">
-                    Organización
-                  </label>
-                  <select
-                    id="eval-org"
-                    className="field"
-                    value={organizacionId}
-                    onChange={(event) => setOrganizacionId(event.target.value)}
-                    required
-                  >
-                    {datos.organizaciones.map((organizacion) => (
-                      <option key={organizacion.id} value={organizacion.id}>
-                        {organizacion.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="label-caps mb-1 block" htmlFor="eval-norma">
-                    Norma
-                  </label>
-                  <select
-                    id="eval-norma"
-                    className="field"
-                    value={normaId}
-                    onChange={(event) => setNormaId(event.target.value)}
-                    required
-                  >
-                    {datos.normas.map((norma) => (
-                      <option key={norma.id} value={norma.id}>
-                        {norma.codigo} · {norma.tituloResumido}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="label-caps mb-1 block" htmlFor="eval-evaluador">
-                    Evaluador
-                  </label>
-                  <input
-                    id="eval-evaluador"
-                    className="field"
-                    value={evaluador}
-                    onChange={(event) => setEvaluador(event.target.value)}
-                    placeholder="Nombre del evaluador"
-                    required
-                  />
-                </div>
-                <button type="submit" className="button-primary">
-                  {creandoEvaluacion ? 'Creando…' : 'Crear evaluación'}{' '}
-                  <ArrowUpRight size={16} aria-hidden="true" />
+              </div>
+              {errorOrganizacion && <ErrorMessage message={errorOrganizacion} />}
+              <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-4">
+                <button type="button" className="button-secondary" onClick={cerrarEdicion}>
+                  Cancelar
                 </button>
-              </fieldset>
-              {errorEvaluacion && <ErrorMessage message={errorEvaluacion} />}
-            </form>
-          </section>
-        )}
-      </div>
+                <button type="submit" className="button-primary">
+                  {guardandoOrganizacion
+                    ? 'Guardando…'
+                    : editandoId === null
+                      ? 'Registrar organización'
+                      : 'Guardar cambios'}
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        </Modal>
+      )}
 
-      <section className="mt-12" aria-labelledby="historial-eval">
-        <h2 id="historial-eval" className="mb-4 text-3xl">
-          Evaluaciones registradas
-        </h2>
+      {modalEvaluacion && (
+        <Modal
+          titulo="Nueva evaluación"
+          descripcion="Elige la organización y la norma; después se abre su lista de verificación."
+          onCerrar={cerrarNuevaEvaluacion}
+        >
+          <form onSubmit={crearEvaluacion} className="space-y-4">
+            <fieldset className="space-y-4" disabled={creandoEvaluacion}>
+              <div>
+                <label className="label-caps mb-1 block" htmlFor="eval-org">
+                  Organización
+                </label>
+                <select
+                  id="eval-org"
+                  className="field"
+                  value={organizacionId}
+                  onChange={(event) => {
+                    setOrganizacionId(event.target.value)
+                    setEvaluacionExistente(null)
+                  }}
+                  required
+                >
+                  {organizacionesOrdenadas.map((organizacion) => (
+                    <option key={organizacion.id} value={organizacion.id}>
+                      {organizacion.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label-caps mb-1 block" htmlFor="eval-norma">
+                  Norma
+                </label>
+                <select
+                  id="eval-norma"
+                  className="field"
+                  value={normaId}
+                  onChange={(event) => {
+                    setNormaId(event.target.value)
+                    setEvaluacionExistente(null)
+                  }}
+                  required
+                >
+                  {datos.normas.map((norma) => (
+                    <option key={norma.id} value={norma.id}>
+                      {norma.codigo} · {norma.tituloResumido}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label-caps mb-1 block" htmlFor="eval-evaluador">
+                  Evaluador
+                </label>
+                <input
+                  id="eval-evaluador"
+                  className="field"
+                  value={evaluador}
+                  onChange={(event) => setEvaluador(event.target.value)}
+                  placeholder="Nombre del evaluador"
+                  required
+                />
+              </div>
+              {!evaluacionExistente && (
+                <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-4">
+                  <button
+                    type="button"
+                    className="button-secondary"
+                    onClick={cerrarNuevaEvaluacion}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" className="button-primary">
+                    {creandoEvaluacion ? 'Creando…' : 'Crear evaluación'}{' '}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </fieldset>
+            {evaluacionExistente && (
+              <div
+                className="rounded-editorial border border-warning/60 bg-warning/10 p-4 text-sm"
+                role="alertdialog"
+                aria-labelledby="evaluacion-existente-titulo"
+                aria-describedby="evaluacion-existente-detalle"
+              >
+                <p id="evaluacion-existente-titulo" className="font-medium text-ink">
+                  Esta evaluación ya está registrada
+                </p>
+                <p id="evaluacion-existente-detalle" className="mt-1 text-ink-soft">
+                  {
+                    datos.organizaciones.find(
+                      (item) => item.id === evaluacionExistente.organizacionId,
+                    )?.nombre
+                  }{' '}
+                  ya tiene una evaluación de{' '}
+                  {datos.normas.find((item) => item.id === evaluacionExistente.normaId)?.codigo} del{' '}
+                  {evaluacionExistente.fecha}, con {evaluacionExistente.porcentaje}% (
+                  {STATUS_LABELS[evaluacionExistente.estado]}). Puedes continuarla o crear una nueva
+                  solo si quieres empezar de cero.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="button-primary"
+                    autoFocus
+                    onClick={() => navigate(`/evaluaciones/${evaluacionExistente.id}`)}
+                  >
+                    Abrir la existente
+                  </button>
+                  <button
+                    type="button"
+                    className="button-secondary"
+                    onClick={() => void registrarEvaluacion()}
+                  >
+                    Crear una nueva de todas formas
+                  </button>
+                  <button
+                    type="button"
+                    className="px-3 text-sm text-ink-soft hover:text-ink"
+                    onClick={() => setEvaluacionExistente(null)}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
+            {errorEvaluacion && <ErrorMessage message={errorEvaluacion} />}
+          </form>
+        </Modal>
+      )}
+
+      <section aria-labelledby="historial-eval">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="historial-eval" className="text-3xl">
+            Evaluaciones registradas
+          </h2>
+          {canWrite && datos.organizaciones.length > 0 && (
+            <button
+              type="button"
+              data-tour="nueva-evaluacion"
+              className="button-primary"
+              onClick={abrirNuevaEvaluacion}
+            >
+              <Plus size={16} aria-hidden="true" /> Nueva evaluación
+            </button>
+          )}
+        </div>
         {datos.evaluaciones.length === 0 ? (
           <EmptyState message="Aún no hay evaluaciones registradas." />
         ) : (

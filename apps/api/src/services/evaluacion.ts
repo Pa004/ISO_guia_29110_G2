@@ -1,10 +1,15 @@
+// Lógica de la evaluación: cálculo de cumplimiento, brechas, historial, tablero y RF-09.
 import {
   calcularResumen,
   obtenerBrechas,
   type AnswerValue,
   type Brecha,
   type EvidenciaNueva,
+  type OrigenRespuesta,
+  type PropuestaIA,
   type ResumenCalculo,
+  type ResumenOrganizacion,
+  type ResumenProceso,
 } from '@iso/shared'
 import {
   actualizarResultado,
@@ -25,8 +30,11 @@ type RespuestaGuardar = {
   fecha?: string
   evidencias: EvidenciaNueva[]
   evidenciasEliminadas?: number[]
+  origen?: OrigenRespuesta
+  propuesta?: PropuestaIA | null
 }
 
+// Resumen con las respuestas guardadas; los ítems sin responder siguen contando en el total.
 export function recalcular(evaluacionId: number): ResumenCalculo {
   const evaluacion = obtenerEvaluacion(evaluacionId)
   if (!evaluacion) throw new Error('Evaluación no encontrada')
@@ -41,9 +49,11 @@ export function recalcular(evaluacionId: number): ResumenCalculo {
   return calcularResumen(values)
 }
 
+// Guarda respuestas y evidencias, y deja actualizados el porcentaje y el estado de la evaluación.
 export function guardarYRecalcular(
   evaluacionId: number,
   respuestas: RespuestaGuardar[],
+  revisor = '',
 ): ResumenCalculo {
   const evaluacion = obtenerEvaluacion(evaluacionId)
   if (!evaluacion) throw new Error('Evaluación no encontrada')
@@ -53,6 +63,7 @@ export function guardarYRecalcular(
     norma.apartados.flatMap((apartado) => apartado.items.map((item) => item.id)),
   )
 
+  // Rechaza ítems de otra norma para no mezclar respuestas entre evaluaciones.
   if (respuestas.some((respuesta) => !validIds.has(respuesta.itemId))) {
     throw new Error('Algún ítem no pertenece a la norma evaluada')
   }
@@ -67,6 +78,10 @@ export function guardarYRecalcular(
       responsable: respuesta.responsable ?? '',
       evidencias: respuesta.evidencias ?? [],
       evidenciasEliminadas: respuesta.evidenciasEliminadas ?? [],
+      origen: respuesta.origen ?? 'manual',
+      propuesta: respuesta.propuesta ?? null,
+      // Quien guarda una propuesta del asistente es quien la revisó y aprobó.
+      revisadoPor: respuesta.propuesta ? revisor : '',
     })),
   )
 
@@ -75,6 +90,7 @@ export function guardarYRecalcular(
   return resumen
 }
 
+// Finalizar deja una foto en el historial para comparar el avance en el tiempo (RF-14).
 export function finalizar(evaluacionId: number): ResumenCalculo {
   const resumen = recalcular(evaluacionId)
   const evaluacion = obtenerEvaluacion(evaluacionId)
@@ -90,6 +106,7 @@ export function finalizar(evaluacionId: number): ResumenCalculo {
   return resumen
 }
 
+// Brechas: ítems con No cumple o Cumple parcialmente, con su acción de mejora (RF-12).
 export function brechasDeEvaluacion(evaluacionId: number): Brecha[] {
   const evaluacion = obtenerEvaluacion(evaluacionId)
   if (!evaluacion) return []
@@ -128,13 +145,73 @@ export interface FilaTablero {
   items: number
 }
 
-export function tablero(organizacionId?: number): FilaTablero[] {
+// La evaluación más reciente de cada norma es la que representa su estado actual.
+function evaluacionesVigentes(organizacionId?: number) {
   const evaluaciones = listarEvaluaciones(organizacionId ? { organizacionId } : {})
   const porNorma = new Map<number, (typeof evaluaciones)[number]>()
   for (const evaluacion of evaluaciones) {
     const actual = porNorma.get(evaluacion.normaId)
     if (!actual || evaluacion.id > actual.id) porNorma.set(evaluacion.normaId, evaluacion)
   }
+  return porNorma
+}
+
+// Valores guardados de cada ítem de la norma evaluada, agrupados por apartado.
+function valoresPorApartado(evaluacionId: number) {
+  const evaluacion = obtenerEvaluacion(evaluacionId)
+  if (!evaluacion) throw new Error('Evaluación no encontrada')
+  const norma = obtenerNorma(evaluacion.normaId)
+  if (!norma) throw new Error('Norma no encontrada')
+  const respuestas = new Map(
+    obtenerRespuestas(evaluacionId).map((respuesta) => [respuesta.itemId, respuesta.valor]),
+  )
+  return {
+    norma,
+    apartados: norma.apartados.map((apartado) => ({
+      apartado,
+      valores: apartado.items.map((item) => respuestas.get(item.id) ?? null),
+    })),
+  }
+}
+
+// Cumplimiento por proceso (apartado) con la misma fórmula que la norma completa.
+export function resumenPorProceso(evaluacionId: number): ResumenProceso[] {
+  const { norma, apartados } = valoresPorApartado(evaluacionId)
+  return apartados.map(({ apartado, valores }) => ({
+    normaId: norma.id,
+    normaCodigo: norma.codigo,
+    apartadoId: apartado.id,
+    codigo: apartado.codigo,
+    nombre: apartado.nombre,
+    resumen: calcularResumen(valores),
+  }))
+}
+
+// Cumplimiento de la organización: la fórmula de la guía sobre todos los ítems de las normas que
+// ya empezó a evaluar. Las evaluaciones sin ninguna respuesta no cuentan para no bajar el promedio.
+export function resumenOrganizacion(organizacionId: number): ResumenOrganizacion {
+  const valores: Array<AnswerValue | null> = []
+  const procesos: ResumenProceso[] = []
+  let normasEvaluadas = 0
+  for (const evaluacion of evaluacionesVigentes(organizacionId).values()) {
+    const { apartados } = valoresPorApartado(evaluacion.id)
+    const propios = apartados.flatMap((entrada) => entrada.valores)
+    if (propios.every((valor) => valor === null)) continue
+    normasEvaluadas += 1
+    valores.push(...propios)
+    procesos.push(...resumenPorProceso(evaluacion.id))
+  }
+  return {
+    resumen: calcularResumen(valores),
+    normasEvaluadas,
+    normasTotales: listarNormas().length,
+    procesos,
+  }
+}
+
+// Una fila por norma con su evaluación más reciente; las no evaluadas salen como No iniciado.
+export function tablero(organizacionId?: number): FilaTablero[] {
+  const porNorma = evaluacionesVigentes(organizacionId)
   return listarNormas().map((norma) => {
     const evaluacion = porNorma.get(norma.id)
     const resumen = evaluacion ? recalcular(evaluacion.id) : calcularResumen([])

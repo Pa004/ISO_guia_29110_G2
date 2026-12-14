@@ -1,6 +1,8 @@
+// Sesión y roles: requireUser exige sesión (401) y requireRole además un rol permitido (403).
 import type { FastifyRequest } from 'fastify'
 import type { Role } from '@iso/shared'
 
+// Error con código HTTP que el manejador global de server.ts convierte en respuesta JSON.
 export class HttpError extends Error {
   constructor(
     readonly status: number,

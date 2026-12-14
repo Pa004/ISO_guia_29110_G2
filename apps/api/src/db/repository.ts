@@ -1,3 +1,5 @@
+// Acceso a datos: todas las consultas SQL del sistema, siempre con parámetros, y la conversión
+// de las filas de SQLite a los tipos compartidos de @iso/shared.
 import type {
   AnswerValue,
   ApplicationStatus,
@@ -8,7 +10,9 @@ import type {
   Familia,
   ItemVerificacion,
   Norma,
+  OrigenRespuesta,
   Organizacion,
+  PropuestaIA,
   Respuesta,
   Usuario,
 } from '@iso/shared'
@@ -74,6 +78,9 @@ interface RespuestaRow {
   observacion: string
   responsable: string
   fecha: string
+  origen: string | null
+  propuesta: string | null
+  revisado_por: string | null
 }
 
 const parseList = (value: string): string[] => JSON.parse(value) as string[]
@@ -132,6 +139,10 @@ function loadApartados(normaId: number): Apartado[] {
   })
 }
 
+export function obtenerFamilia(id: number): Familia | undefined {
+  return get<Familia>('SELECT id, codigo, nombre, descripcion FROM familia WHERE id = ?', [id])
+}
+
 export function listarFamilias(): Familia[] {
   return all<Familia>('SELECT id, codigo, nombre, descripcion FROM familia ORDER BY id')
 }
@@ -174,6 +185,7 @@ export function buscarNormas(termino: string): Norma[] {
   ).map((row) => toNorma(row, loadApartados(row.id)))
 }
 
+// Inserta o actualiza por código: la semilla puede ejecutarse de nuevo sin duplicar normas.
 export function guardarNorma(codigo: string, familiaId: number, values: SQLInputValue[]): number {
   const existing = get<{ id: number }>('SELECT id FROM norma WHERE codigo = ?', [codigo])
   if (existing) {
@@ -224,6 +236,52 @@ export function impactoNorma(id: number): ImpactoNorma | undefined {
   )
 }
 
+export function actualizarNorma(
+  id: number,
+  codigo: string,
+  familiaId: number,
+  values: SQLInputValue[],
+): boolean {
+  const result = getDb()
+    .prepare(
+      `UPDATE norma SET codigo=?, familia_id=?, titulo=?, titulo_resumido=?, edicion=?, anio=?,
+        tipo=?, grupo=?, audiencia=?, proposito=?, introduccion=?, fuentes=?, contenido_principal=?,
+        perfiles_relacionados=?, normas_vinculadas=?, enlace_oficial=?, acceso=?, orden=?
+       WHERE id=?`,
+    )
+    .run(codigo, familiaId, ...values, id)
+  return result.changes > 0
+}
+
+// Comprobaciones de unicidad para responder 409 en lugar de un error de la base de datos.
+export function codigoNormaEnUso(codigo: string, excluirId = 0): boolean {
+  return !!get('SELECT id FROM norma WHERE codigo = ? AND id <> ?', [codigo, excluirId])
+}
+
+export function codigoApartadoEnUso(normaId: number, codigo: string, excluirId = 0): boolean {
+  return !!get('SELECT id FROM apartado WHERE norma_id = ? AND codigo = ? AND id <> ?', [
+    normaId,
+    codigo,
+    excluirId,
+  ])
+}
+
+export function codigoItemEnUso(apartadoId: number, codigo: string, excluirId = 0): boolean {
+  return !!get('SELECT id FROM item WHERE apartado_id = ? AND codigo = ? AND id <> ?', [
+    apartadoId,
+    codigo,
+    excluirId,
+  ])
+}
+
+export function codigoFamiliaEnUso(codigo: string): boolean {
+  return !!get('SELECT id FROM familia WHERE codigo = ?', [codigo])
+}
+
+export function correoEnUso(correo: string, excluirId = 0): boolean {
+  return !!get('SELECT id FROM usuario WHERE correo = ? AND id <> ?', [correo, excluirId])
+}
+
 export function eliminarNorma(id: number): boolean {
   const result = getDb().prepare('DELETE FROM norma WHERE id = ?').run(id)
   return result.changes > 0
@@ -243,6 +301,38 @@ export function guardarApartado(input: {
     )
     .get(input.normaId, input.codigo, input.nombre, input.orden) as { id: number }
   return row.id
+}
+
+export interface ContextoApartado {
+  id: number
+  normaId: number
+  codigo: string
+  familiaCodigo: string
+  items: number
+}
+
+// Datos del apartado y de su familia para validar códigos de ítems y roles.
+export function obtenerApartado(id: number): ContextoApartado | undefined {
+  return get<ContextoApartado>(
+    `SELECT a.id, a.norma_id AS normaId, a.codigo, f.codigo AS familiaCodigo,
+       (SELECT COUNT(*) FROM item WHERE apartado_id = a.id) AS items
+     FROM apartado a
+     JOIN norma n ON n.id = a.norma_id
+     JOIN familia f ON f.id = n.familia_id
+     WHERE a.id = ?`,
+    [id],
+  )
+}
+
+export function actualizarApartado(
+  id: number,
+  input: { codigo: string; nombre: string; orden: number },
+): boolean {
+  return (
+    getDb()
+      .prepare('UPDATE apartado SET codigo = ?, nombre = ?, orden = ? WHERE id = ?')
+      .run(input.codigo, input.nombre, input.orden, id).changes > 0
+  )
 }
 
 export function eliminarApartado(id: number): boolean {
@@ -275,6 +365,40 @@ export function guardarItem(input: {
       input.orden,
     ) as { id: number }
   return row.id
+}
+
+export function obtenerItem(id: number): { id: number; apartadoId: number } | undefined {
+  return get<{ id: number; apartadoId: number }>(
+    'SELECT id, apartado_id AS apartadoId FROM item WHERE id = ?',
+    [id],
+  )
+}
+
+export function actualizarItem(
+  id: number,
+  input: {
+    codigo: string
+    enunciado: string
+    productoEsperado: string
+    rolResponsable: string
+    orden: number
+  },
+): boolean {
+  return (
+    getDb()
+      .prepare(
+        `UPDATE item SET codigo = ?, enunciado = ?, producto_esperado = ?, rol_responsable = ?,
+          orden = ? WHERE id = ?`,
+      )
+      .run(
+        input.codigo,
+        input.enunciado,
+        input.productoEsperado,
+        input.rolResponsable,
+        input.orden,
+        id,
+      ).changes > 0
+  )
 }
 
 export function eliminarItem(id: number): boolean {
@@ -373,10 +497,24 @@ export function obtenerRespuestas(evaluacionId: number): Respuesta[] {
       observacion: row.observacion,
       responsable: row.responsable,
       fecha: row.fecha,
+      origen: row.origen === 'ia' ? 'ia' : 'manual',
+      propuesta: leerPropuesta(row.propuesta),
+      revisadoPor: row.revisado_por ?? '',
     }),
   )
 }
 
+function leerPropuesta(texto: string | null): PropuestaIA | null {
+  if (!texto) return null
+  try {
+    return JSON.parse(texto) as PropuestaIA
+  } catch {
+    return null
+  }
+}
+
+// Guarda todas las respuestas en una transacción: o se guardan todas o ninguna. Las evidencias
+// repetidas no se duplican y las marcadas para eliminar se borran solo de su propia respuesta.
 export function guardarRespuestas(
   evaluacionId: number,
   respuestas: Array<{
@@ -387,6 +525,9 @@ export function guardarRespuestas(
     fecha: string
     evidencias: EvidenciaNueva[]
     evidenciasEliminadas: number[]
+    origen: OrigenRespuesta
+    propuesta: PropuestaIA | null
+    revisadoPor: string
   }>,
 ): void {
   const db = getDb()
@@ -400,18 +541,24 @@ export function guardarRespuestas(
       let respuestaId: number
       if (existing) {
         respuestaId = existing.id
-        run(`UPDATE respuesta SET valor=?, observacion=?, responsable=?, fecha=? WHERE id=?`, [
-          respuesta.valor,
-          respuesta.observacion,
-          respuesta.responsable,
-          respuesta.fecha,
-          respuestaId,
-        ])
+        run(
+          `UPDATE respuesta SET valor=?, observacion=?, responsable=?, fecha=?, origen=?, propuesta=?,
+             revisado_por=? WHERE id=?`,
+          [
+            respuesta.valor,
+            respuesta.observacion,
+            respuesta.responsable,
+            respuesta.fecha,
+            ...auditoria(respuesta),
+            respuestaId,
+          ],
+        )
       } else {
         const result = db
           .prepare(
-            `INSERT INTO respuesta (evaluacion_id, item_id, valor, observacion, responsable, fecha)
-             VALUES (?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO respuesta (evaluacion_id, item_id, valor, observacion, responsable, fecha,
+               origen, propuesta, revisado_por)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .run(
             evaluacionId,
@@ -420,6 +567,7 @@ export function guardarRespuestas(
             respuesta.observacion,
             respuesta.responsable,
             respuesta.fecha,
+            ...auditoria(respuesta),
           )
         respuestaId = Number(result.lastInsertRowid)
       }
@@ -442,6 +590,19 @@ export function guardarRespuestas(
     db.exec('ROLLBACK')
     throw error
   }
+}
+
+// Rastro del asistente: origen, propuesta original y quién la revisó.
+function auditoria(respuesta: {
+  origen: OrigenRespuesta
+  propuesta: PropuestaIA | null
+  revisadoPor: string
+}): [string, string | null, string] {
+  return [
+    respuesta.origen,
+    respuesta.propuesta ? JSON.stringify(respuesta.propuesta) : null,
+    respuesta.revisadoPor,
+  ]
 }
 
 export function obtenerEvidencias(respuestaIds: number[]): Evidencia[] {
@@ -513,6 +674,26 @@ export function crearUsuario(input: {
     correo: input.correo,
     rol: input.rol,
   }
+}
+
+export function actualizarUsuario(
+  id: number,
+  input: { nombre: string; correo: string; rol: string; passwordHash?: string; salt?: string },
+): boolean {
+  const db = getDb()
+  if (input.passwordHash && input.salt)
+    return (
+      db
+        .prepare(
+          'UPDATE usuario SET nombre = ?, correo = ?, rol = ?, password_hash = ?, salt = ? WHERE id = ?',
+        )
+        .run(input.nombre, input.correo, input.rol, input.passwordHash, input.salt, id).changes > 0
+    )
+  return (
+    db
+      .prepare('UPDATE usuario SET nombre = ?, correo = ?, rol = ? WHERE id = ?')
+      .run(input.nombre, input.correo, input.rol, id).changes > 0
+  )
 }
 
 export function eliminarUsuario(id: number): boolean {

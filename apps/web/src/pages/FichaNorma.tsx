@@ -1,3 +1,4 @@
+// M2 y M3 · Ficha de la norma: datos, acceso al documento oficial y lista de verificación.
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowUpRight, ExternalLink } from 'lucide-react'
@@ -32,103 +33,116 @@ export function FichaNorma() {
 
   return (
     <article>
-      <div className="mb-8 grid gap-8 md:grid-cols-[1fr_260px]">
+      <header className="mb-6 border-b border-line pb-6">
+        <p className="label-caps text-accent">
+          {GROUP_LABELS[norma.grupo as keyof typeof GROUP_LABELS] ?? norma.grupo}
+        </p>
+        <p className="mt-3 font-display text-6xl leading-none text-accent md:text-7xl">
+          {norma.codigo}
+        </p>
+        <h1 className="mt-3 text-4xl leading-tight md:text-5xl">{norma.tituloResumido}</h1>
+        <p className="mt-2 max-w-4xl text-sm italic text-ink-soft">{norma.titulo}</p>
+      </header>
+
+      {/* Ficha rápida en franja: aprovecha el ancho en lugar de una columna estrecha. */}
+      <aside
+        className="card mb-10 grid gap-x-8 gap-y-5 border-l-4 border-l-accent md:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_15rem]"
+        aria-label="Ficha rápida"
+      >
         <div>
-          <p className="label-caps text-accent">
-            {GROUP_LABELS[norma.grupo as keyof typeof GROUP_LABELS] ?? norma.grupo}
-          </p>
-          <p className="mt-4 font-display text-8xl leading-none text-accent">{norma.codigo}</p>
-          <h1 className="mt-4 max-w-3xl text-4xl leading-tight md:text-5xl">
-            {norma.tituloResumido}
-          </h1>
-          <p className="mt-3 max-w-3xl text-sm italic text-ink-soft">{norma.titulo}</p>
-          <p className="mt-4 text-sm text-ink-soft">
-            Edición {norma.edicion} · {norma.tipo} · {norma.anio}
-          </p>
+          <p className="label-caps mb-1">Audiencia</p>
+          <p className="text-sm leading-relaxed">{norma.audiencia}</p>
         </div>
-        <aside className="card h-fit border-l-4 border-l-accent md:sticky md:top-8">
-          <p className="label-caps mb-3">Ficha rápida</p>
-          <dl className="space-y-3 text-sm">
-            <div>
-              <dt className="text-ink-soft">Audiencia</dt>
-              <dd>{norma.audiencia}</dd>
-            </div>
-            <div>
-              <dt className="text-ink-soft">Acceso</dt>
-              <dd>{ACCESS_LABELS[norma.acceso as keyof typeof ACCESS_LABELS] ?? norma.acceso}</dd>
-            </div>
-            <div>
-              <dt className="text-ink-soft">Ítems de verificación</dt>
-              <dd>{totalItems}</dd>
-            </div>
-          </dl>
+        <dl className="grid content-start gap-4 text-sm">
+          <div>
+            <dt className="label-caps mb-1">Acceso</dt>
+            <dd>{ACCESS_LABELS[norma.acceso as keyof typeof ACCESS_LABELS] ?? norma.acceso}</dd>
+          </div>
+          <div>
+            <dt className="label-caps mb-1">Ítems de verificación</dt>
+            <dd>{totalItems}</dd>
+          </div>
+        </dl>
+        <dl className="grid content-start gap-4 text-sm">
+          <div>
+            <dt className="label-caps mb-1">Edición</dt>
+            <dd>{norma.edicion}</dd>
+          </div>
+          <div>
+            <dt className="label-caps mb-1">Tipo</dt>
+            <dd>{norma.tipo}</dd>
+          </div>
+        </dl>
+        <div className="flex flex-col gap-3 md:col-span-2 lg:col-span-1">
           <a
-            className="button-secondary mt-6 w-full"
+            className="button-secondary w-full"
             href={norma.enlaceOficial}
             target="_blank"
             rel="noopener noreferrer"
           >
             Descargar o consultar norma <ExternalLink size={15} aria-hidden="true" />
           </a>
-          <p className="mt-2 text-xs leading-relaxed text-ink-soft">
-            Enlace a la ficha oficial. El sistema no almacena copias de documentos protegidos.
-          </p>
           {canWrite ? (
-            <Link className="button-primary mt-4 w-full" to={`/evaluaciones/nueva/${norma.id}`}>
+            <Link className="button-primary w-full" to={`/evaluaciones/nueva/${norma.id}`}>
               Evaluar esta norma <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           ) : (
-            <Link className="button-secondary mt-4 w-full" to="/evaluaciones">
+            <Link className="button-secondary w-full" to="/evaluaciones">
               Ver evaluaciones registradas <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           )}
-        </aside>
-      </div>
-
-      <section className="mb-10 max-w-3xl" aria-labelledby="introduccion">
-        <h2 id="introduccion" className="mb-4 text-3xl">
-          Introducción
-        </h2>
-        <div className="prose-editorial">
-          {norma.introduccion.split(/\n\s*\n/).map((parrafo, indice) => (
-            <p key={indice}>{parrafo}</p>
-          ))}
+          <p className="text-xs leading-relaxed text-ink-soft">
+            Enlace a la ficha oficial. El sistema no almacena copias de documentos protegidos.
+          </p>
         </div>
-      </section>
+      </aside>
 
-      <div className="grid gap-10 md:grid-cols-2">
-        <section aria-labelledby="contenido">
-          <h2 id="contenido" className="mb-4 text-3xl">
-            Contenido principal
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section aria-labelledby="introduccion">
+          <h2 id="introduccion" className="mb-4 text-3xl">
+            Introducción
           </h2>
-          <ul className="space-y-2 text-sm text-ink-soft">
-            {norma.contenidoPrincipal.map((item, indice) => (
-              <li key={indice} className="flex gap-3 border-b border-line pb-2">
-                <span className="text-accent">{String(indice + 1).padStart(2, '0')}</span>
-                {item}
-              </li>
+          <div className="prose-editorial">
+            {norma.introduccion.split(/\n\s*\n/).map((parrafo, indice) => (
+              <p key={indice}>{parrafo}</p>
             ))}
-          </ul>
-        </section>
-        <section aria-labelledby="relaciones">
-          <h2 id="relaciones" className="mb-4 text-3xl">
-            Relaciones
-          </h2>
-          <div className="space-y-4 text-sm">
-            <div>
-              <p className="label-caps mb-2">Perfiles relacionados</p>
-              <p className="text-ink-soft">
-                {norma.perfilesRelacionados.join(' · ') || 'No aplica'}
-              </p>
-            </div>
-            <div>
-              <p className="label-caps mb-2">Normas vinculadas</p>
-              <p className="text-ink-soft">
-                {norma.normasVinculadas.join(' · ') || 'No registradas'}
-              </p>
-            </div>
           </div>
         </section>
+
+        <div className="space-y-8 lg:border-l lg:border-line lg:pl-8">
+          <section aria-labelledby="contenido">
+            <h2 id="contenido" className="mb-4 text-2xl">
+              Contenido principal
+            </h2>
+            <ul className="space-y-2 text-sm text-ink-soft">
+              {norma.contenidoPrincipal.map((item, indice) => (
+                <li key={indice} className="flex gap-3 border-b border-line pb-2">
+                  <span className="text-accent">{String(indice + 1).padStart(2, '0')}</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="relaciones">
+            <h2 id="relaciones" className="mb-4 text-2xl">
+              Relaciones
+            </h2>
+            <div className="space-y-4 text-sm">
+              <div>
+                <p className="label-caps mb-2">Perfiles relacionados</p>
+                <p className="text-ink-soft">
+                  {norma.perfilesRelacionados.join(' · ') || 'No aplica'}
+                </p>
+              </div>
+              <div>
+                <p className="label-caps mb-2">Normas vinculadas</p>
+                <p className="text-ink-soft">
+                  {norma.normasVinculadas.join(' · ') || 'No registradas'}
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
 
       <section className="mt-12" aria-labelledby="verificacion">

@@ -75,6 +75,9 @@ CREATE TABLE IF NOT EXISTS respuesta (
   observacion TEXT NOT NULL DEFAULT '',
   responsable TEXT NOT NULL DEFAULT '',
   fecha TEXT NOT NULL,
+  origen TEXT NOT NULL DEFAULT 'manual',
+  propuesta TEXT,
+  revisado_por TEXT NOT NULL DEFAULT '',
   UNIQUE (evaluacion_id, item_id)
 );
 

@@ -1,3 +1,4 @@
+// M6 · Reportes: una tarjeta por evaluación con descarga en PDF y XLSX.
 import { useEffect, useState } from 'react'
 import { Download, FileSpreadsheet, FileText } from 'lucide-react'
 import type { Evaluacion, Norma, Organizacion } from '@iso/shared'
