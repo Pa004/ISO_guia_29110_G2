@@ -7,6 +7,7 @@ import { getDb } from './db/client.js'
 import {
   crearEvaluacion,
   crearOrganizacion,
+  crearTrabajador,
   crearUsuario,
   guardarApartado,
   guardarItem,
@@ -14,6 +15,7 @@ import {
   listarEvaluaciones,
   listarFamilias,
   listarOrganizaciones,
+  listarTrabajadores,
   obtenerNormaPorCodigo,
   obtenerUsuarioPorCorreo,
 } from './db/repository.js'
@@ -105,6 +107,19 @@ if (!microtec) {
   })
 }
 
+const trabajadores = [
+  { nombre: 'Andrés Vinueza', puesto: 'Ingeniero de sistemas' },
+  { nombre: 'Camila Torres', puesto: 'Ingeniera de software' },
+  { nombre: 'Diego Salazar', puesto: 'Analista de sistemas' },
+  { nombre: 'Lucía Mendoza', puesto: 'Líder técnico' },
+  { nombre: 'Mateo Ponce', puesto: 'Gestor del proyecto' },
+]
+const existentes = listarTrabajadores(microtec.id).map((trabajador) => trabajador.nombre)
+for (const trabajador of trabajadores) {
+  if (!existentes.includes(trabajador.nombre))
+    crearTrabajador({ ...trabajador, organizacionId: microtec.id })
+}
+
 const basico = obtenerNormaPorCodigo('29110-5-1-2')
 if (basico && listarEvaluaciones({ organizacionId: microtec.id }).length === 0) {
   const evaluacionId = crearEvaluacion({
@@ -130,5 +145,5 @@ if (basico && listarEvaluaciones({ organizacionId: microtec.id }).length === 0) 
 }
 
 console.log(
-  `Seed completado: ${contenido.normas.length} normas, 3 usuarios, organización MicroTec.`,
+  `Seed completado: ${contenido.normas.length} normas, 3 usuarios, organización MicroTec y ${trabajadores.length} trabajadores.`,
 )

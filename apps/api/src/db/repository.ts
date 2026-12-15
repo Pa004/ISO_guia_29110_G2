@@ -1,10 +1,14 @@
 // Acceso a datos: todas las consultas SQL del sistema, siempre con parámetros, y la conversión
 // de las filas de SQLite a los tipos compartidos de @iso/shared.
 import type {
+  AccionCorrectiva,
+  AccionEvento,
   AnswerValue,
   ApplicationStatus,
   Apartado,
   Evaluacion,
+  EstadoAccion,
+  EventoAccion,
   Evidencia,
   EvidenciaNueva,
   Familia,
@@ -14,6 +18,8 @@ import type {
   Organizacion,
   PropuestaIA,
   Respuesta,
+  Role,
+  Trabajador,
   Usuario,
 } from '@iso/shared'
 import type { SQLInputValue } from 'node:sqlite'
@@ -487,21 +493,30 @@ export function listarEvaluaciones(
   ).map(toEvaluacion)
 }
 
+function toRespuesta(row: RespuestaRow): Respuesta {
+  return {
+    id: row.id,
+    evaluacionId: row.evaluacion_id,
+    itemId: row.item_id,
+    valor: row.valor,
+    observacion: row.observacion,
+    responsable: row.responsable,
+    fecha: row.fecha,
+    origen: row.origen === 'ia' ? 'ia' : 'manual',
+    propuesta: leerPropuesta(row.propuesta),
+    revisadoPor: row.revisado_por ?? '',
+  }
+}
+
 export function obtenerRespuestas(evaluacionId: number): Respuesta[] {
   return all<RespuestaRow>('SELECT * FROM respuesta WHERE evaluacion_id = ?', [evaluacionId]).map(
-    (row) => ({
-      id: row.id,
-      evaluacionId: row.evaluacion_id,
-      itemId: row.item_id,
-      valor: row.valor,
-      observacion: row.observacion,
-      responsable: row.responsable,
-      fecha: row.fecha,
-      origen: row.origen === 'ia' ? 'ia' : 'manual',
-      propuesta: leerPropuesta(row.propuesta),
-      revisadoPor: row.revisado_por ?? '',
-    }),
+    toRespuesta,
   )
+}
+
+export function obtenerRespuesta(id: number): Respuesta | undefined {
+  const row = get<RespuestaRow>('SELECT * FROM respuesta WHERE id = ?', [id])
+  return row ? toRespuesta(row) : undefined
 }
 
 function leerPropuesta(texto: string | null): PropuestaIA | null {
@@ -719,5 +734,264 @@ export function obtenerUsuarioPorCorreo(
     rol: row.rol,
     passwordHash: row.password_hash,
     salt: row.salt,
+  }
+}
+
+interface TrabajadorRow {
+  id: number
+  organizacion_id: number
+  nombre: string
+  puesto: string
+}
+
+function toTrabajador(row: TrabajadorRow): Trabajador {
+  return {
+    id: row.id,
+    organizacionId: row.organizacion_id,
+    nombre: row.nombre,
+    puesto: row.puesto,
+  }
+}
+
+export function listarTrabajadores(organizacionId: number): Trabajador[] {
+  return all<TrabajadorRow>(
+    'SELECT * FROM trabajador WHERE organizacion_id = ? ORDER BY puesto, nombre',
+    [organizacionId],
+  ).map(toTrabajador)
+}
+
+export function obtenerTrabajador(id: number): Trabajador | undefined {
+  const row = get<TrabajadorRow>('SELECT * FROM trabajador WHERE id = ?', [id])
+  return row ? toTrabajador(row) : undefined
+}
+
+export function crearTrabajador(input: {
+  organizacionId: number
+  nombre: string
+  puesto: string
+}): Trabajador {
+  const result = getDb()
+    .prepare('INSERT INTO trabajador (organizacion_id, nombre, puesto) VALUES (?, ?, ?)')
+    .run(input.organizacionId, input.nombre, input.puesto)
+  return { id: Number(result.lastInsertRowid), ...input }
+}
+
+interface AccionRow {
+  id: number
+  evaluacion_id: number
+  respuesta_id: number
+  trabajador_id: number
+  estado: EstadoAccion
+  fecha_limite: string
+  comentario: string
+  creada_por: string
+  fecha_creacion: string
+  item_codigo: string
+  item_enunciado: string
+  valor_actual: AnswerValue
+  trabajador_nombre: string
+  trabajador_puesto: string
+}
+
+interface AccionEventoRow {
+  id: number
+  accion_id: number
+  fecha: string
+  tipo: EventoAccion
+  detalle: string
+  valor_anterior: AnswerValue | null
+  valor_nuevo: AnswerValue | null
+  actor: string
+  rol: Role
+}
+
+function cargarAcciones(condicion: string, params: SQLInputValue[]): AccionCorrectiva[] {
+  const filas = all<AccionRow>(
+    `SELECT a.id, a.evaluacion_id, a.respuesta_id, a.trabajador_id, a.estado,
+        a.fecha_limite, a.comentario, a.creada_por, a.fecha_creacion,
+        i.codigo AS item_codigo, i.enunciado AS item_enunciado, r.valor AS valor_actual,
+        t.nombre AS trabajador_nombre, t.puesto AS trabajador_puesto
+      FROM accion_correctiva a
+      JOIN respuesta r ON r.id = a.respuesta_id
+      JOIN item i ON i.id = r.item_id
+      JOIN trabajador t ON t.id = a.trabajador_id
+      ${condicion}
+      ORDER BY a.fecha_creacion, a.id`,
+    params,
+  )
+  if (filas.length === 0) return []
+  const placeholders = filas.map(() => '?').join(',')
+  const eventos = all<AccionEventoRow>(
+    `SELECT id, accion_id, fecha, tipo, detalle, valor_anterior, valor_nuevo, actor, rol
+      FROM accion_evento WHERE accion_id IN (${placeholders}) ORDER BY id`,
+    filas.map((fila) => fila.id),
+  )
+  const porAccion = new Map<number, AccionEvento[]>()
+  for (const evento of eventos) {
+    const lista = porAccion.get(evento.accion_id) ?? []
+    lista.push({
+      id: evento.id,
+      accionId: evento.accion_id,
+      fecha: evento.fecha,
+      tipo: evento.tipo,
+      detalle: evento.detalle,
+      valorAnterior: evento.valor_anterior,
+      valorNuevo: evento.valor_nuevo,
+      actor: evento.actor,
+      rol: evento.rol,
+    })
+    porAccion.set(evento.accion_id, lista)
+  }
+  return filas.map((fila) => ({
+    id: fila.id,
+    evaluacionId: fila.evaluacion_id,
+    respuestaId: fila.respuesta_id,
+    trabajadorId: fila.trabajador_id,
+    estado: fila.estado,
+    fechaLimite: fila.fecha_limite,
+    comentario: fila.comentario,
+    creadaPor: fila.creada_por,
+    fechaCreacion: fila.fecha_creacion,
+    itemCodigo: fila.item_codigo,
+    itemEnunciado: fila.item_enunciado,
+    valorActual: fila.valor_actual,
+    trabajadorNombre: fila.trabajador_nombre,
+    trabajadorPuesto: fila.trabajador_puesto,
+    eventos: porAccion.get(fila.id) ?? [],
+  }))
+}
+
+export function listarAcciones(evaluacionId: number): AccionCorrectiva[] {
+  return cargarAcciones('WHERE a.evaluacion_id = ?', [evaluacionId])
+}
+
+export function obtenerAccion(id: number): AccionCorrectiva | undefined {
+  return cargarAcciones('WHERE a.id = ?', [id])[0]
+}
+
+interface EventoAccionInput {
+  tipo: EventoAccion
+  detalle: string
+  actor: string
+  rol: Role
+  fecha: string
+  valorAnterior?: AnswerValue | null
+  valorNuevo?: AnswerValue | null
+}
+
+function insertarEvento(accionId: number, evento: EventoAccionInput): void {
+  run(
+    `INSERT INTO accion_evento (accion_id, fecha, tipo, detalle, valor_anterior, valor_nuevo, actor, rol)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      accionId,
+      evento.fecha,
+      evento.tipo,
+      evento.detalle,
+      evento.valorAnterior ?? null,
+      evento.valorNuevo ?? null,
+      evento.actor,
+      evento.rol,
+    ],
+  )
+}
+
+// La asignación y su primer evento se guardan juntos: no puede quedar una acción sin rastro.
+export function insertarAccion(
+  input: Omit<EventoAccionInput, 'tipo' | 'valorAnterior' | 'valorNuevo'> & {
+    evaluacionId: number
+    respuestaId: number
+    trabajadorId: number
+    fechaLimite: string
+    comentario: string
+  },
+): AccionCorrectiva {
+  const db = getDb()
+  db.exec('BEGIN')
+  let id: number
+  try {
+    const resultado = db
+      .prepare(
+        `INSERT INTO accion_correctiva
+          (evaluacion_id, respuesta_id, trabajador_id, estado, fecha_limite, comentario, creada_por, fecha_creacion)
+         VALUES (?, ?, ?, 'pendiente', ?, ?, ?, ?)`,
+      )
+      .run(
+        input.evaluacionId,
+        input.respuestaId,
+        input.trabajadorId,
+        input.fechaLimite,
+        input.comentario,
+        input.actor,
+        input.fecha,
+      )
+    id = Number(resultado.lastInsertRowid)
+    insertarEvento(id, { ...input, tipo: 'creada' })
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
+  const accion = obtenerAccion(id)
+  if (!accion) throw new Error('No se pudo registrar la acción correctiva')
+  return accion
+}
+
+export function registrarEvento(accionId: number, evento: EventoAccionInput): void {
+  insertarEvento(accionId, evento)
+}
+
+export function actualizarEstadoAccion(id: number, estado: EstadoAccion): void {
+  run('UPDATE accion_correctiva SET estado = ? WHERE id = ?', [estado, id])
+}
+
+// La reevaluación cambia la respuesta, el estado de la acción y el historial de la evaluación
+// en una sola transacción para que nunca queden a medias.
+export function registrarReevaluacion(input: {
+  accionId: number
+  respuestaId: number
+  evaluacionId: number
+  valor: AnswerValue
+  valorAnterior: AnswerValue
+  estadoAccion: EstadoAccion
+  evento: EventoAccion
+  detalle: string
+  actor: string
+  rol: Role
+  fecha: string
+  porcentaje: number
+  estadoEvaluacion: ApplicationStatus
+  snapshot: string
+}): void {
+  const db = getDb()
+  db.exec('BEGIN')
+  try {
+    run('UPDATE respuesta SET valor = ? WHERE id = ?', [input.valor, input.respuestaId])
+    run('UPDATE accion_correctiva SET estado = ? WHERE id = ?', [
+      input.estadoAccion,
+      input.accionId,
+    ])
+    insertarEvento(input.accionId, {
+      tipo: input.evento,
+      detalle: input.detalle,
+      valorAnterior: input.valorAnterior,
+      valorNuevo: input.valor,
+      actor: input.actor,
+      rol: input.rol,
+      fecha: input.fecha,
+    })
+    run('UPDATE evaluacion SET porcentaje = ?, estado = ? WHERE id = ?', [
+      input.porcentaje,
+      input.estadoEvaluacion,
+      input.evaluacionId,
+    ])
+    run(
+      'INSERT INTO historial (evaluacion_id, fecha, porcentaje, estado, snapshot) VALUES (?, ?, ?, ?, ?)',
+      [input.evaluacionId, input.fecha, input.porcentaje, input.estadoEvaluacion, input.snapshot],
+    )
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
   }
 }

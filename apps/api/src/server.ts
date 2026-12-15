@@ -16,6 +16,7 @@ import { evaluacionRoutes } from './routes/evaluaciones.js'
 import { reporteRoutes } from './routes/reportes.js'
 import { adminRoutes } from './routes/admin.js'
 import { evidenciaRoutes } from './routes/evidencias.js'
+import { accionesRoutes } from './routes/acciones.js'
 
 export async function buildServer() {
   const app = Fastify({ logger: true })
@@ -69,6 +70,7 @@ export async function buildServer() {
   await app.register(reporteRoutes)
   await app.register(adminRoutes)
   await app.register(evidenciaRoutes)
+  await app.register(accionesRoutes)
 
   // Los archivos de evidencia solo se descargan con sesión iniciada.
   await app.register(async (evidencias) => {

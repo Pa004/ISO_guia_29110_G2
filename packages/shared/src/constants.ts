@@ -9,6 +9,13 @@ export const ANSWER_LABELS: Record<AnswerValue, string> = {
   NA: 'No aplica',
 }
 
+// Brechas sobre las que el consultor puede abrir una acción correctiva.
+export const VALORES_BAJOS = ['NC', 'P'] as const satisfies readonly AnswerValue[]
+
+export function esValorBajo(valor: AnswerValue): boolean {
+  return VALORES_BAJOS.some((bajo) => bajo === valor)
+}
+
 export const APPLICATION_STATUSES = [
   'no-iniciado',
   'en-inicio',
@@ -76,6 +83,35 @@ export const ROLE_LABELS: Record<Role, string> = {
   administrador: 'Administrador',
   evaluador: 'Evaluador',
   consultor: 'Consultor',
+}
+
+export const ACCION_ESTADOS = ['pendiente', 'atendida', 'solicitada', 'reevaluada'] as const
+export type EstadoAccion = (typeof ACCION_ESTADOS)[number]
+
+export const ACCION_ESTADO_LABELS: Record<EstadoAccion, string> = {
+  pendiente: 'Pendiente',
+  atendida: 'Atendida',
+  solicitada: 'Solicitada al evaluador',
+  reevaluada: 'Reevaluada',
+}
+
+export const ACCION_EVENTOS = [
+  'creada',
+  'comentario',
+  'atendida',
+  'solicitada',
+  'reevaluada',
+  'reabierta',
+] as const
+export type EventoAccion = (typeof ACCION_EVENTOS)[number]
+
+export const ACCION_EVENTO_LABELS: Record<EventoAccion, string> = {
+  creada: 'Acción asignada',
+  comentario: 'Seguimiento',
+  atendida: 'Marcada como atendida',
+  solicitada: 'Reevaluación solicitada',
+  reevaluada: 'Reevaluada por el evaluador',
+  reabierta: 'Reabierta: sigue en brecha',
 }
 
 export const ACCESS_TYPES = ['gratuito', 'pago', 'institucional'] as const

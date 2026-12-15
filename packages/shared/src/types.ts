@@ -1,5 +1,11 @@
 // Tipos del dominio compartidos por la API y la interfaz (modelo de datos de la Tabla 5 de la guía).
-import type { AnswerValue, ApplicationStatus } from './constants.js'
+import type {
+  AnswerValue,
+  ApplicationStatus,
+  EstadoAccion,
+  EventoAccion,
+  Role,
+} from './constants.js'
 import type { PropuestaIA } from './asistente.js'
 
 export interface Familia {
@@ -138,6 +144,44 @@ export interface Brecha {
   valor: AnswerValue
   observacion: string
   accionMejora: string
+}
+
+export interface Trabajador {
+  id: number
+  organizacionId: number
+  nombre: string
+  puesto: string
+}
+
+export interface AccionEvento {
+  id: number
+  accionId: number
+  fecha: string
+  tipo: EventoAccion
+  detalle: string
+  valorAnterior: AnswerValue | null
+  valorNuevo: AnswerValue | null
+  actor: string
+  rol: Role
+}
+
+// Acción correctiva asignada por el consultor sobre una respuesta calificada como brecha.
+export interface AccionCorrectiva {
+  id: number
+  evaluacionId: number
+  respuestaId: number
+  trabajadorId: number
+  estado: EstadoAccion
+  fechaLimite: string
+  comentario: string
+  creadaPor: string
+  fechaCreacion: string
+  itemCodigo: string
+  itemEnunciado: string
+  valorActual: AnswerValue
+  trabajadorNombre: string
+  trabajadorPuesto: string
+  eventos: AccionEvento[]
 }
 
 export interface NormaSeed {

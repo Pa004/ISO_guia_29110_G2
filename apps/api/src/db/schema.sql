@@ -107,8 +107,42 @@ CREATE TABLE IF NOT EXISTS historial (
   snapshot TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS trabajador (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organizacion_id INTEGER NOT NULL REFERENCES organizacion(id) ON DELETE CASCADE,
+  nombre TEXT NOT NULL,
+  puesto TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS accion_correctiva (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  evaluacion_id INTEGER NOT NULL REFERENCES evaluacion(id) ON DELETE CASCADE,
+  respuesta_id INTEGER NOT NULL REFERENCES respuesta(id) ON DELETE CASCADE,
+  trabajador_id INTEGER NOT NULL REFERENCES trabajador(id) ON DELETE RESTRICT,
+  estado TEXT NOT NULL DEFAULT 'pendiente',
+  fecha_limite TEXT NOT NULL,
+  comentario TEXT NOT NULL DEFAULT '',
+  creada_por TEXT NOT NULL,
+  fecha_creacion TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS accion_evento (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  accion_id INTEGER NOT NULL REFERENCES accion_correctiva(id) ON DELETE CASCADE,
+  fecha TEXT NOT NULL,
+  tipo TEXT NOT NULL,
+  detalle TEXT NOT NULL DEFAULT '',
+  valor_anterior TEXT,
+  valor_nuevo TEXT,
+  actor TEXT NOT NULL,
+  rol TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_norma_grupo ON norma(grupo);
 CREATE INDEX IF NOT EXISTS idx_apartado_norma ON apartado(norma_id);
 CREATE INDEX IF NOT EXISTS idx_item_apartado ON item(apartado_id);
 CREATE INDEX IF NOT EXISTS idx_respuesta_evaluacion ON respuesta(evaluacion_id);
 CREATE INDEX IF NOT EXISTS idx_historial_evaluacion ON historial(evaluacion_id);
+CREATE INDEX IF NOT EXISTS idx_trabajador_organizacion ON trabajador(organizacion_id);
+CREATE INDEX IF NOT EXISTS idx_accion_evaluacion ON accion_correctiva(evaluacion_id);
+CREATE INDEX IF NOT EXISTS idx_accion_evento_accion ON accion_evento(accion_id);

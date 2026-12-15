@@ -40,6 +40,7 @@ import {
 } from '@iso/shared'
 import { api } from '../lib/api'
 import { Modal } from '../components/Modal'
+import { AccionesCorrectivas } from '../components/AccionesCorrectivas'
 import {
   EtiquetaValor,
   PanelJustificacion,
@@ -113,7 +114,7 @@ function prepararFilas(detalle: Detalle): Record<number, Fila> {
 
 export function EvaluacionDetalle() {
   const { id } = useParams()
-  const { canWrite } = useAuth()
+  const { canWrite, isConsultor } = useAuth()
   const [detalle, setDetalle] = useState<Detalle | null>(null)
   const [filas, setFilas] = useState<Record<number, Fila>>({})
   const [error, setError] = useState('')
@@ -368,6 +369,23 @@ export function EvaluacionDetalle() {
     }
   }
 
+  // Tras una reevaluación se refresca la evaluación, pero los borradores siguen en pantalla.
+  const recargar = async () => {
+    const actualizado = await api<Detalle>(`/api/evaluaciones/${id}`)
+    const nuevas = prepararFilas(actualizado)
+    let conservados = 0
+    for (const [itemId, fila] of Object.entries(filas)) {
+      const nueva = nuevas[Number(itemId)]
+      if (!nueva || !tieneBorrador(fila)) continue
+      conservados += 1
+      nuevas[Number(itemId)] =
+        fila.valor === null ? { ...fila } : { ...nueva, pendiente: fila.pendiente }
+    }
+    setDetalle(actualizado)
+    setFilas(nuevas)
+    if (conservados > 0) setCambiosPendientes(true)
+  }
+
   if (error) return <ErrorMessage message={error} />
   if (!detalle)
     return (
@@ -428,7 +446,9 @@ export function EvaluacionDetalle() {
       )}
       {!canWrite && (
         <p data-tour="modo-consulta" className="mb-4 text-sm text-ink-soft" role="status">
-          Estás en modo consulta: puedes revisar la evaluación pero no modificarla.
+          {isConsultor
+            ? 'Como consultor puedes revisar la evaluación y gestionar acciones correctivas, pero no modificar las calificaciones.'
+            : 'Estás en modo consulta: puedes revisar la evaluación pero no modificarla.'}
         </p>
       )}
 
@@ -676,6 +696,14 @@ export function EvaluacionDetalle() {
           </div>
         )}
       </section>
+
+      <AccionesCorrectivas
+        evaluacionId={evaluacion.id}
+        organizacionId={evaluacion.organizacionId}
+        brechas={brechas}
+        respuestas={detalle.respuestas}
+        onActualizado={recargar}
+      />
 
       <section className="mt-12" aria-labelledby="historial">
         <h2 id="historial" className="mb-4 text-3xl">

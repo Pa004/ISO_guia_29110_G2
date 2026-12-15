@@ -49,6 +49,25 @@ export function recalcular(evaluacionId: number): ResumenCalculo {
   return calcularResumen(values)
 }
 
+// Recálculo hipotético de la evaluación tras cambiar un solo ítem, sin escribir en la base.
+export function recalcularConValor(
+  evaluacionId: number,
+  itemId: number,
+  valor: AnswerValue,
+): ResumenCalculo {
+  const evaluacion = obtenerEvaluacion(evaluacionId)
+  if (!evaluacion) throw new Error('Evaluación no encontrada')
+  const norma = obtenerNorma(evaluacion.normaId)
+  if (!norma) throw new Error('Norma no encontrada')
+  const respuestas = new Map(
+    obtenerRespuestas(evaluacionId).map((respuesta) => [respuesta.itemId, respuesta.valor]),
+  )
+  const valores = norma.apartados.flatMap((apartado) =>
+    apartado.items.map((item) => (item.id === itemId ? valor : (respuestas.get(item.id) ?? null))),
+  )
+  return calcularResumen(valores)
+}
+
 // Guarda respuestas y evidencias, y deja actualizados el porcentaje y el estado de la evaluación.
 export function guardarYRecalcular(
   evaluacionId: number,

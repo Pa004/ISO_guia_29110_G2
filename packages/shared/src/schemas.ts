@@ -139,6 +139,27 @@ export const respuestasBatchSchema = z.object({
   respuestas: z.array(respuestaSchema),
 })
 
+export const accionNuevaSchema = z.object({
+  respuestaId: z.number().int().positive(),
+  trabajadorId: z.number().int().positive(),
+  fechaLimite: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Escribe una fecha límite válida'),
+  comentario: textoMinimo(3, 'Comentario', 1000),
+})
+
+export const seguimientoSchema = z.object({
+  comentario: z.string().max(1000).transform(unirEspacios).default(''),
+  atendida: z.boolean().optional().default(false),
+})
+
+export const solicitudSchema = z.object({
+  comentario: z.string().max(1000).transform(unirEspacios).default(''),
+})
+
+export const reevaluacionSchema = z.object({
+  valor: z.enum(ANSWER_VALUES),
+  comentario: z.string().max(1000).transform(unirEspacios).default(''),
+})
+
 export const usuarioSchema = z.object({
   nombre: conRegla(unirEspacios, validarNombrePersona, 120),
   correo: z
@@ -234,6 +255,10 @@ export type LoginInput = z.infer<typeof loginSchema>
 export type OrganizacionInput = z.infer<typeof organizacionSchema>
 export type EvaluacionInput = z.infer<typeof evaluacionSchema>
 export type RespuestaInput = z.infer<typeof respuestaSchema>
+export type AccionNuevaInput = z.infer<typeof accionNuevaSchema>
+export type SeguimientoInput = z.infer<typeof seguimientoSchema>
+export type SolicitudInput = z.infer<typeof solicitudSchema>
+export type ReevaluacionInput = z.infer<typeof reevaluacionSchema>
 export type UsuarioInput = z.infer<typeof usuarioSchema>
 export type FamiliaAdminInput = z.infer<typeof familiaAdminSchema>
 export type NormaAdminInput = z.infer<typeof normaAdminSchema>

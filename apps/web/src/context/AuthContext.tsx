@@ -1,4 +1,4 @@
-// Sesión del usuario en la interfaz y permisos derivados del rol: canWrite (evaluar) e isAdmin.
+// Sesión del usuario y permisos derivados del rol: canWrite (evaluar), isAdmin e isConsultor.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Role } from '@iso/shared'
@@ -18,6 +18,7 @@ interface AuthValue {
   logout: () => Promise<void>
   canWrite: boolean
   isAdmin: boolean
+  isConsultor: boolean
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
@@ -73,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       canWrite: user?.rol === 'administrador' || user?.rol === 'evaluador',
       isAdmin: user?.rol === 'administrador',
+      isConsultor: user?.rol === 'consultor',
     }),
     [user, loading, login, logout],
   )
